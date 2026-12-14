@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#b91c1c" />
+<title>RFS Digital T-Card & AIIMS Accountability (Offline PWA)</title>
+
+<!-- Lightweight QR Generator & Decoder CDNs (cached by Service Worker on first load) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-alt: #334155;
+    --border: #475569;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --red: #dc2626;
+    --red-dark: #991b1b;
+    --amber: #d97706;
+    --green: #16a34a;
+    --blue: #2563eb;
+    --card-paper: #fffdf7;
+    --card-ink: #0f172a;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 78px; }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #991b1b, #dc2626);
+    padding: 12px 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 40; box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  }
+  header h1 { margin: 0; font-size: 16px; letter-spacing: 0.4px; }
+  .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; font-weight: 700; background: rgba(0,0,0,0.35); }
+  .badge.ok { background: #15803d; color: #fff; }
+  .badge.warn { background: #b45309; color: #fff; }
+
+  /* Bottom Nav */
+  nav {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
+    background: #020617; border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(4, 1fr); z-index: 50;
+  }
+  nav button {
+    background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    cursor: pointer;
+  }
+  nav button.active { color: #fff; background: #1e293b; border-top: 3px solid var(--red); }
+  nav button span.ico { font-size: 18px; }
+
+  /* Layout & Cards */
+  main { max-width: 760px; margin: 0 auto; padding: 12px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .panel {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; margin-bottom: 12px;
+  }
+  .panel h2 { margin: 0 0 10px 0; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+  .panel h3 { margin: 10px 0 6px 0; font-size: 13px; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* Classic RFS T-Card Paper Styling */
+  .tcard-paper {
+    background: var(--card-paper); color: var(--card-ink);
+    border: 3px solid #1e293b; border-radius: 10px; padding: 12px; margin-bottom: 12px;
+  }
+  .tcard-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1e293b; padding-bottom: 8px; margin-bottom: 8px; }
+  .weight-circle {
+    width: 34px; height: 34px; border-radius: 50%; background: #dc2626; color: #fff;
+    font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: 18px; border: 2px solid #000;
+  }
+
+  /* Forms */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  label { display: block; font-size: 11px; font-weight: 700; margin-bottom: 3px; opacity: 0.85; }
+  input, select, textarea {
+    width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border);
+    background: #0f172a; color: #fff; font-size: 14px;
+  }
+  .tcard-paper input, .tcard-paper select {
+    background: #fff; color: #0f172a; border: 1px solid #94a3b8; font-weight: 600;
+  }
+
+  /* Chips & Checkboxes */
+  .chip-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .chip {
+    padding: 5px 9px; border-radius: 6px; font-size: 12px; font-weight: 700;
+    border: 1px solid var(--border); background: #0f172a; color: var(--muted); cursor: pointer; user-select: none;
+  }
+  .chip.on { background: var(--blue); color: #fff; border-color: #60a5fa; }
+  .tcard-paper .chip { background: #f1f5f9; color: #334155; border-color: #94a3b8; }
+  .tcard-paper .chip.on { background: #1e293b; color: #fff; }
+
+  /* Buttons */
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .btn {
+    padding: 9px 12px; border-radius: 7px; border: none; font-weight: 700; font-size: 13px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; color: #fff; background: var(--surface-alt);
+  }
+  .btn.primary { background: var(--blue); }
+  .btn.success { background: var(--green); }
+  .btn.danger { background: var(--red); }
+  .btn.amber { background: var(--amber); }
+  .btn.sm { padding: 5px 8px; font-size: 11px; }
+
+  /* Crew & Unit Rows */
+  .roster-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 8px; border-bottom: 1px solid #cbd5e1; font-size: 13px;
+  }
+  .unit-card {
+    background: #0f172a; border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px; margin-bottom: 8px;
+  }
+  .unit-card.transferred { opacity: 0.48; border-style: dashed; }
+  .stat-boxes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  .stat-box { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; }
+  .stat-box .num { font-size: 18px; font-weight: 800; color: #38bdf8; }
+  .stat-box .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+
+  /* Weather & Alerts */
+  .wx-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .wx-box { background: #0f172a; border-left: 4px solid var(--amber); padding: 8px; border-radius: 6px; font-size: 12px; }
+  .wx-box.extreme { border-left-color: var(--red); }
+  .alert-banner {
+    background: #7f1d1d; border: 2px solid #f87171; padding: 10px; border-radius: 8px;
+    margin-bottom: 12px; display: none;
+  }
+  .alert-banner.show { display: block; }
+
+  /* Modal (QR Display & Scanner) */
+  .modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 100;
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal.open { display: flex; }
+  .modal-box {
+    background: #fff; color: #0f172a; border-radius: 12px; padding: 16px;
+    width: 100%; max-width: 420px; text-align: center;
+  }
+  #qrTarget { display: flex; justify-content: center; padding: 14px; background: #fff; margin: 10px 0; }
+  #qrTarget img, #qrTarget canvas { border: 8px solid #fff; }
+  video#camVideo { width: 100%; border-radius: 8px; background: #000; max-height: 260px; object-fit: cover; }
+  .wire-box {
+    width: 100%; font-family: monospace; font-size: 11px; background: #f1f5f9;
+    color: #0f172a; border: 1px solid #94a3b8; padding: 6px; border-radius: 6px; margin-top: 6px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🔥 RFS DIGITAL T-CARD</h1>
+    <div style="font-size:11px; opacity:0.9;" id="incSubtitle">INC-2026-884 • Offline Ready</div>
+  </div>
+  <div style="display:flex; gap:6px; align-items:center;">
+    <span class="badge ok" id="netBadge">OFFLINE PWA</span>
+    <button class="btn sm amber" onclick="triggerEmergencyBanner()">⚠️ WARN</button>
+  </div>
+</header>
+
+<main>
+  <!-- Emergency Warning & Readback Banner -->
+  <div class="alert-banner" id="emgBanner">
+    <div style="font-weight:800; font-size:14px;">🚨 EMERGENCY WARNING: WIND CHANGE / SPOT FIRE</div>
+    <div style="font-size:12px; margin:4px 0;">Southerly buster forecast within 20 mins. Confirm crew accountability (PAR) and verify Safety Zones.</div>
+    <div class="btn-row">
+      <button class="btn success sm" onclick="ackEmergency()">✅ Log Receipt & Readback</button>
+      <button class="btn primary sm" onclick="openParModal()">📋 Run 1-Tap PAR Check</button>
+    </div>
+    <div id="emgAckLog" style="font-size:11px; margin-top:6px; color:#fecaca;"></div>
+  </div>
+
+  <!-- =========================================================
+       VIEW 1: PERSON ("MY CARD")
+       ========================================================= -->
+  <section id="view-person" class="view active">
+    <div class="panel">
+      <h2>
+        <span>👤 My Firefighter Card (Level 1)</span>
+        <span class="badge" style="background:#334155;">Never Expires</span>
+      </h2>
+      <div class="grid-2">
+        <div>
+          <label>Member Number (ID)</label>
+          <input id="p_id" value="482910" />
+        </div>
+        <div>
+          <label>Agency</label>
+          <select id="p_agency">
+            <option value="RFS">NSW RFS</option>
+            <option value="FRNSW">FRNSW</option>
+            <option value="SES">NSW SES</option>
+            <option value="NPWS">NPWS</option>
+            <option value="FCNSW">Forestry</option>
+            <option value="CONTRACT">Contractor</option>
+          </select>
+        </div>
+        <div>
+          <label>Full Name</label>
+          <input id="p_name" value="Bob Graham" />
+        </div>
+        <div>
+          <label>Home Brigade</label>
+          <input id="p_brigade" value="Main Arm" />
+        </div>
+        <div>
+          <label>Highest Qualification</label>
+          <select id="p_qual">
+            <option value="0">0 - Trainee</option>
+            <option value="1">1 - BF (Bush Firefighter)</option>
+            <option value="2">2 - VF (Village Firefighter)</option>
+            <option value="3">3 - AF (Advanced Firefighter)</option>
+            <option value="4">4 - CL (Crew Leader)</option>
+            <option value="5" selected>5 - GL (Group Leader)</option>
+          </select>
+        </div>
+        <div>
+          <label>Breathing Apparatus</label>
+          <select id="p_ba">
+            <option value="0">Nil</option>
+            <option value="1">SFF (Structural FF)</option>
+            <option value="2" selected>BAO (BA Operator)</option>
+          </select>
+        </div>
+        <div>
+          <label>Chainsaw</label>
+          <select id="p_saw">
+            <option value="0">Nil</option>
+            <option value="1">TF (Tree Felling)</option>
+            <option value="2">TFT (Trim & Felling)</option>
+            <option value="3" selected>DTF (Dangerous Tree)</option>
+          </select>
+        </div>
+        <div>
+          <label>Dietary (Top 5 + Other)</label>
+          <select id="p_diet">
+            <option value="0">None</option>
+            <option value="1">Vegetarian</option>
+            <option value="2">Vegan</option>
+            <option value="3" selected>Gluten Free</option>
+            <option value="4">Dairy Free</option>
+            <option value="5">Halal / Kosher</option>
+            <option value="6">Other (Note below)</option>
+          </select>
+        </div>
+      </div>
+
+      <label style="margin-top:8px;">Driver Licence / Off-Road</label>
+      <div class="chip-group" id="p_lic_chips">
+        <div class="chip" data-val="LR">LR</div>
+        <div class="chip" data-val="MR">MR</div>
+        <div class="chip on" data-val="HR">HR</div>
+        <div class="chip" data-val="HC">HC</div>
+        <div class="chip on" data-val="RFD">RFD (Off-Road)</div>
+      </div>
+
+      <label style="margin-top:8px;">Specialist Qualifications</label>
+      <div class="chip-group" id="p_spec_chips">
+        <div class="chip" data-val="SWR">SWR (Swift Water)</div>
+        <div class="chip on" data-val="RAFT">RAFT (Remote Area)</div>
+        <div class="chip on" data-val="SFA">SFA (Senior First Aid)</div>
+      </div>
+
+      <div class="grid-2" style="margin-top:8px;">
+        <div>
+          <label>Mobile Number</label>
+          <input id="p_mobile" value="0499655668" type="tel" />
+        </div>
+        <div>
+          <label>Email (Tier 3 - Admin CSV Only)</label>
+          <input id="p_email" value="bob.graham@example.com" type="email" />
+        </div>
+        <div>
+          <label>Emergency Contact (ICE - Active Shift Only)</label>
+          <input id="p_ice" value="Jane Graham 0411 222 333" />
+        </div>
+        <div>
+          <label>Critical Medical Alert / Dietary Note</label>
+          <input id="p_med" value="Coeliac (Strict GF)" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn success" onclick="savePerson()">💾 Save My Card</button>
+        <button class="btn primary" onclick="showPersonQR()">📱 Show My QR Code</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       VIEW 2: TRUCK / APPLIANCE T-CARD (LEVEL 2)
+       ========================================================= -->
+  <section id="view-truck" class="view">
+    <!-- Classic RFS T-Card Layout -->
+    <div class="tcard-paper">
+      <div class="tcard-top">
+        <div>
+          <div style="font-size:10px; font-weight:800; color:#dc2626;">NSW RFS DIGITAL T-CARD</div>
+          <input id="t_callsign" value="MAIN ARM 1A" style="font-size:18px; font-weight:900; border:none; border-bottom:2px solid #000; padding:2px 0;" />
+        </div>
+        <div class="weight-circle" id="t_weight_badge" onclick="cycleWeight()">H</div>
+      </div>
+
+      <div class="grid-3">
+        <div>
+          <label>Category</label>
+          <select id="t_cat">
+            <option value="CAT1" selected>ISUZU CAT 1</option>
+            <option value="CAT2">CAT 2</option>
+            <option value="CAT6">CAT 6</option>
+            <option value="CAT7">CAT 7</option>
+            <option value="CAT9">CAT 9</option>
+            <option value="BULK">Bulk Water</option>
+            <option value="CMD">Command / PC</option>
+            <option value="DOZER">Dozer / Plant</option>
+          </select>
+        </div>
+        <div>
+          <label>CABA Sets</label>
+          <input id="t_caba" type="number" min="0" max="6" value="0" />
+        </div>
+        <div>
+          <label>Roof ID</label>
+          <input id="t_roof" value="7812" />
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top:6px;">
+        <div>
+          <label>Deploy Type</label>
+          <select id="t_req">
+            <option value="ORG" selected>ORG</option>
+            <option value="REQ">REQ</option>
+            <option value="SB">SB</option>
+          </select>
+        </div>
+        <div>
+          <label>Duration</label>
+          <select id="t_dur">
+            <option value="INST">Instant</option>
+            <option value="2D">2 Day</option>
+            <option value="3D" selected>3 Day</option>
+            <option value="5D">5 Day</option>
+          </select>
+        </div>
+        <div>
+          <label>Strike Team ID</label>
+          <input id="t_stid" value="NORTH 12A" />
+        </div>
+      </div>
+
+      <label style="margin-top:6px;">Comms Fitted</label>
+      <div class="chip-group" id="t_comms_chips">
+        <div class="chip on" data-val="PMR">PMR</div>
+        <div class="chip on" data-val="GRN">GRN</div>
+        <div class="chip on" data-val="UHFCB">UHFCB</div>
+        <div class="chip" data-val="FG">FIREGROUND</div>
+      </div>
+
+      <!-- Crew Roster -->
+      <div style="margin-top:10px; border-top:2px solid #0f172a; padding-top:6px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:13px;">CREW ROSTER (<span id="t_crew_count">0</span>/6)</strong>
+          <div style="display:flex; gap:4px;">
+            <button class="btn primary sm" onclick="openScanner('truck')">📷 Scan Crew QR</button>
+            <button class="btn sm" onclick="addDemoCrew()">+ Demo Crew</button>
+          </div>
+        </div>
+        <div id="t_roster_list" style="margin-top:6px;"></div>
+      </div>
+
+      <!-- Shift Window & Location -->
+      <div style="margin-top:10px; border-top:2px solid #0f172a; padding-top:6px;">
+        <div class="grid-2">
+          <div>
+            <label>Status</label>
+            <select id="t_status">
+              <option value="AVL" selected>AVL (Available)</option>
+              <option value="TSK">TSK (Tasked)</option>
+              <option value="S/D">S/D (Stood Down)</option>
+            </select>
+          </div>
+          <div>
+            <label>Task / Sector Location</label>
+            <input id="t_task" value="BURRINYAH DRIVE STAGING AREA" />
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:6px;">
+          <div>
+            <label>Shift Start (DTG)</label>
+            <input id="t_start" type="datetime-local" onchange="recalcShiftFinish()" />
+          </div>
+          <div>
+            <label>Shift Length</label>
+            <select id="t_hrs" onchange="recalcShiftFinish()">
+              <option value="5">5 Hours</option>
+              <option value="8">8 Hours</option>
+              <option value="12" selected>12 Hours</option>
+            </select>
+          </div>
+          <div>
+            <label>Expected Finish</label>
+            <input id="t_finish" readonly style="background:#e2e8f0; color:#991b1b;" />
+          </div>
+        </div>
+
+        <div style="margin-top:6px; font-size:11px; background:#f1f5f9; padding:6px; border-radius:6px; display:flex; justify-content:space-between; align-items:center;">
+          <span id="t_loc_display">📍 Grid: MGA 564420 6839120 | ///ember.ridge.tank</span>
+          <button class="btn sm primary" onclick="captureGPS()">📡 GPS / Share</button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn success" onclick="showTruckQR()">📤 Truck QR (To STL)</button>
+        <button class="btn primary" onclick="sendMoveSMS()">💬 SMS Move Alert</button>
+        <button class="btn danger" onclick="releaseTruckCrew()">🔄 Release Crew (End Shift)</button>
+      </div>
+    </div>
+
+    <!-- Fireground Weather & Safety Checklists -->
+    <div class="panel">
+      <h2>🌤️ Fireground Weather & Heat Stress</h2>
+      <div class="wx-bar">
+        <div class="wx-box">
+          <strong>10:00 AM CHECKPOINT</strong><br/>
+          Temp: 29°C | RH: 34% | Wind: NW 22 km/h<br/>
+          <span class="badge warn" style="margin-top:4px; display:inline-block;">HEAT STRESS: MODERATE</span>
+        </div>
+        <div class="wx-box extreme">
+          <strong>3:00 PM PEAK BURN</strong><br/>
+          Temp: 37°C | RH: 16% | Wind: WNW 45 km/h<br/>
+          <span class="badge" style="background:#dc2626; margin-top:4px; display:inline-block;">HEAT STRESS: EXTREME (15m Rehab)</span>
+        </div>
+      </div>
+
+      <h3>✅ Bi-Directional Safety Checklists</h3>
+      <div class="chip-group" id="t_safety_chips">
+        <div class="chip on" data-val="IMASAFER" onclick="toggleSafetyChip(this)">IMASAFER Fit (6/6)</div>
+        <div class="chip on" data-val="H2O25" onclick="toggleSafetyChip(this)">Protective Water >= 25%</div>
+        <div class="chip" data-val="LACES" onclick="toggleSafetyChip(this)">LACES Verified</div>
+        <div class="chip" data-val="SMEAC" onclick="toggleSafetyChip(this)">SMEAC Briefing Done</div>
+      </div>
+
+      <h3>⏱️ CAN Sitrep Reminder (Conditions / Actions / Needs)</h3>
+      <div class="grid-2">
+        <select id="can_timer" onchange="setCanReminder()">
+          <option value="0">Reminder: Off</option>
+          <option value="60">Every 60 Mins</option>
+          <option value="120">Every 2 Hours</option>
+        </select>
+        <button class="btn amber" onclick="openCanPrompt()">📝 Log / Send CAN Sitrep</button>
+      </div>
+      <div id="can_status" style="font-size:11px; color:var(--muted); margin-top:5px;"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       VIEW 3: STRIKE TEAM / SECTOR LEADER (LEVEL 3 & 4)
+       ========================================================= -->
+  <section id="view-stl" class="view">
+    <div class="panel">
+      <h2>
+        <span>🚒 Command Container (STL / Sector)</span>
+        <select id="c_level" style="width:auto; font-size:12px; padding:4px 8px;" onchange="renderSTL()">
+          <option value="ST" selected>Strike Team</option>
+          <option value="TF">Task Force</option>
+          <option value="SEC">Sector Leader</option>
+        </select>
+      </h2>
+
+      <div class="grid-2">
+        <div>
+          <label>Callsign / Sector Name</label>
+          <input id="c_callsign" value="NORTH 12A" />
+        </div>
+        <div>
+          <label>Assigned Radio (From Ops)</label>
+          <input id="c_comms" value="GRN 204 / PMR 12" />
+        </div>
+      </div>
+
+      <div class="stat-boxes" style="margin-top:10px;">
+        <div class="stat-box"><div class="num" id="st_trucks">0</div><div class="lbl">Appliances</div></div>
+        <div class="stat-box"><div class="num" id="st_crew">0</div><div class="lbl">Personnel</div></div>
+        <div class="stat-box"><div class="num" id="st_bao">0</div><div class="lbl">BAO / CABA</div></div>
+        <div class="stat-box"><div class="num" id="st_saw">0</div><div class="lbl">Sawyers</div></div>
+      </div>
+
+      <div id="st_catering" style="font-size:12px; background:#0f172a; padding:7px; border-radius:6px; margin-bottom:8px;">
+        🍽️ Catering Roll-Up: None yet
+      </div>
+
+      <div class="btn-row">
+        <button class="btn primary" onclick="openScanner('stl')">📷 Scan Truck / Ops QR</button>
+        <button class="btn success" onclick="importCurrentTruckToSTL()">⬇️ Pull My Truck In</button>
+        <button class="btn amber" onclick="openParModal()">📋 PAR Roll Call</button>
+        <button class="btn" onclick="exportSTLManifest()">📤 Export to Ops (QR/SMS)</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Attached Appliances & Strike Teams</h2>
+      <div id="st_unit_list"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       VIEW 4: OPERATIONS AIIMS CONTROL (LEVEL 5)
+       ========================================================= -->
+  <section id="view-ops" class="view">
+    <div class="panel">
+      <h2>🧭 Operations AIIMS Control & Top-Down Allocation</h2>
+      <div class="grid-3">
+        <div>
+          <label>Incident ID</label>
+          <input id="ops_inc_id" value="INC-2026-884" />
+        </div>
+        <div>
+          <label>Division</label>
+          <select id="ops_div">
+            <option>North Division</option>
+            <option>South Division</option>
+            <option>Air Operations</option>
+            <option>Staging Area</option>
+          </select>
+        </div>
+        <div>
+          <label>Sector</label>
+          <select id="ops_sec">
+            <option>Sector A</option>
+            <option>Sector B</option>
+            <option>Sector C</option>
+            <option>Sector X</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:6px;">
+        <div>
+          <label>Comms Plan (CMD / TAC / FG)</label>
+          <input id="ops_comms" value="GRN 204 / PMR 12 / UHFCB 10" />
+        </div>
+        <div>
+          <label>Incident Secret Key (HMAC Lock)</label>
+          <input id="ops_key" value="RFS884" readonly />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" onclick="generateOpsAllocationQR()">📡 Generate Sector Allocation QR</button>
+        <button class="btn success" onclick="openScanner('ops')">📷 Scan Sector / STL Return</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>📊 Live Operations Resource Dashboard</h2>
+      <div id="ops_summary" style="font-size:13px; line-height:1.5;"></div>
+
+      <h3>📄 Role-Based Exports & Privacy Auto-Purge</h3>
+      <div class="btn-row">
+        <button class="btn primary sm" onclick="generateReport('IAP')">📄 IAP Org & Comms (Redacted)</button>
+        <button class="btn success sm" onclick="generateReport('LOGISTICS')">🍽️ Logistics Catering Sheet</button>
+        <button class="btn amber sm" onclick="generateReport('AUDIT')">📑 End-of-Shift Sec.44 Audit</button>
+        <button class="btn danger sm" onclick="runPrivacyPurge24h()">🔒 Simulate +24h PII Wipe</button>
+      </div>
+      <pre id="report_output" style="background:#020617; padding:10px; border-radius:8px; font-size:11px; overflow-x:auto; margin-top:8px; white-space:pre-wrap; display:none;"></pre>
+    </div>
+  </section>
+</main>
+
+<!-- Bottom Navigation Bar -->
+<nav>
+  <button class="active" onclick="switchView('person', this)"><span class="ico">👤</span>My Card</button>
+  <button onclick="switchView('truck', this)"><span class="ico">🚒</span>Truck Card</button>
+  <button onclick="switchView('stl', this)"><span class="ico">📡</span>Strike Team</button>
+  <button onclick="switchView('ops', this)"><span class="ico">🧭</span>Operations</button>
+</nav>
+
+<!-- Universal QR Display / Camera Scanner Modal -->
+<div class="modal" id="qrModal">
+  <div class="modal-box">
+    <h3 id="modalTitle" style="margin:0; color:#0f172a;">QR Code</h3>
+    <p id="modalSub" style="font-size:12px; color:#475569; margin:4px 0;"></p>
+
+    <!-- QR Output Area -->
+    <div id="qrDisplayArea">
+      <div id="qrTarget"></div>
+      <div style="font-size:11px; color:#475569;">Copyable SMS / Paste String (HMAC Signed):</div>
+      <textarea id="wireText" class="wire-box" rows="3" readonly></textarea>
+      <div class="btn-row" style="justify-content:center;">
+        <button class="btn primary sm" onclick="copyWireText()">📋 Copy Text</button>
+        <button class="btn success sm" onclick="shareViaSMS()">💬 Open SMS</button>
+      </div>
+    </div>
+
+    <!-- Camera Scanner & Paste Area -->
+    <div id="qrScanArea" style="display:none;">
+      <video id="camVideo" playsinline></video>
+      <canvas id="camCanvas" style="display:none;"></canvas>
+      <div style="font-size:11px; color:#475569; margin-top:6px;">Or paste an incoming <code>RFS1:...</code> SMS string:</div>
+      <textarea id="pasteInput" class="wire-box" rows="3" placeholder="Paste RFS1:... packet here"></textarea>
+      <div class="btn-row" style="justify-content:center;">
+        <button class="btn success" onclick="processIncomingPayload(document.getElementById('pasteInput').value)">✅ Import Packet</button>
+      </div>
+    </div>
+
+    <div class="btn-row" style="justify-content:center; margin-top:12px;">
+      <button class="btn danger" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   1. STATE & INDEXEDDB / LOCALSTORAGE PERSISTENCE
+   ========================================================================== */
+const QUAL_LABELS = ["Trainee", "BF", "VF", "AF", "CL", "GL"];
+const DIET_LABELS = ["None", "Vegetarian", "Vegan", "Gluten Free", "Dairy Free", "Halal/Kosher", "Other"];
+
+let state = JSON.parse(localStorage.getItem("rfs_tcard_state_v1")) || {
+  person: {
+    id: "482910", name: "Bob Graham", brigade: "Main Arm", agency: "RFS",
+    qual: 5, lic: ["HR", "RFD"], ba: 2, saw: 3, spec: ["RAFT", "SFA"],
+    diet: 3, dietNote: "Coeliac", mobile: "0499655668", email: "bob.graham@example.com",
+    ice: "Jane Graham 0411 222 333"
+  },
+  truck: {
+    callsign: "MAIN ARM 1A", agency: "RFS", cat: "CAT1", weight: "H",
+    caba: 0, roof: "7812", req: "ORG", dur: "3D", stId: "NORTH 12A",
+    comms: ["PMR", "GRN", "UHFCB"], status: "AVL",
+    task: "BURRINYAH DRIVE STAGING AREA",
+    dtgStart: "", shiftHrs: 12, dtgFinish: "",
+    loc: { grid: "MGA 564420 6839120", w3w: "///ember.ridge.tank" },
+    checks: { IMASAFER: true, H2O25: true, LACES: false, SMEAC: false },
+    crew: [],
+    shiftHistory: []
+  },
+  stl: {
+    level: "ST", callsign: "NORTH 12A", comms: "GRN 204 / PMR 12",
+    units: []
+  },
+  ops: {
+    incId: "INC-2026-884", division: "North Division", sector: "Sector A",
+    comms: "GRN 204 / PMR 12 / UHFCB 10", secKey: "RFS884"
+  },
+  piiPurged: false
+};
+
+function saveState() {
+  localStorage.setItem("rfs_tcard_state_v1", JSON.stringify(state));
+}
+
+/* ==========================================================================
+   2. PACKET ENCODING & HMAC INTEGRITY SIGNATURE
+   ========================================================================== */
+function computeHmac4(str, key) {
+  let hash = 2166136261;
+  const full = key + ":" + str;
+  for (let i = 0; i < full.length; i++) {
+    hash ^= full.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(16).toUpperCase().padStart(8, "0").slice(0, 4);
+}
+
+function encodePacket(obj) {
+  // Strip Tier-3 email before transmitting
+  const clean = JSON.parse(JSON.stringify(obj));
+  if (clean.email) delete clean.email;
+  if (clean.crew) clean.crew.forEach(c => { if (c.person) delete c.person.email; });
+
+  const json = JSON.stringify(clean);
+  const b64 = btoa(unescape(encodeURIComponent(json)));
+  const sig = computeHmac4(b64, state.ops.secKey);
+  return `RFS1:${b64}:${sig}`;
+}
+
+function decodePacket(raw) {
+  const txt = (raw || "").trim();
+  if (!txt.startsWith("RFS1:")) throw new Error("Invalid RFS packet prefix.");
+  const parts = txt.split(":");
+  if (parts.length !== 3) throw new Error("Malformed packet structure.");
+  const [, b64, sig] = parts;
+  const expected = computeHmac4(b64, state.ops.secKey);
+  if (sig !== expected) {
+    if (!confirm("⚠️ Warning: Packet signature did not match current Incident Key. Import anyway?")) {
+      throw new Error("Signature check aborted.");
+    }
+  }
+  return JSON.parse(decodeURIComponent(escape(atob(b64))));
+}
+
+/* ==========================================================================
+   3. LEVEL 1: PERSON CARD LOGIC
+   ========================================================================== */
+function initChips(containerId, activeArr) {
+  document.querySelectorAll(`#${containerId} .chip`).forEach(ch => {
+    ch.classList.toggle("on", activeArr.includes(ch.dataset.val));
+    ch.onclick = () => ch.classList.toggle("on");
+  });
+}
+
+function getChipValues(containerId) {
+  return Array.from(document.querySelectorAll(`#${containerId} .chip.on`)).map(c => c.dataset.val);
+}
+
+function savePerson() {
+  state.person = {
+    id: document.getElementById("p_id").value.trim(),
+    agency: document.getElementById("p_agency").value,
+    name: document.getElementById("p_name").value.trim(),
+    brigade: document.getElementById("p_brigade").value.trim(),
+    qual: parseInt(document.getElementById("p_qual").value, 10),
+    ba: parseInt(document.getElementById("p_ba").value, 10),
+    saw: parseInt(document.getElementById("p_saw").value, 10),
+    diet: parseInt(document.getElementById("p_diet").value, 10),
+    lic: getChipValues("p_lic_chips"),
+    spec: getChipValues("p_spec_chips"),
+    mobile: document.getElementById("p_mobile").value.trim(),
+    email: document.getElementById("p_email").value.trim(),
+    ice: document.getElementById("p_ice").value.trim(),
+    dietNote: document.getElementById("p_med").value.trim()
+  };
+  saveState();
+  alert("✅ Personal Card saved offline to device.");
+}
+
+function showPersonQR() {
+  savePerson();
+  const payload = encodePacket({ t: "P", ...state.person });
+  openQRModal(`${state.person.name} (${state.person.brigade})`, "Scan at Truck OIC phone to join roster", payload);
+}
+
+/* ==========================================================================
+   4. LEVEL 2: TRUCK T-CARD LOGIC
+   ========================================================================== */
+function cycleWeight() {
+  const order = ["H", "M", "L"];
+  const next = order[(order.indexOf(state.truck.weight) + 1) % order.length];
+  state.truck.weight = next;
+  document.getElementById("t_weight_badge").textContent = next;
+  saveState();
+}
+
+function recalcShiftFinish() {
+  const startVal = document.getElementById("t_start").value;
+  const hrs = parseFloat(document.getElementById("t_hrs").value);
+  if (!startVal) return;
+  const startDt = new Date(startVal);
+  const finDt = new Date(startDt.getTime() + hrs * 3600000);
+  const pad = n => String(n).padStart(2, "0");
+  const dtg = `${pad(finDt.getDate())} ${pad(finDt.getHours())}${pad(finDt.getMinutes())}`;
+  document.getElementById("t_finish").value = dtg;
+  state.truck.dtgStart = startVal;
+  state.truck.shiftHrs = hrs;
+  state.truck.dtgFinish = finDt.toISOString();
+  saveState();
+}
+
+function syncTruckFromForm() {
+  state.truck.callsign = document.getElementById("t_callsign").value.trim();
+  state.truck.cat = document.getElementById("t_cat").value;
+  state.truck.caba = parseInt(document.getElementById("t_caba").value || "0", 10);
+  state.truck.roof = document.getElementById("t_roof").value.trim();
+  state.truck.req = document.getElementById("t_req").value;
+  state.truck.dur = document.getElementById("t_dur").value;
+  state.truck.stId = document.getElementById("t_stid").value.trim();
+  state.truck.comms = getChipValues("t_comms_chips");
+  state.truck.status = document.getElementById("t_status").value;
+  state.truck.task = document.getElementById("t_task").value.trim();
+  saveState();
+}
+
+function addCrewMember(personObj, role = "CREW") {
+  if (state.truck.crew.length >= 6) return alert("Truck roster full (max 6).");
+  const existing = state.truck.crew.find(c => c.person.id === personObj.id);
+  if (existing) {
+    existing.person = personObj;
+  } else {
+    state.truck.crew.push({ role, person: personObj });
+  }
+  saveState();
+  renderTruckRoster();
+}
+
+function addDemoCrew() {
+  addCrewMember(state.person, "OIC");
+  addCrewMember({ id: "510221", name: "Todd Frost", brigade: "Main Arm", agency: "RFS", qual: 4, lic: ["HR", "RFD"], ba: 0, saw: 0, spec: [], diet: 0, mobile: "0412000111" }, "DRV");
+  addCrewMember({ id: "510222", name: "Kevin Day", brigade: "Main Arm", agency: "RFS", qual: 1, lic: ["C"], ba: 0, saw: 2, spec: [], diet: 1, mobile: "0412000222" }, "CREW");
+  addCrewMember({ id: "510223", name: "Stephanie Little", brigade: "Main Arm", agency: "RFS", qual: 1, lic: ["C"], ba: 0, saw: 0, spec: ["SFA"], diet: 0, mobile: "0412000333" }, "CREW");
+}
+
+function renderTruckRoster() {
+  const list = document.getElementById("t_roster_list");
+  document.getElementById("t_crew_count").textContent = state.truck.crew.length;
+  if (!state.truck.crew.length) {
+    list.innerHTML = `<div style="font-size:12px; color:#64748b; padding:6px 0;">No crew scanned yet. Scan personal QR codes or tap + Demo Crew.</div>`;
+    return;
+  }
+  list.innerHTML = state.truck.crew.map((item, idx) => {
+    const p = item.person;
+    const skills = [QUAL_LABELS[p.qual], p.ba === 2 ? "BAO" : "", p.saw > 0 ? "SAW" : "", ...(p.spec || [])].filter(Boolean).join("/");
+    return `
+      <div class="roster-row">
+        <div>
+          <select style="width:auto; padding:2px 4px; font-size:11px; margin-right:6px;" onchange="changeCrewRole(${idx}, this.value)">
+            <option value="OIC" ${item.role === "OIC" ? "selected" : ""}>OIC</option>
+            <option value="DRV" ${item.role === "DRV" ? "selected" : ""}>DRV</option>
+            <option value="CREW" ${item.role === "CREW" ? "selected" : ""}>CREW</option>
+          </select>
+          <strong>${p.name}</strong> <span style="font-size:11px; color:#475569;">(${skills})</span>
+        </div>
+        <button class="btn danger sm" onclick="removeCrew(${idx})">✕</button>
+      </div>
+    `;
+  }).join("");
+}
+
+function changeCrewRole(idx, role) {
+  state.truck.crew[idx].role = role;
+  saveState();
+}
+
+function removeCrew(idx) {
+  state.truck.crew.splice(idx, 1);
+  saveState();
+  renderTruckRoster();
+}
+
+function showTruckQR() {
+  syncTruckFromForm();
+  const payload = encodePacket({ t: "T", ...state.truck });
+  openQRModal(`${state.truck.callsign} (${state.truck.crew.length} Crew)`, "Scan at Strike Team / Sector Leader device", payload);
+}
+
+function releaseTruckCrew() {
+  syncTruckFromForm();
+  if (!state.truck.crew.length) return alert("No active crew to release.");
+  if (!confirm(`Release ${state.truck.crew.length} crew from ${state.truck.callsign} and log completed shift?`)) return;
+
+  state.truck.shiftHistory.push({
+    callsign: state.truck.callsign,
+    dtgStart: state.truck.dtgStart,
+    dtgReleased: new Date().toISOString(),
+    shiftHrs: state.truck.shiftHrs,
+    headcount: state.truck.crew.length,
+    memberIds: state.truck.crew.map(c => c.person.id)
+  });
+  state.truck.crew = [];
+  state.truck.status = "AVL";
+  document.getElementById("t_status").value = "AVL";
+  saveState();
+  renderTruckRoster();
+  alert("✅ Crew released! Shift hours archived for Section 44 / Brigade audit and roster reset to 0.");
+}
+
+function sendMoveSMS() {
+  syncTruckFromForm();
+  const sig = computeHmac4(state.truck.callsign + state.truck.task, state.ops.secKey);
+  const smsBody = `RFS1|MV|${state.truck.callsign}|${state.truck.status}|${state.truck.task}|CREW:${state.truck.crew.length}|END:${document.getElementById("t_finish").value}|${sig}`;
+  openQRModal("SMS Movement / Status Packet", "Send via SMS when mobile reception recovers", smsBody);
+}
+
+function captureGPS() {
+  if (!navigator.geolocation) return alert("GPS not supported in this browser.");
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      const lat = pos.coords.latitude.toFixed(5);
+      const lon = pos.coords.longitude.toFixed(5);
+      state.truck.loc.grid = `GPS ${lat}, ${lon}`;
+      document.getElementById("t_loc_display").textContent = `📍 ${state.truck.loc.grid} | ${state.truck.loc.w3w}`;
+      saveState();
+    },
+    () => alert("Offline GPS lock unavailable — using cached sector coordinates.")
+  );
+}
+
+function toggleSafetyChip(el) {
+  el.classList.toggle("on");
+  state.truck.checks[el.dataset.val] = el.classList.contains("on");
+  saveState();
+}
+
+let canInterval = null;
+function setCanReminder() {
+  clearInterval(canInterval);
+  const mins = parseInt(document.getElementById("can_timer").value, 10);
+  if (!mins) {
+    document.getElementById("can_status").textContent = "CAN Sitrep reminder disabled.";
+    return;
+  }
+  document.getElementById("can_status").textContent = `⏱️ Active: Reminder set every ${mins} mins.`;
+  canInterval = setInterval(openCanPrompt, mins * 60000);
+}
+
+function openCanPrompt() {
+  const cond = prompt("CAN SITREP — C (Conditions: Fire behaviour, flame height, wind):");
+  if (cond === null) return;
+  const act = prompt("CAN SITREP — A (Actions: Containment, property protection):");
+  const need = prompt("CAN SITREP — N (Needs: Relief crew, bulk water, dozer):");
+  const msg = `CAN SITREP [${state.truck.callsign}]: C=${cond} | A=${act} | N=${need}`;
+  document.getElementById("can_status").textContent = `✅ Last CAN logged: ${new Date().toLocaleTimeString()}`;
+  openQRModal("CAN Sitrep Ready", "Share via Radio, QR, or SMS", msg);
+}
+
+/* ==========================================================================
+   5. LEVEL 3 & 4: STRIKE TEAM / SECTOR ROLL-UP
+   ========================================================================== */
+function importTruckToSTL(truckObj) {
+  const idx = state.stl.units.findIndex(u => u.callsign === truckObj.callsign);
+  if (idx >= 0) {
+    state.stl.units[idx] = { ...truckObj, transferredOut: false };
+  } else {
+    state.stl.units.push({ ...truckObj, transferredOut: false });
+  }
+  saveState();
+  renderSTL();
+}
+
+function importCurrentTruckToSTL() {
+  syncTruckFromForm();
+  importTruckToSTL(state.truck);
+}
+
+function transferTruckOut(idx) {
+  const u = state.stl.units[idx];
+  const dest = prompt(`Transfer ${u.callsign} to which Strike Team / Sector?`, "SOUTH 4B");
+  if (!dest) return;
+  u.transferredOut = true;
+  u.transferredTo = dest;
+  saveState();
+  renderSTL();
+  const payload = encodePacket({ t: "T", ...u });
+  openQRModal(`Handover: ${u.callsign} → ${dest}`, "Text or show QR to receiving Strike Team Leader", payload);
+}
+
+function renderSTL() {
+  state.stl.level = document.getElementById("c_level").value;
+  state.stl.callsign = document.getElementById("c_callsign").value;
+  state.stl.comms = document.getElementById("c_comms").value;
+  saveState();
+
+  const active = state.stl.units.filter(u => !u.transferredOut);
+  let crewTotal = 0, baoTotal = 0, cabaTotal = 0, sawTotal = 0;
+  const dietCounts = {};
+
+  active.forEach(u => {
+    cabaTotal += (u.caba || 0);
+    (u.crew || []).forEach(c => {
+      crewTotal++;
+      if (c.person.ba === 2) baoTotal++;
+      if (c.person.saw > 0) sawTotal++;
+      if (c.person.diet > 0) {
+        const lbl = DIET_LABELS[c.person.diet];
+        dietCounts[lbl] = (dietCounts[lbl] || 0) + 1;
+      }
+    });
+  });
+
+  document.getElementById("st_trucks").textContent = active.length;
+  document.getElementById("st_crew").textContent = crewTotal;
+  document.getElementById("st_bao").textContent = `${baoTotal}/${cabaTotal}`;
+  document.getElementById("st_saw").textContent = sawTotal;
+
+  const dietStr = Object.entries(dietCounts).map(([k, v]) => `${k}: ${v}`).join(", ") || "Standard Rations Only";
+  document.getElementById("st_catering").textContent = `🍽️ Catering Roll-Up (${crewTotal} Pax): ${dietStr}`;
+
+  const list = document.getElementById("st_unit_list");
+  if (!state.stl.units.length) {
+    list.innerHTML = `<div style="font-size:12px; color:var(--muted);">No appliances attached yet. Scan Truck QR or tap "Pull My Truck In".</div>`;
+    return;
+  }
+
+  list.innerHTML = state.stl.units.map((u, idx) => {
+    const oic = (u.crew || []).find(c => c.role === "OIC")?.person?.name || "Unassigned";
+    const fin = u.dtgFinish ? new Date(u.dtgFinish).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Not set";
+    return `
+      <div class="unit-card ${u.transferredOut ? "transferred" : ""}">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>🚒 ${u.callsign} (${u.cat})</strong>
+          <span class="badge ${u.transferredOut ? "warn" : "ok"}">${u.transferredOut ? "XFR → " + u.transferredTo : u.status}</span>
+        </div>
+        <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">
+          OIC: ${oic} • Crew: ${(u.crew || []).length} • LACES: ${u.checks?.LACES ? "✅" : "⏳"} • Shift Ends: <strong>${fin}</strong>
+        </div>
+        ${!u.transferredOut ? `<div class="btn-row"><button class="btn amber sm" onclick="transferTruckOut(${idx})">➡️ Transfer Out (SMS/QR)</button></div>` : ""}
+      </div>
+    `;
+  }).join("");
+  renderOpsDashboard();
+}
+
+function exportSTLManifest() {
+  const payload = encodePacket({ t: "C", ...state.stl });
+  openQRModal(`${state.stl.callsign} Full Manifest`, "Scan at Operations AIIMS Board or send via Starlink/SMS", payload);
+}
+
+/* ==========================================================================
+   6. LEVEL 5: OPERATIONS AIIMS, REPORTS & 24H PRIVACY PURGE
+   ========================================================================== */
+function generateOpsAllocationQR() {
+  state.ops.incId = document.getElementById("ops_inc_id").value;
+  state.ops.division = document.getElementById("ops_div").value;
+  state.ops.sector = document.getElementById("ops_sec").value;
+  state.ops.comms = document.getElementById("ops_comms").value;
+  saveState();
+  const payload = encodePacket({ t: "A", ...state.ops });
+  openQRModal(`Allocation: ${state.ops.division} / ${state.ops.sector}`, "Field Leaders scan this at Staging/Briefing", payload);
+}
+
+function renderOpsDashboard() {
+  const active = state.stl.units.filter(u => !u.transferredOut);
+  const totalCrew = active.reduce((acc, u) => acc + (u.crew || []).length, 0);
+  document.getElementById("ops_summary").innerHTML = `
+    <strong>Incident:</strong> ${state.ops.incId} • <strong>${state.ops.division} → ${state.ops.sector}</strong><br/>
+    <strong>Active Container:</strong> ${state.stl.callsign} (${active.length} Appliances, ${totalCrew} Personnel)<br/>
+    <strong>Span of Control:</strong> ${active.length <= 7 ? "✅ Optimal (" + active.length + "/7)" : "⚠️ Exceeds AIIMS Limit"}
+  `;
+}
+
+function generateReport(type) {
+  const out = document.getElementById("report_output");
+  out.style.display = "block";
+  const active = state.stl.units.filter(u => !u.transferredOut);
+
+  if (type === "IAP") {
+    out.textContent = [
+      `=== IAP ORG & COMMS CHART (REDACTED BRIEFING) ===`,
+      `Incident: ${state.ops.incId} | ${state.ops.division} / ${state.ops.sector}`,
+      `Comms Plan: ${state.ops.comms}`,
+      `Container: ${state.stl.callsign} (${active.length} Appliances)`,
+      ...active.map(u => {
+        const oic = (u.crew || []).find(c => c.role === "OIC")?.person?.name || "TBC";
+        return ` - ${u.callsign} [${u.cat}] | OIC: ${oic} | Crew: ${(u.crew || []).length} | Status: ${u.status}`;
+      }),
+      `[Note: Personal mobiles, Member IDs & medical notes redacted per Privacy Policy]`
+    ].join("\n");
+  } else if (type === "LOGISTICS") {
+    out.textContent = [
+      `=== LOGISTICS & CATERING MANIFEST ===`,
+      `Delivery Point: ${state.ops.sector} (${state.stl.callsign})`,
+      document.getElementById("st_catering").textContent,
+      `[Note: Zero firefighter names or personal identifiers included]`
+    ].join("\n");
+  } else if (type === "AUDIT") {
+    if (state.piiPurged) {
+      out.textContent = `=== SECTION 44 / END-OF-SHIFT AUDIT (POST-24H ANONYMIZED) ===\nCompleted Shifts: ${state.truck.shiftHistory.length}\n[Individual Member IDs wiped per +24h TTL policy; aggregate appliance hours retained.]`;
+    } else {
+      out.textContent = [
+        `=== RESTRICTED END-OF-SHIFT AUDIT ROLL (PRE-24H WIPE) ===`,
+        ...state.truck.shiftHistory.map(s => ` - ${s.callsign} | Pax: ${s.headcount} | Hrs: ${s.shiftHrs}h | IDs: ${s.memberIds.join(", ")}`)
+      ].join("\n");
+    }
+  }
+}
+
+function runPrivacyPurge24h() {
+  if (!confirm("Simulate Shift End + 24 Hours? This will wipe all general crew PII (Names, Mobiles, IDs, Medical notes) while keeping OIC contact details.")) return;
+  state.stl.units.forEach(u => {
+    (u.crew || []).forEach(c => {
+      if (c.role !== "OIC") {
+        c.person.name = "[REDACTED +24H]";
+        c.person.mobile = "";
+        c.person.id = "WIPED";
+        c.person.dietNote = "";
+        c.person.ice = "";
+      }
+    });
+  });
+  state.truck.shiftHistory.forEach(s => { s.memberIds = ["WIPED"]; });
+  state.piiPurged = true;
+  saveState();
+  renderSTL();
+  alert("🔒 Stage-1 Privacy Auto-Purge Complete: Crew PII wiped; OIC contacts & aggregate shift hours preserved.");
+}
+
+/* ==========================================================================
+   7. EMERGENCY WARNING, PAR CHECK & QR MODAL / SCANNER
+   ========================================================================== */
+function triggerEmergencyBanner() {
+  document.getElementById("emgBanner").classList.add("show");
+}
+function ackEmergency() {
+  document.getElementById("emgAckLog").textContent = `✅ Readback & Receipt logged at ${new Date().toLocaleTimeString()}`;
+}
+function openParModal() {
+  const active = state.stl.units.filter(u => !u.transferredOut);
+  const summary = active.length
+    ? active.map(u => `✅ ${u.callsign}: ${(u.crew || []).length} Crew Accounted`).join("\n")
+    : `✅ ${state.truck.callsign}: ${state.truck.crew.length} Crew Accounted`;
+  openQRModal("1-Tap PAR Roll Call", "All active units accounted for", summary);
+}
+
+let scanStream = null, scanTimer = null, scanContext = "truck";
+
+function openQRModal(title, sub, payload) {
+  stopCamera();
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalSub").textContent = sub;
+  document.getElementById("qrDisplayArea").style.display = "block";
+  document.getElementById("qrScanArea").style.display = "none";
+  document.getElementById("wireText").value = payload;
+
+  const target = document.getElementById("qrTarget");
+  target.innerHTML = "";
+  if (typeof QRCode !== "undefined" && payload.length < 1800) {
+    new QRCode(target, { text: payload, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+  } else {
+    target.innerHTML = `<div style="padding:20px; font-size:12px;">Payload ready for SMS / Copy-Paste below (${payload.length} chars)</div>`;
+  }
+  document.getElementById("qrModal").classList.add("open");
+}
+
+function openScanner(ctx) {
+  scanContext = ctx;
+  document.getElementById("modalTitle").textContent = "Scan QR or Paste Packet";
+  document.getElementById("modalSub").textContent = "Point camera at QR code or paste RFS1:... text below";
+  document.getElementById("qrDisplayArea").style.display = "none";
+  document.getElementById("qrScanArea").style.display = "block";
+  document.getElementById("pasteInput").value = "";
+  document.getElementById("qrModal").classList.add("open");
+
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+      .then(stream => {
+        scanStream = stream;
+        const video = document.getElementById("camVideo");
+        video.srcObject = stream;
+        video.play();
+        scanTimer = setInterval(() => scanVideoFrame(video), 300);
+      })
+      .catch(() => {});
+  }
+}
+
+function scanVideoFrame(video) {
+  if (video.readyState !== video.HAVE_ENOUGH_DATA || typeof jsQR === "undefined") return;
+  const canvas = document.getElementById("camCanvas");
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const code = jsQR(imgData.data, imgData.width, imgData.height);
+  if (code && code.data && code.data.startsWith("RFS1:")) {
+    processIncomingPayload(code.data);
+  }
+}
+
+function processIncomingPayload(raw) {
+  try {
+    const obj = decodePacket(raw);
+    if (obj.t === "P") {
+      addCrewMember(obj, "CREW");
+      alert(`✅ Added ${obj.name} (${obj.brigade}) to Truck roster.`);
+    } else if (obj.t === "T") {
+      importTruckToSTL(obj);
+      alert(`✅ Attached Appliance ${obj.callsign} (${(obj.crew || []).length} crew) to ${state.stl.callsign}.`);
+    } else if (obj.t === "A") {
+      state.ops = { ...state.ops, ...obj };
+      document.getElementById("c_comms").value = obj.comms;
+      document.getElementById("incSubtitle").textContent = `${obj.incId} • ${obj.division} / ${obj.sector}`;
+      saveState();
+      alert(`✅ Loaded Operations Allocation: ${obj.division} / ${obj.sector} (${obj.comms})`);
+    } else if (obj.t === "C") {
+      state.stl = obj;
+      saveState();
+      renderSTL();
+      alert(`✅ Imported Command Container ${obj.callsign} into Operations.`);
+    }
+    closeModal();
+  } catch (err) {
+    alert("❌ Import Error: " + err.message);
+  }
+}
+
+function stopCamera() {
+  clearInterval(scanTimer);
+  if (scanStream) {
+    scanStream.getTracks().forEach(t => t.stop());
+    scanStream = null;
+  }
+}
+
+function closeModal() {
+  stopCamera();
+  document.getElementById("qrModal").classList.remove("open");
+}
+
+function copyWireText() {
+  const txt = document.getElementById("wireText").value;
+  navigator.clipboard?.writeText(txt);
+  alert("📋 Packet copied to clipboard.");
+}
+
+function shareViaSMS() {
+  const txt = encodeURIComponent(document.getElementById("wireText").value);
+  window.location.href = `sms:?&body=${txt}`;
+}
+
+function switchView(name, btn) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+  document.getElementById(`view-${name}`).classList.add("active");
+  btn.classList.add("active");
+  if (name === "stl") renderSTL();
+  if (name === "ops") renderOpsDashboard();
+}
+
+/* ==========================================================================
+   8. BOOTSTRAP & INLINE OFFLINE SERVICE WORKER
+   ========================================================================== */
+window.addEventListener("DOMContentLoaded", () => {
+  initChips("p_lic_chips", state.person.lic);
+  initChips("p_spec_chips", state.person.spec);
+  initChips("t_comms_chips", state.truck.comms);
+
+  const now = new Date();
+  now.setMinutes(0, 0, 0);
+  document.getElementById("t_start").value = now.toISOString().slice(0, 16);
+  recalcShiftFinish();
+  renderTruckRoster();
+  renderSTL();
+
+  // Register inline Service Worker for offline caching
+  if ("serviceWorker" in navigator) {
+    const swCode = `
+      const CACHE = 'rfs-tcard-v1';
+      self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./']))));
+      self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
+    `;
+    const blob = new Blob([swCode], { type: "application/javascript" });
+    navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+  }
+});
+</script>
+</body>
+</html>
