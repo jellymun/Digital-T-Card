@@ -65,6 +65,10 @@ contain breaking changes.
 - Rebranded to **FireCard** 🔥 (no RFS branding in app, landing page or
   README); packet prefix is now `FC1:` (legacy prefix still accepted on
   import so older copies/packets keep working).
+- Internal Stage A refactor (no behaviour change, single-file build kept):
+  shared starter-packet builder, option lists generated from single
+  constants, one person-form reader for all three person forms, and the
+  two big starter functions split by job.
 - Truck T-Card restyled from the one-off white "paper" theme to the
   app's dark theme (red top edge + weight disc kept as its identity);
   three-column rows stack on small phones, larger tap targets, visible
