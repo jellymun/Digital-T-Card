@@ -4,7 +4,7 @@ Incident: TEST-INC-001   Key: test-key-884
 
 HOW TO USE (paste path -- works on the same phone/browser):
   Open the scanner on the relevant tab (Scan button), paste the whole
-  contents of a .txt file into "Paste RFS1:... packet", tap Import Packet.
+  contents of a .txt file into "Paste FC1:... packet", tap Import Packet.
   Paste a STARTER first so the phone adopts the test key and later packets
   verify without the signature warning.
 

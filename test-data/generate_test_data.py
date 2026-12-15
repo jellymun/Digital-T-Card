@@ -1,8 +1,8 @@
-"""Generate signed RFS1 test packets for OM_TCard.html.
+"""Generate signed FC1 test packets for OM_TCard.html.
 
 This is test fixture tooling only -- nothing here is part of the app.
 Run:  python generate_test_data.py
-Writes .txt files (one RFS1:... packet per file) into subfolders.
+Writes .txt files (one FC1:... packet per file) into subfolders.
 Paste a file's contents into the app's scanner "paste packet" box.
 """
 import base64
@@ -28,7 +28,7 @@ LAST = ["Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Gamma", "Hotel
         "India", "Juliet", "Kilo", "Lima", "Mango", "Nova", "Oscar", "Papa",
         "Quebec", "Romeo", "Sierra", "Tango", "Uniform", "Victor", "Whisky", "Xray"]
 BRIGADES = ["Testvale", "Flat Rock", "Pinehill", "Rivergum"]
-AGENCIES = ["RFS", "RFS", "RFS", "RFS", "RFS", "FRNSW", "NPWS", "CONTRACT", "SES"]
+AGENCIES = ["FIRE", "FIRE", "FIRE", "FIRE", "FIRE", "FRNSW", "NPWS", "CONTRACT", "SES"]
 counter = 0
 
 
@@ -72,7 +72,7 @@ def make_truck(callsign, cat, weight, caba, roof, crew_size, comms_fitted, task,
     return {
         "t": "T",
         "callsign": callsign,
-        "agency": "RFS",
+        "agency": "FIRE",
         "cat": cat,
         "weight": weight,
         "caba": caba,
@@ -105,7 +105,7 @@ def sig4(b64, key):
 def encode(obj):
     raw = json.dumps(obj, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     b64 = base64.b64encode(raw).decode("ascii")
-    return f"RFS1:{b64}:{sig4(b64, KEY)}"
+    return f"FC1:{b64}:{sig4(b64, KEY)}"
 
 
 def write_packet(relpath, obj):
@@ -115,7 +115,7 @@ def write_packet(relpath, obj):
     path.write_text(packet + "\n", encoding="utf-8")
     # roundtrip self-check
     parts = packet.split(":")
-    assert parts[0] == "RFS1" and sig4(parts[1], KEY) == parts[2]
+    assert parts[0] == "FC1" and sig4(parts[1], KEY) == parts[2]
     back = json.loads(base64.b64decode(parts[1]))
     assert back.get("t") == obj.get("t"), relpath
     print(f"{relpath}  t={obj.get('t')}  chars={len(packet)}")
@@ -214,7 +214,7 @@ Incident: TEST-INC-001   Key: test-key-884
 
 HOW TO USE (paste path -- works on the same phone/browser):
   Open the scanner on the relevant tab (Scan button), paste the whole
-  contents of a .txt file into "Paste RFS1:... packet", tap Import Packet.
+  contents of a .txt file into "Paste FC1:... packet", tap Import Packet.
   Paste a STARTER first so the phone adopts the test key and later packets
   verify without the signature warning.
 
