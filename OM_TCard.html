@@ -23,8 +23,6 @@
     --amber: #d97706;
     --green: #16a34a;
     --blue: #2563eb;
-    --card-paper: #fffdf7;
-    --card-ink: #0f172a;
   }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 78px; }
@@ -45,7 +43,7 @@
   nav {
     position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
     background: #020617; border-top: 1px solid var(--border);
-    display: grid; grid-template-columns: repeat(4, 1fr); z-index: 50;
+    display: grid; grid-template-columns: repeat(5, 1fr); z-index: 50;
   }
   nav button {
     background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600;
@@ -67,15 +65,15 @@
   .panel h2 { margin: 0 0 10px 0; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
   .panel h3 { margin: 10px 0 6px 0; font-size: 13px; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.5px; }
 
-  /* Classic RFS T-Card Paper Styling */
+  /* Truck T-Card: same dark panel theme as the rest of the app, set apart by the red top edge and weight disc */
   .tcard-paper {
-    background: var(--card-paper); color: var(--card-ink);
-    border: 3px solid #1e293b; border-radius: 10px; padding: 12px; margin-bottom: 12px;
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--border); border-top: 4px solid var(--red); border-radius: 10px; padding: 12px; margin-bottom: 12px;
   }
-  .tcard-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1e293b; padding-bottom: 8px; margin-bottom: 8px; }
+  .tcard-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border); padding-bottom: 8px; margin-bottom: 8px; }
   .weight-circle {
     width: 34px; height: 34px; border-radius: 50%; background: #dc2626; color: #fff;
-    font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: 18px; border: 2px solid #000;
+    font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: 18px; border: 2px solid #0f172a;
   }
 
   /* Forms */
@@ -86,19 +84,13 @@
     width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border);
     background: #0f172a; color: #fff; font-size: 14px;
   }
-  .tcard-paper input, .tcard-paper select {
-    background: #fff; color: #0f172a; border: 1px solid #94a3b8; font-weight: 600;
-  }
-
   /* Chips & Checkboxes */
   .chip-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
   .chip {
-    padding: 5px 9px; border-radius: 6px; font-size: 12px; font-weight: 700;
+    padding: 7px 10px; border-radius: 6px; font-size: 12px; font-weight: 700;
     border: 1px solid var(--border); background: #0f172a; color: var(--muted); cursor: pointer; user-select: none;
   }
   .chip.on { background: var(--blue); color: #fff; border-color: #60a5fa; }
-  .tcard-paper .chip { background: #f1f5f9; color: #334155; border-color: #94a3b8; }
-  .tcard-paper .chip.on { background: #1e293b; color: #fff; }
 
   /* Buttons */
   .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -110,12 +102,15 @@
   .btn.success { background: var(--green); }
   .btn.danger { background: var(--red); }
   .btn.amber { background: var(--amber); }
-  .btn.sm { padding: 5px 8px; font-size: 11px; }
+  .btn.sm { padding: 7px 10px; font-size: 12px; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid #38bdf8; outline-offset: 1px;
+  }
 
   /* Crew & Unit Rows */
   .roster-row {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 7px 8px; border-bottom: 1px solid #cbd5e1; font-size: 13px;
+    padding: 7px 8px; border-bottom: 1px solid #334155; font-size: 13px;
   }
   .unit-card {
     background: #0f172a; border: 1px solid var(--border); border-radius: 8px;
@@ -154,6 +149,73 @@
     width: 100%; font-family: monospace; font-size: 11px; background: #f1f5f9;
     color: #0f172a; border: 1px solid #94a3b8; padding: 6px; border-radius: 6px; margin-top: 6px;
   }
+
+  /* Generated Division & Sector Sections (Operations Tab) */
+  .div-section {
+    background: #0f172a; border: 1px solid var(--border); border-left: 4px solid #38bdf8;
+    border-radius: 8px; padding: 10px; margin-bottom: 10px;
+  }
+  .div-section-hdr {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    border-bottom: 1px solid #334155; padding-bottom: 6px; margin-bottom: 8px;
+  }
+  .sec-row {
+    background: #1e293b; border: 1px solid #475569; border-left: 3px solid #f59e0b;
+    border-radius: 6px; padding: 7px 9px; margin-bottom: 6px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+
+  /* AIIMS Hierarchy Dashboard Tree */
+  .aiims-chart { display: flex; flex-direction: column; gap: 10px; }
+  .aiims-root {
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    border: 2px solid #dc2626; border-radius: 10px; padding: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+  }
+  .aiims-level-tag {
+    display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 0.6px;
+    padding: 2px 7px; border-radius: 4px; text-transform: uppercase; margin-bottom: 4px;
+  }
+  .tag-ops { background: #dc2626; color: #fff; }
+  .tag-div { background: #0284c7; color: #fff; }
+  .tag-sec { background: #d97706; color: #fff; }
+  .tag-st { background: #7c3aed; color: #fff; }
+  .tag-unit { background: #16a34a; color: #fff; }
+
+  .aiims-children {
+    margin-left: 14px; padding-left: 14px; border-left: 2px dashed #475569;
+    display: flex; flex-direction: column; gap: 8px; margin-top: 8px;
+  }
+  .aiims-node {
+    position: relative; background: #0f172a; border: 1px solid #475569;
+    border-radius: 8px; padding: 9px 10px;
+  }
+  .aiims-node::before {
+    content: ""; position: absolute; left: -16px; top: 18px; width: 14px; height: 2px; background: #475569;
+  }
+  .aiims-node.div-node { border-color: #0284c7; background: #0b162c; }
+  .aiims-node.sec-node { border-color: #d97706; background: #17141f; }
+  .aiims-node.st-node { border-color: #7c3aed; background: #151226; }
+  .aiims-node.unit-node { border-color: #334155; background: #1e293b; padding: 7px 9px; }
+
+  .aiims-node-hdr {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .aiims-meta { font-size: 11px; color: #94a3b8; margin-top: 3px; }
+  .crit-box {
+    background: #7f1d1d; border: 1px solid #f87171; border-radius: 7px;
+    padding: 8px 10px; margin-top: 8px; font-size: 12px; color: #fee2e2;
+  }
+
+  /* Small phones: stack three-column rows so labels/values stay tap-readable */
+  @media (max-width: 560px) {
+    .grid-3 { grid-template-columns: 1fr; }
+    .panel h2 { flex-wrap: wrap; }
+  }
+  @media (max-width: 420px) {
+    nav button { font-size: 10px; }
+    header h1 { font-size: 15px; }
+  }
 </style>
 </head>
 <body>
@@ -161,22 +223,22 @@
 <header>
   <div>
     <h1>🔥 RFS DIGITAL T-CARD</h1>
-    <div style="font-size:11px; opacity:0.9;" id="incSubtitle">INC-2026-884 • Offline Ready</div>
+    <div style="font-size:11px; opacity:0.9;" id="incSubtitle">Offline Ready</div>
   </div>
   <div style="display:flex; gap:6px; align-items:center;">
-    <span class="badge ok" id="netBadge">OFFLINE PWA</span>
-    <button class="btn sm amber" onclick="triggerEmergencyBanner()">⚠️ WARN</button>
+    <button class="btn sm" onclick="openMenuModal()" aria-label="Menu">☰</button>
   </div>
 </header>
 
 <main>
-  <!-- Emergency Warning & Readback Banner -->
+  <!-- Operations Critical Information Banner (shown only when Ops includes critical info) -->
   <div class="alert-banner" id="emgBanner">
-    <div style="font-weight:800; font-size:14px;">🚨 EMERGENCY WARNING: WIND CHANGE / SPOT FIRE</div>
-    <div style="font-size:12px; margin:4px 0;">Southerly buster forecast within 20 mins. Confirm crew accountability (PAR) and verify Safety Zones.</div>
+    <div style="font-weight:800; font-size:14px;">🚨 CRITICAL INFORMATION</div>
+    <div id="emgBannerText" style="font-size:12px; margin:4px 0;"></div>
     <div class="btn-row">
       <button class="btn success sm" onclick="ackEmergency()">✅ Log Receipt & Readback</button>
       <button class="btn primary sm" onclick="openParModal()">📋 Run 1-Tap PAR Check</button>
+      <button class="btn sm" onclick="dismissCriticalBanner()">Dismiss</button>
     </div>
     <div id="emgAckLog" style="font-size:11px; margin-top:6px; color:#fecaca;"></div>
   </div>
@@ -193,7 +255,7 @@
       <div class="grid-2">
         <div>
           <label>Member Number (ID)</label>
-          <input id="p_id" value="482910" />
+          <input id="p_id" placeholder="Member number" />
         </div>
         <div>
           <label>Agency</label>
@@ -208,11 +270,11 @@
         </div>
         <div>
           <label>Full Name</label>
-          <input id="p_name" value="Bob Graham" />
+          <input id="p_name" placeholder="Full name" />
         </div>
         <div>
           <label>Home Brigade</label>
-          <input id="p_brigade" value="Main Arm" />
+          <input id="p_brigade" placeholder="Home brigade / station" />
         </div>
         <div>
           <label>Highest Qualification</label>
@@ -222,7 +284,7 @@
             <option value="2">2 - VF (Village Firefighter)</option>
             <option value="3">3 - AF (Advanced Firefighter)</option>
             <option value="4">4 - CL (Crew Leader)</option>
-            <option value="5" selected>5 - GL (Group Leader)</option>
+            <option value="5">5 - GL (Group Leader)</option>
           </select>
         </div>
         <div>
@@ -230,7 +292,7 @@
           <select id="p_ba">
             <option value="0">Nil</option>
             <option value="1">SFF (Structural FF)</option>
-            <option value="2" selected>BAO (BA Operator)</option>
+            <option value="2">BAO (BA Operator)</option>
           </select>
         </div>
         <div>
@@ -239,7 +301,7 @@
             <option value="0">Nil</option>
             <option value="1">TF (Tree Felling)</option>
             <option value="2">TFT (Trim & Felling)</option>
-            <option value="3" selected>DTF (Dangerous Tree)</option>
+            <option value="3">DTF (Dangerous Tree)</option>
           </select>
         </div>
         <div>
@@ -248,7 +310,7 @@
             <option value="0">None</option>
             <option value="1">Vegetarian</option>
             <option value="2">Vegan</option>
-            <option value="3" selected>Gluten Free</option>
+            <option value="3">Gluten Free</option>
             <option value="4">Dairy Free</option>
             <option value="5">Halal / Kosher</option>
             <option value="6">Other (Note below)</option>
@@ -260,34 +322,34 @@
       <div class="chip-group" id="p_lic_chips">
         <div class="chip" data-val="LR">LR</div>
         <div class="chip" data-val="MR">MR</div>
-        <div class="chip on" data-val="HR">HR</div>
+        <div class="chip" data-val="HR">HR</div>
         <div class="chip" data-val="HC">HC</div>
-        <div class="chip on" data-val="RFD">RFD (Off-Road)</div>
+        <div class="chip" data-val="RFD">RFD (Off-Road)</div>
       </div>
 
       <label style="margin-top:8px;">Specialist Qualifications</label>
       <div class="chip-group" id="p_spec_chips">
         <div class="chip" data-val="SWR">SWR (Swift Water)</div>
-        <div class="chip on" data-val="RAFT">RAFT (Remote Area)</div>
-        <div class="chip on" data-val="SFA">SFA (Senior First Aid)</div>
+        <div class="chip" data-val="RAFT">RAFT (Remote Area)</div>
+        <div class="chip" data-val="SFA">SFA (Senior First Aid)</div>
       </div>
 
       <div class="grid-2" style="margin-top:8px;">
         <div>
           <label>Mobile Number</label>
-          <input id="p_mobile" value="0499655668" type="tel" />
+          <input id="p_mobile" placeholder="Mobile" type="tel" />
         </div>
         <div>
           <label>Email (Tier 3 - Admin CSV Only)</label>
-          <input id="p_email" value="bob.graham@example.com" type="email" />
+          <input id="p_email" placeholder="Email (admin only)" type="email" />
         </div>
         <div>
           <label>Emergency Contact (ICE - Active Shift Only)</label>
-          <input id="p_ice" value="Jane Graham 0411 222 333" />
+          <input id="p_ice" placeholder="Name and mobile" />
         </div>
         <div>
           <label>Critical Medical Alert / Dietary Note</label>
-          <input id="p_med" value="Coeliac (Strict GF)" />
+          <input id="p_med" placeholder="Allergy / medical note" />
         </div>
       </div>
 
@@ -306,17 +368,18 @@
     <div class="tcard-paper">
       <div class="tcard-top">
         <div>
-          <div style="font-size:10px; font-weight:800; color:#dc2626;">NSW RFS DIGITAL T-CARD</div>
-          <input id="t_callsign" value="MAIN ARM 1A" style="font-size:18px; font-weight:900; border:none; border-bottom:2px solid #000; padding:2px 0;" />
+          <div style="font-size:10px; font-weight:800; color:#f87171;">NSW RFS DIGITAL T-CARD</div>
+          <input id="t_callsign" placeholder="Appliance callsign" style="font-size:18px; font-weight:900; border:none; border-bottom:2px solid #f8fafc; padding:2px 0;" />
         </div>
-        <div class="weight-circle" id="t_weight_badge" onclick="cycleWeight()">H</div>
+        <div class="weight-circle" id="t_weight_badge" onclick="cycleWeight()">?</div>
       </div>
+      <div id="t_cmd_plan" style="font-size:11px; background:#0f172a; color:#e2e8f0; border:1px solid #38bdf8; padding:5px 8px; border-radius:6px; margin-bottom:8px; display:none;"></div>
 
       <div class="grid-3">
         <div>
           <label>Category</label>
           <select id="t_cat">
-            <option value="CAT1" selected>ISUZU CAT 1</option>
+            <option value="CAT1">CAT 1</option>
             <option value="CAT2">CAT 2</option>
             <option value="CAT6">CAT 6</option>
             <option value="CAT7">CAT 7</option>
@@ -332,7 +395,7 @@
         </div>
         <div>
           <label>Roof ID</label>
-          <input id="t_roof" value="7812" />
+          <input id="t_roof" placeholder="Roof ID" />
         </div>
       </div>
 
@@ -350,38 +413,38 @@
           <select id="t_dur">
             <option value="INST">Instant</option>
             <option value="2D">2 Day</option>
-            <option value="3D" selected>3 Day</option>
+            <option value="3D">3 Day</option>
             <option value="5D">5 Day</option>
           </select>
         </div>
         <div>
           <label>Strike Team ID</label>
-          <input id="t_stid" value="NORTH 12A" />
+          <input id="t_stid" placeholder="Parent unit callsign" />
         </div>
       </div>
 
       <label style="margin-top:6px;">Comms Fitted</label>
       <div class="chip-group" id="t_comms_chips">
-        <div class="chip on" data-val="PMR">PMR</div>
-        <div class="chip on" data-val="GRN">GRN</div>
-        <div class="chip on" data-val="UHFCB">UHFCB</div>
+        <div class="chip" data-val="PMR">PMR</div>
+        <div class="chip" data-val="GRN">GRN</div>
+        <div class="chip" data-val="UHFCB">UHFCB</div>
         <div class="chip" data-val="FG">FIREGROUND</div>
       </div>
 
       <!-- Crew Roster -->
-      <div style="margin-top:10px; border-top:2px solid #0f172a; padding-top:6px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div style="margin-top:10px; border-top:2px solid var(--border); padding-top:6px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
           <strong style="font-size:13px;">CREW ROSTER (<span id="t_crew_count">0</span>/6)</strong>
-          <div style="display:flex; gap:4px;">
+          <div style="display:flex; gap:4px; flex-wrap:wrap;">
+            <button class="btn success sm" onclick="pullMyCardToTruck()">⬇️ Pull My Card In</button>
             <button class="btn primary sm" onclick="openScanner('truck')">📷 Scan Crew QR</button>
-            <button class="btn sm" onclick="addDemoCrew()">+ Demo Crew</button>
           </div>
         </div>
         <div id="t_roster_list" style="margin-top:6px;"></div>
       </div>
 
       <!-- Shift Window & Location -->
-      <div style="margin-top:10px; border-top:2px solid #0f172a; padding-top:6px;">
+      <div style="margin-top:10px; border-top:2px solid var(--border); padding-top:6px;">
         <div class="grid-2">
           <div>
             <label>Status</label>
@@ -393,7 +456,7 @@
           </div>
           <div>
             <label>Task / Sector Location</label>
-            <input id="t_task" value="BURRINYAH DRIVE STAGING AREA" />
+            <input id="t_task" placeholder="Task / staging location" />
           </div>
         </div>
 
@@ -412,18 +475,18 @@
           </div>
           <div>
             <label>Expected Finish</label>
-            <input id="t_finish" readonly style="background:#e2e8f0; color:#991b1b;" />
+            <input id="t_finish" readonly style="background:#450a0a; color:#fca5a5;" />
           </div>
         </div>
 
-        <div style="margin-top:6px; font-size:11px; background:#f1f5f9; padding:6px; border-radius:6px; display:flex; justify-content:space-between; align-items:center;">
-          <span id="t_loc_display">📍 Grid: MGA 564420 6839120 | ///ember.ridge.tank</span>
+        <div style="margin-top:6px; font-size:11px; background:#0f172a; border:1px solid var(--border); color:var(--text); padding:6px; border-radius:6px; display:flex; justify-content:space-between; align-items:center;">
+          <span id="t_loc_display">📍 No location captured yet</span>
           <button class="btn sm primary" onclick="captureGPS()">📡 GPS / Share</button>
         </div>
       </div>
 
       <div class="btn-row">
-        <button class="btn success" onclick="showTruckQR()">📤 Truck QR (To STL)</button>
+        <button class="btn success" onclick="showTruckQR()">📤 Truck QR (To Strike)</button>
         <button class="btn primary" onclick="sendMoveSMS()">💬 SMS Move Alert</button>
         <button class="btn danger" onclick="releaseTruckCrew()">🔄 Release Crew (End Shift)</button>
       </div>
@@ -431,63 +494,115 @@
 
     <!-- Fireground Weather & Safety Checklists -->
     <div class="panel">
-      <h2>🌤️ Fireground Weather & Heat Stress</h2>
+      <h2><span>🌤️ Fireground Weather & Heat Stress</span><button class="btn sm primary" onclick="fetchCurrentWeather()">↻ Refresh</button></h2>
       <div class="wx-bar">
         <div class="wx-box">
+          <strong>CURRENT CONDITIONS</strong><br/>
+          <span id="wx_current">Loading current weather…</span>
+        </div>
+        <div class="wx-box" id="wx_heat_box">
+          <strong>HEAT STRESS</strong><br/>
+          <span id="wx_heat">Loading…</span>
+        </div>
+        <div class="wx-box">
           <strong>10:00 AM CHECKPOINT</strong><br/>
-          Temp: 29°C | RH: 34% | Wind: NW 22 km/h<br/>
-          <span class="badge warn" style="margin-top:4px; display:inline-block;">HEAT STRESS: MODERATE</span>
+          <span id="wx_1000">Loading…</span>
         </div>
-        <div class="wx-box extreme">
-          <strong>3:00 PM PEAK BURN</strong><br/>
-          Temp: 37°C | RH: 16% | Wind: WNW 45 km/h<br/>
-          <span class="badge" style="background:#dc2626; margin-top:4px; display:inline-block;">HEAT STRESS: EXTREME (15m Rehab)</span>
+        <div class="wx-box">
+          <strong>3:00 PM CHECKPOINT</strong><br/>
+          <span id="wx_1500">Loading…</span>
         </div>
       </div>
 
-      <h3>✅ Bi-Directional Safety Checklists</h3>
-      <div class="chip-group" id="t_safety_chips">
-        <div class="chip on" data-val="IMASAFER" onclick="toggleSafetyChip(this)">IMASAFER Fit (6/6)</div>
-        <div class="chip on" data-val="H2O25" onclick="toggleSafetyChip(this)">Protective Water >= 25%</div>
-        <div class="chip" data-val="LACES" onclick="toggleSafetyChip(this)">LACES Verified</div>
-        <div class="chip" data-val="SMEAC" onclick="toggleSafetyChip(this)">SMEAC Briefing Done</div>
-      </div>
-
-      <h3>⏱️ CAN Sitrep Reminder (Conditions / Actions / Needs)</h3>
-      <div class="grid-2">
-        <select id="can_timer" onchange="setCanReminder()">
-          <option value="0">Reminder: Off</option>
-          <option value="60">Every 60 Mins</option>
-          <option value="120">Every 2 Hours</option>
-        </select>
-        <button class="btn amber" onclick="openCanPrompt()">📝 Log / Send CAN Sitrep</button>
-      </div>
-      <div id="can_status" style="font-size:11px; color:var(--muted); margin-top:5px;"></div>
     </div>
   </section>
 
   <!-- =========================================================
-       VIEW 3: STRIKE TEAM / SECTOR LEADER (LEVEL 3 & 4)
+       VIEW 3: STRIKE TEAM / SECTOR / DIVISION CONTAINER (LEVEL 3 & 4)
        ========================================================= -->
+  <section id="view-strike" class="view">
+    <div class="panel">
+      <h2>
+        <span>🚒 Strike Team / Task Force</span>
+        <select id="k_level" style="width:auto; font-size:12px; padding:4px 8px;" onchange="renderStrike()">
+          <option value="ST" selected>Strike Team</option>
+          <option value="TF">Task Force</option>
+        </select>
+      </h2>
+      <div style="font-size:11px; background:#0f172a; border:1px solid #334155; padding:7px 9px; border-radius:6px; margin-bottom:8px;">
+        🔓 Open to anyone — no Ops starter needed. Division/sector below is your claimed parent; Command stamps the real plan over your trucks when you attach upward.
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Strike Team Callsign</label>
+          <input id="k_callsign" placeholder="e.g. GOLD ST1" onchange="renderStrike()" />
+        </div>
+        <div>
+          <label>Radio / Comms</label>
+          <input id="k_comms" placeholder="From sector/Ops or your own plan" onchange="renderStrike()" />
+        </div>
+        <div>
+          <label>Division (claimed parent, optional)</label>
+          <input id="k_division" placeholder="Blank = Direct to Ops" onchange="renderStrike()" />
+        </div>
+        <div>
+          <label>Sector (claimed parent)</label>
+          <input id="k_sector" placeholder="Sector name" onchange="renderStrike()" />
+        </div>
+      </div>
+      <div class="stat-boxes" style="margin-top:10px;">
+        <div class="stat-box"><div class="num" id="k_trucks">0</div><div class="lbl">Appliances</div></div>
+        <div class="stat-box"><div class="num" id="k_crew">0</div><div class="lbl">Personnel</div></div>
+        <div class="stat-box"><div class="num" id="k_bao">0</div><div class="lbl">BAO / CABA</div></div>
+        <div class="stat-box"><div class="num" id="k_saw">0</div><div class="lbl">Sawyers</div></div>
+      </div>
+      <div id="k_catering" style="font-size:12px; background:#0f172a; padding:7px; border-radius:6px; margin-bottom:8px;">
+        🍽️ Catering Roll-Up: None yet
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" onclick="openScanner('strike')">📷 Scan Truck QR</button>
+        <button class="btn success" onclick="importCurrentTruckToStrike()">⬇️ Pull My Truck In</button>
+        <button class="btn amber" onclick="openParModal('strike')">📋 PAR Roll Call</button>
+        <button class="btn" onclick="exportStrikeManifest()">📤 Export Upward (QR/SMS)</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Attached Appliances</h2>
+      <div id="k_unit_list"></div>
+    </div>
+  </section>
+
   <section id="view-stl" class="view">
     <div class="panel">
       <h2>
-        <span>🚒 Command Container (STL / Sector)</span>
-        <select id="c_level" style="width:auto; font-size:12px; padding:4px 8px;" onchange="renderSTL()">
-          <option value="ST" selected>Strike Team</option>
-          <option value="TF">Task Force</option>
-          <option value="SEC">Sector Leader</option>
+        <span>🧭 Sector / Division Command</span>
+        <select id="c_level" style="width:auto; font-size:12px; padding:4px 8px;" onchange="onCommandLevelChange()">
+          <option value="SEC" selected disabled>Sector Leader (Needs Ops Starter)</option>
+          <option value="DIV" disabled>Division Commander (Needs Ops Starter)</option>
         </select>
       </h2>
 
+      <div id="c_starter_status" style="font-size:11px; background:#0f172a; border:1px solid #334155; padding:7px 9px; border-radius:6px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+        <span>🔒 Sector/Division require an Operations Starter Code (scan an Ops Allocation QR here)</span>
+      </div>
+
       <div class="grid-2">
         <div>
-          <label>Callsign / Sector Name</label>
-          <input id="c_callsign" value="NORTH 12A" />
+          <label>Callsign / Name</label>
+          <input id="c_callsign" placeholder="Command callsign" onchange="renderSTL()" />
         </div>
         <div>
           <label>Assigned Radio (From Ops)</label>
-          <input id="c_comms" value="GRN 204 / PMR 12" />
+          <input id="c_comms" placeholder="From Ops allocation" onchange="renderSTL()" />
+        </div>
+        <div>
+          <label id="c_div_label">Division (Free Text, optional)</label>
+          <input id="c_division" placeholder="Blank = Direct to Ops" onchange="renderSTL()" />
+        </div>
+        <div>
+          <label id="c_sec_label">Sector (Free Text)</label>
+          <input id="c_sector" placeholder="Sector name" onchange="renderSTL()" />
+          <select id="c_sector_select" style="display:none;" onchange="onCommandSectorSelect()"></select>
         </div>
       </div>
 
@@ -503,15 +618,16 @@
       </div>
 
       <div class="btn-row">
-        <button class="btn primary" onclick="openScanner('stl')">📷 Scan Truck / Ops QR</button>
-        <button class="btn success" onclick="importCurrentTruckToSTL()">⬇️ Pull My Truck In</button>
-        <button class="btn amber" onclick="openParModal()">📋 PAR Roll Call</button>
-        <button class="btn" onclick="exportSTLManifest()">📤 Export to Ops (QR/SMS)</button>
+        <button class="btn primary" onclick="openScanner('cmd')">📷 Scan Truck / Strike / Ops QR</button>
+        <button class="btn success" onclick="importCurrentStrikeToCmd()">⬇️ Pull Strike Team In</button>
+        <button class="btn amber" onclick="importCurrentTruckToSTL()">⬇️ Pull My Truck In</button>
+        <button class="btn" onclick="openParModal()">📋 PAR Roll Call</button>
+        <button class="btn" onclick="exportSTLManifest()">📤 Export Upward (QR/SMS)</button>
       </div>
     </div>
 
     <div class="panel">
-      <h2>Attached Appliances & Strike Teams</h2>
+      <h2>Attached Appliances & Subordinate Teams</h2>
       <div id="st_unit_list"></div>
     </div>
   </section>
@@ -521,52 +637,82 @@
        ========================================================= -->
   <section id="view-ops" class="view">
     <div class="panel">
-      <h2>🧭 Operations AIIMS Control & Top-Down Allocation</h2>
+      <h2>🧭 Operations Control & Division / Sector Builder</h2>
       <div class="grid-3">
         <div>
           <label>Incident ID</label>
-          <input id="ops_inc_id" value="INC-2026-884" />
+          <input id="ops_inc_id" placeholder="Incident ID" onchange="syncOpsMeta()" />
         </div>
-        <div>
-          <label>Division</label>
-          <select id="ops_div">
-            <option>North Division</option>
-            <option>South Division</option>
-            <option>Air Operations</option>
-            <option>Staging Area</option>
-          </select>
-        </div>
-        <div>
-          <label>Sector</label>
-          <select id="ops_sec">
-            <option>Sector A</option>
-            <option>Sector B</option>
-            <option>Sector C</option>
-            <option>Sector X</option>
-          </select>
-        </div>
-      </div>
-      <div class="grid-2" style="margin-top:6px;">
         <div>
           <label>Comms Plan (CMD / TAC / FG)</label>
-          <input id="ops_comms" value="GRN 204 / PMR 12 / UHFCB 10" />
+          <input id="ops_comms" placeholder="CMD / TAC / FG plan" onchange="syncOpsMeta()" />
         </div>
         <div>
-          <label>Incident Secret Key (HMAC Lock)</label>
-          <input id="ops_key" value="RFS884" readonly />
+          <label>Incident Key (HMAC)</label>
+          <input id="ops_key" type="text" placeholder="Incident key (set by Ops)" autocomplete="off" onchange="syncOpsMeta()" />
+          <button class="btn amber sm" style="margin-top:4px;" onclick="generateIncidentKey()">🎲 Generate new key</button>
+          <div style="font-size:10px; color:var(--muted); margin-top:3px;">Same key on every phone on this incident. Field phones receive it in the starter QR — they never type it.</div>
         </div>
       </div>
+
+      <div class="grid-2" style="margin-top:8px;">
+        <div>
+          <label>Incident Name</label>
+          <input id="ops_inc_name" placeholder="Incident name" onchange="syncOpsMeta()" />
+        </div>
+        <div>
+          <label>AIIMS Level</label>
+          <select id="ops_level" onchange="syncOpsMeta()">
+            <option value="">Choose level…</option>
+            <option value="L2">Level 2 — Sectors under Operations</option>
+            <option value="L3">Level 3 — Divisions → Sectors</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:8px;">
+        <div>
+          <label>Division (Free Text — optional)</label>
+          <input id="ops_div" type="text" placeholder="Division name (blank = direct sector)" onchange="syncOpsMeta()" />
+        </div>
+        <div>
+          <label>Sector (Free Text)</label>
+          <input id="ops_sec" type="text" placeholder="Sector name" onchange="syncOpsMeta()" />
+        </div>
+      </div>
+
+      <div style="margin-top:10px; background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:9px;">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin:0; font-size:12px;">
+          <input id="ops_include_crit" type="checkbox" style="width:auto;" onchange="toggleOpsCriticalInfo()" />
+          <span>🚨 Include Critical Information in Ops & Allocations</span>
+        </label>
+        <div id="ops_crit_wrap" style="display:none; margin-top:6px;">
+          <textarea id="ops_crit_text" rows="2" placeholder="Enter critical safety / weather / hazard info (e.g. Wind change 15:00, verify Safety Zones)" oninput="syncOpsCriticalInfo()"></textarea>
+        </div>
+      </div>
+
       <div class="btn-row">
-        <button class="btn primary" onclick="generateOpsAllocationQR()">📡 Generate Sector Allocation QR</button>
-        <button class="btn success" onclick="openScanner('ops')">📷 Scan Sector / STL Return</button>
+        <button class="btn primary" onclick="addOpsSection()">➕ Create / Generate Section</button>
+        <button class="btn amber" onclick="generateOpsAllocationQR()">📡 Sector Allocation QR</button>
+        <button class="btn success" onclick="openScanner('ops')">📷 Scan Unit / STL Return</button>
+        <button class="btn" onclick="pullSTLToOps()">⬇️ Pull Command Container In</button>
       </div>
     </div>
 
     <div class="panel">
-      <h2>📊 Live Operations Resource Dashboard</h2>
-      <div id="ops_summary" style="font-size:13px; line-height:1.5;"></div>
+      <h2>👥 Incident Management Team</h2>
+      <div id="imt_cards" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:8px;"></div>
+      <h3 style="margin:12px 0 6px;">📜 Allocation History (audit trail)</h3>
+      <div id="audit_list"></div>
+    </div>
 
-      <h3>📄 Role-Based Exports & Privacy Auto-Purge</h3>
+    <div class="panel">
+      <h2><span>🗂️ Generated Division & Sector Sections</span><button class="btn sm primary" onclick="switchView('ops-dash', this)">🌳 AIIMS Structure</button></h2>
+      <div id="ops_sections_list"></div>
+    </div>
+
+    <div class="panel">
+      <h2>📄 Role-Based Exports & Privacy Auto-Purge</h2>
       <div class="btn-row">
         <button class="btn primary sm" onclick="generateReport('IAP')">📄 IAP Org & Comms (Redacted)</button>
         <button class="btn success sm" onclick="generateReport('LOGISTICS')">🍽️ Logistics Catering Sheet</button>
@@ -576,15 +722,70 @@
       <pre id="report_output" style="background:#020617; padding:10px; border-radius:8px; font-size:11px; overflow-x:auto; margin-top:8px; white-space:pre-wrap; display:none;"></pre>
     </div>
   </section>
+
+  <!-- =========================================================
+       VIEW 5: OPERATIONS AIIMS STRUCTURE DASHBOARD
+       ========================================================= -->
+  <section id="view-ops-dash" class="view">
+    <div class="panel">
+      <h2>
+        <span>🌳 Operations AIIMS Structure Dashboard</span>
+        <button class="btn sm primary" onclick="renderOpsDashboard()">↻ Refresh</button>
+      </h2>
+      <div class="stat-boxes" style="grid-template-columns: repeat(4, 1fr);">
+        <div class="stat-box"><div class="num" id="dash_divs">0</div><div class="lbl">Divisions</div></div>
+        <div class="stat-box"><div class="num" id="dash_secs">0</div><div class="lbl">Sectors</div></div>
+        <div class="stat-box"><div class="num" id="dash_units">0</div><div class="lbl">Appliances</div></div>
+        <div class="stat-box"><div class="num" id="dash_crew">0</div><div class="lbl">Personnel</div></div>
+      </div>
+      <div id="aiims_tree" class="aiims-chart"></div>
+    </div>
+  </section>
 </main>
 
 <!-- Bottom Navigation Bar -->
 <nav>
   <button class="active" onclick="switchView('person', this)"><span class="ico">👤</span>My Card</button>
   <button onclick="switchView('truck', this)"><span class="ico">🚒</span>Truck Card</button>
-  <button onclick="switchView('stl', this)"><span class="ico">📡</span>Strike Team</button>
+  <button onclick="switchView('strike', this)"><span class="ico">📡</span>Strike</button>
+  <button onclick="switchView('stl', this)"><span class="ico">🎖️</span>Command</button>
   <button onclick="switchView('ops', this)"><span class="ico">🧭</span>Operations</button>
 </nav>
+
+<!-- Location permission popup (shown on open when no location saved yet) -->
+<div class="modal" id="locModal">
+  <div class="modal-box" style="text-align:left;">
+    <h3 style="margin:0 0 8px; color:#0f172a;">📍 Weather location</h3>
+    <p style="font-size:12px; color:#475569;">Allow location so Fireground Weather can load current conditions and the 10:00 / 3:00 checkpoints for where you are. You can enter the app without it — weather stays unavailable until a location is set (Truck card GPS button or Refresh works too).</p>
+    <div class="btn-row">
+      <button class="btn primary" onclick="useMyLocationFromPopup()">📍 Use my location</button>
+      <button class="btn" onclick="skipLocationPopup()">Skip for now</button>
+    </div>
+    <div id="loc_popup_msg" style="font-size:12px; color:#b91c1c; margin-top:6px;"></div>
+    <h3 style="margin:12px 0 6px; color:#0f172a; font-size:13px;">Or enter coordinates manually</h3>
+    <div class="grid-2">
+      <div><label>Latitude</label><input id="loc_lat" type="number" step="any" placeholder="e.g. -33.8600" style="background:#fff; color:#0f172a;" /></div>
+      <div><label>Longitude</label><input id="loc_lon" type="number" step="any" placeholder="e.g. 151.2100" style="background:#fff; color:#0f172a;" /></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn success" onclick="useManualLocation()">Use entered location</button>
+    </div>
+  </div>
+</div>
+
+<!-- Popup menu (☰ in header) -->
+<div class="modal" id="menuModal">
+  <div class="modal-box" style="text-align:left;">
+    <h3 style="margin:0 0 8px; color:#0f172a;">Menu</h3>
+    <p style="font-size:12px; color:#475569;">Local data on this device only (My Card, Truck, Strike, Command, Operations).</p>
+    <div class="btn-row">
+      <button class="btn success" onclick="downloadAppFile()">📥 Download app to phone (.html)</button>
+      <button class="btn danger" onclick="clearAllData()">🧹 Clear all local data (keeps My Card)</button>
+      <button class="btn danger" onclick="clearMyCard()">👤 Clear My Card only</button>
+      <button class="btn" onclick="closeMenuModal()">Close</button>
+    </div>
+  </div>
+</div>
 
 <!-- Universal QR Display / Camera Scanner Modal -->
 <div class="modal" id="qrModal">
@@ -627,37 +828,172 @@
 const QUAL_LABELS = ["Trainee", "BF", "VF", "AF", "CL", "GL"];
 const DIET_LABELS = ["None", "Vegetarian", "Vegan", "Gluten Free", "Dairy Free", "Halal/Kosher", "Other"];
 
-let state = JSON.parse(localStorage.getItem("rfs_tcard_state_v1")) || {
-  person: {
-    id: "482910", name: "Bob Graham", brigade: "Main Arm", agency: "RFS",
-    qual: 5, lic: ["HR", "RFD"], ba: 2, saw: 3, spec: ["RAFT", "SFA"],
-    diet: 3, dietNote: "Coeliac", mobile: "0499655668", email: "bob.graham@example.com",
-    ice: "Jane Graham 0411 222 333"
-  },
-  truck: {
-    callsign: "MAIN ARM 1A", agency: "RFS", cat: "CAT1", weight: "H",
-    caba: 0, roof: "7812", req: "ORG", dur: "3D", stId: "NORTH 12A",
-    comms: ["PMR", "GRN", "UHFCB"], status: "AVL",
-    task: "BURRINYAH DRIVE STAGING AREA",
-    dtgStart: "", shiftHrs: 12, dtgFinish: "",
-    loc: { grid: "MGA 564420 6839120", w3w: "///ember.ridge.tank" },
-    checks: { IMASAFER: true, H2O25: true, LACES: false, SMEAC: false },
-    crew: [],
-    shiftHistory: []
-  },
-  stl: {
-    level: "ST", callsign: "NORTH 12A", comms: "GRN 204 / PMR 12",
-    units: []
-  },
-  ops: {
-    incId: "INC-2026-884", division: "North Division", sector: "Sector A",
-    comms: "GRN 204 / PMR 12 / UHFCB 10", secKey: "RFS884"
-  },
-  piiPurged: false
-};
+function emptyState() {
+  return {
+    person: { id: "", name: "", brigade: "", agency: "RFS", qual: 0, lic: [], ba: 0, saw: 0, spec: [], diet: 0, dietNote: "", mobile: "", email: "", ice: "" },
+    truck: {
+      callsign: "", agency: "RFS", cat: "CAT1", weight: "", caba: 0, roof: "", req: "ORG", dur: "INST", stId: "",
+      comms: [], status: "AVL", task: "", dtgStart: "", shiftHrs: 12, dtgFinish: "",
+      loc: { grid: "", w3w: "", lat: null, lon: null },
+      checks: { IMASAFER: false, H2O25: false, LACES: false, SMEAC: false },
+      crew: [], shiftHistory: []
+    },
+    stl: { level: "SEC", callsign: "", comms: "", division: "", sector: "", opsStarter: null, units: [], containers: [] },
+    strike: { level: "ST", callsign: "", comms: "", division: "", sector: "", units: [], containers: [] },
+    ops: { incId: "", incName: "", level: "", division: "", sector: "", comms: "", secKey: "", includeCrit: false, critInfo: "", divisions: [], directSectors: [], imt: { ic: null, plan: null, ops: null, log: null }, audit: [] },
+    piiPurged: false,
+    weatherSkipped: false
+  };
+}
+
+let state = emptyState();
+let stateLoadWarning = "";
+
+function ensureStateShape() {
+  const d = emptyState();
+  state.person = { ...d.person, ...(state.person || {}) };
+  const oldTruck = state.truck || {};
+  state.truck = { ...d.truck, ...oldTruck, loc: { ...d.truck.loc, ...(oldTruck.loc || {}) }, checks: { ...d.truck.checks, ...(oldTruck.checks || {}) } };
+  state.stl = { ...d.stl, ...(state.stl || {}) };
+  state.strike = { ...d.strike, ...(state.strike || {}) };
+  state.ops = { ...d.ops, ...(state.ops || {}) };
+  if (!Array.isArray(state.person.lic)) state.person.lic = [];
+  if (!Array.isArray(state.person.spec)) state.person.spec = [];
+  if (!Array.isArray(state.truck.comms)) state.truck.comms = [];
+  if (!Array.isArray(state.truck.crew)) state.truck.crew = [];
+  if (!Array.isArray(state.truck.shiftHistory)) state.truck.shiftHistory = [];
+  if (!Array.isArray(state.stl.units)) state.stl.units = [];
+  if (!Array.isArray(state.stl.containers)) state.stl.containers = [];
+  if (!Array.isArray(state.strike.units)) state.strike.units = [];
+  if (!Array.isArray(state.strike.containers)) state.strike.containers = [];
+  if (!Array.isArray(state.ops.divisions)) state.ops.divisions = [];
+  if (!Array.isArray(state.ops.directSectors)) state.ops.directSectors = [];
+  if (state.ops.level !== "L2" && state.ops.level !== "L3") state.ops.level = "";
+  state.ops.imt = { ...d.ops.imt, ...(state.ops.imt || {}) };
+  if (!Array.isArray(state.ops.audit)) state.ops.audit = [];
+  if (state.stl.opsStarter && state.stl.opsStarter.incId && state.ops.incId && state.stl.opsStarter.incId !== state.ops.incId) {
+    state.stl.opsStarter = null;
+  }
+  // Legacy single-container data (level ST/TF in the old Command slot) becomes the Strike Team.
+  const legacy = state.stl;
+  if ((legacy.level === "ST" || legacy.level === "TF")
+      && !state.strike.callsign && !state.strike.units.length && !state.strike.containers.length
+      && (legacy.callsign || legacy.units.length || legacy.containers.length)) {
+    state.strike = {
+      level: legacy.level, callsign: legacy.callsign || "", comms: legacy.comms || "",
+      division: legacy.division || "", sector: legacy.sector || "",
+      units: legacy.units, containers: legacy.containers
+    };
+    state.stl = { ...d.stl, opsStarter: legacy.opsStarter || null };
+  }
+  if (state.stl.level !== "SEC" && state.stl.level !== "DIV") state.stl.level = "SEC";
+  if (state.strike.level !== "ST" && state.strike.level !== "TF") state.strike.level = "ST";
+}
+ensureStateShape();
+
+/* Encrypted-at-rest local storage.
+   The state blob is encrypted with AES-GCM (WebCrypto). The key is a random
+   device key kept in a separate localStorage entry, so a copied/backed-up
+   state value alone cannot be read. Anyone with the unlocked phone/browser
+   profile and both entries can still read it. If WebCrypto is unavailable
+   (non-secure context) data falls back to a marked P1: encoding so the app
+   still works. */
+const LS_STATE_KEY = "rfs_tcard_state_v2";
+const LS_CRYPTO_KEY = "rfs_tcard_crypto_key_v2";
+const LS_LEGACY_KEY = "rfs_tcard_state_v1";
+let cryptoKey = null;
+let cryptoKeyPromise = null;
+let saveChain = Promise.resolve();
+let saveGeneration = 0;
+
+function bytesToB64(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
+}
+
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function getCryptoKey() {
+  if (cryptoKey) return Promise.resolve(cryptoKey);
+  if (cryptoKeyPromise) return cryptoKeyPromise;
+  cryptoKeyPromise = (async () => {
+    if (!window.crypto || !window.crypto.subtle) return null;
+    const stored = localStorage.getItem(LS_CRYPTO_KEY);
+    if (stored) {
+      cryptoKey = await window.crypto.subtle.importKey("raw", b64ToBytes(stored), { name: "AES-GCM" }, true, ["encrypt", "decrypt"]);
+      return cryptoKey;
+    }
+    cryptoKey = await window.crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
+    const raw = await window.crypto.subtle.exportKey("raw", cryptoKey);
+    localStorage.setItem(LS_CRYPTO_KEY, bytesToB64(new Uint8Array(raw)));
+    return cryptoKey;
+  })();
+  return cryptoKeyPromise;
+}
+
+async function encryptStateText(plain, key) {
+  if (!key) return "P1:" + btoa(unescape(encodeURIComponent(plain)));
+  const iv = window.crypto.getRandomValues(new Uint8Array(12));
+  const ct = await window.crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(plain));
+  return `E1:${bytesToB64(iv)}:${bytesToB64(new Uint8Array(ct))}`;
+}
+
+async function decryptStateText(stored, key) {
+  if (stored.startsWith("P1:")) return decodeURIComponent(escape(atob(stored.slice(3))));
+  if (!stored.startsWith("E1:") || !key) return null;
+  const parts = stored.split(":");
+  if (parts.length !== 3) return null;
+  const plain = await window.crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToBytes(parts[1]) }, key, b64ToBytes(parts[2]));
+  return new TextDecoder().decode(plain);
+}
 
 function saveState() {
-  localStorage.setItem("rfs_tcard_state_v1", JSON.stringify(state));
+  const snapshot = JSON.stringify(state);
+  const gen = saveGeneration;
+  saveChain = saveChain.then(async () => {
+    if (gen !== saveGeneration) return;
+    const key = await getCryptoKey().catch(() => null);
+    const enc = await encryptStateText(snapshot, key);
+    if (gen !== saveGeneration) return;
+    localStorage.setItem(LS_STATE_KEY, enc);
+  }).catch(err => console.warn("Could not save local data:", err));
+  return saveChain;
+}
+
+async function loadState() {
+  try {
+    const key = await getCryptoKey().catch(() => null);
+    const raw = localStorage.getItem(LS_STATE_KEY);
+    if (raw) {
+      const plain = await decryptStateText(raw, key).catch(() => null);
+      if (plain == null) {
+        stateLoadWarning = "Saved data on this device could not be read (encryption key missing or corrupt). Started empty.";
+      } else {
+        const parsed = JSON.parse(plain);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          state = { ...emptyState(), ...parsed };
+        }
+      }
+    }
+  } catch (err) {
+    console.warn("Could not load local data:", err);
+  }
+  ensureStateShape();
+  try { localStorage.removeItem(LS_LEGACY_KEY); } catch (e) { /* ignore */ }
+}
+
+const stateReady = loadState();
+
+function escHtml(str) {
+  return String(str ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 }
 
 /* ==========================================================================
@@ -673,11 +1009,19 @@ function computeHmac4(str, key) {
   return (hash >>> 0).toString(16).toUpperCase().padStart(8, "0").slice(0, 4);
 }
 
+function stripEmailsDeep(node) {
+  if (Array.isArray(node)) {
+    node.forEach(stripEmailsDeep);
+  } else if (node && typeof node === "object") {
+    delete node.email;
+    Object.values(node).forEach(stripEmailsDeep);
+  }
+}
+
 function encodePacket(obj) {
   // Strip Tier-3 email before transmitting
   const clean = JSON.parse(JSON.stringify(obj));
-  if (clean.email) delete clean.email;
-  if (clean.crew) clean.crew.forEach(c => { if (c.person) delete c.person.email; });
+  stripEmailsDeep(clean);
 
   const json = JSON.stringify(clean);
   const b64 = btoa(unescape(encodeURIComponent(json)));
@@ -714,7 +1058,7 @@ function getChipValues(containerId) {
   return Array.from(document.querySelectorAll(`#${containerId} .chip.on`)).map(c => c.dataset.val);
 }
 
-function savePerson() {
+function savePerson(silent = false) {
   state.person = {
     id: document.getElementById("p_id").value.trim(),
     agency: document.getElementById("p_agency").value,
@@ -732,13 +1076,34 @@ function savePerson() {
     dietNote: document.getElementById("p_med").value.trim()
   };
   saveState();
-  alert("✅ Personal Card saved offline to device.");
+  if (!silent) alert("✅ Personal Card saved offline to device.");
 }
 
 function showPersonQR() {
-  savePerson();
+  savePerson(true);
+  if (!state.person.id || !state.person.name) return alert("Fill in member number and full name on My Card first.");
   const payload = encodePacket({ t: "P", ...state.person });
   openQRModal(`${state.person.name} (${state.person.brigade})`, "Scan at Truck OIC phone to join roster", payload);
+}
+
+function pullMyCardToTruck() {
+  savePerson(true);
+  if (!state.person.id || !state.person.name) return alert("Fill in member number and full name on My Card before pulling it in.");
+  const hasOic = state.truck.crew.some(c => c.role === "OIC");
+  addCrewMember(JSON.parse(JSON.stringify(state.person)), hasOic ? "CREW" : "OIC");
+}
+
+function renderTruckCommandPlan() {
+  const box = document.getElementById("t_cmd_plan");
+  if (!box) return;
+  const alloc = state.truck.alloc;
+  if (alloc && (alloc.division || alloc.sector || alloc.comms)) {
+    const locLabel = [alloc.division, alloc.sector || (Array.isArray(alloc.divSectors) && alloc.divSectors.length ? `${alloc.divSectors.length} sector(s)` : "")].filter(Boolean).join(" → ");
+    box.style.display = "block";
+    box.innerHTML = `<strong>📡 Command Plan (${escHtml(alloc.incId || state.ops.incId)}):</strong> ${escHtml(locLabel || "Incident Staging")} • Comms: <strong>${escHtml(alloc.comms || "-")}</strong>`;
+  } else {
+    box.style.display = "none";
+  }
 }
 
 /* ==========================================================================
@@ -793,18 +1158,11 @@ function addCrewMember(personObj, role = "CREW") {
   renderTruckRoster();
 }
 
-function addDemoCrew() {
-  addCrewMember(state.person, "OIC");
-  addCrewMember({ id: "510221", name: "Todd Frost", brigade: "Main Arm", agency: "RFS", qual: 4, lic: ["HR", "RFD"], ba: 0, saw: 0, spec: [], diet: 0, mobile: "0412000111" }, "DRV");
-  addCrewMember({ id: "510222", name: "Kevin Day", brigade: "Main Arm", agency: "RFS", qual: 1, lic: ["C"], ba: 0, saw: 2, spec: [], diet: 1, mobile: "0412000222" }, "CREW");
-  addCrewMember({ id: "510223", name: "Stephanie Little", brigade: "Main Arm", agency: "RFS", qual: 1, lic: ["C"], ba: 0, saw: 0, spec: ["SFA"], diet: 0, mobile: "0412000333" }, "CREW");
-}
-
 function renderTruckRoster() {
   const list = document.getElementById("t_roster_list");
   document.getElementById("t_crew_count").textContent = state.truck.crew.length;
   if (!state.truck.crew.length) {
-    list.innerHTML = `<div style="font-size:12px; color:#64748b; padding:6px 0;">No crew scanned yet. Scan personal QR codes or tap + Demo Crew.</div>`;
+    list.innerHTML = `<div style="font-size:12px; color:#94a3b8; padding:6px 0;">No crew scanned yet. Scan personal QR codes or pull your own card in.</div>`;
     return;
   }
   list.innerHTML = state.truck.crew.map((item, idx) => {
@@ -818,7 +1176,7 @@ function renderTruckRoster() {
             <option value="DRV" ${item.role === "DRV" ? "selected" : ""}>DRV</option>
             <option value="CREW" ${item.role === "CREW" ? "selected" : ""}>CREW</option>
           </select>
-          <strong>${p.name}</strong> <span style="font-size:11px; color:#475569;">(${skills})</span>
+          <strong>${p.name}</strong> <span style="font-size:11px; color:#94a3b8;">(${skills})</span>
         </div>
         <button class="btn danger sm" onclick="removeCrew(${idx})">✕</button>
       </div>
@@ -875,82 +1233,545 @@ function captureGPS() {
   if (!navigator.geolocation) return alert("GPS not supported in this browser.");
   navigator.geolocation.getCurrentPosition(
     pos => {
-      const lat = pos.coords.latitude.toFixed(5);
-      const lon = pos.coords.longitude.toFixed(5);
-      state.truck.loc.grid = `GPS ${lat}, ${lon}`;
-      document.getElementById("t_loc_display").textContent = `📍 ${state.truck.loc.grid} | ${state.truck.loc.w3w}`;
+      const lat = pos.coords.latitude;
+      const lon = pos.coords.longitude;
+      state.truck.loc = { ...(state.truck.loc || {}), lat, lon, grid: `GPS ${lat.toFixed(5)}, ${lon.toFixed(5)}` };
+      document.getElementById("t_loc_display").textContent = `📍 ${state.truck.loc.grid} | ${state.truck.loc.w3w || ""}`;
       saveState();
+      fetchCurrentWeather();
     },
     () => alert("Offline GPS lock unavailable — using cached sector coordinates.")
   );
 }
 
-function toggleSafetyChip(el) {
-  el.classList.toggle("on");
-  state.truck.checks[el.dataset.val] = el.classList.contains("on");
-  saveState();
+const WX_CODES = { 0: "Clear", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast", 45: "Fog", 48: "Fog", 51: "Light drizzle", 53: "Drizzle", 55: "Dense drizzle", 61: "Light rain", 63: "Rain", 65: "Heavy rain", 71: "Light snow", 73: "Snow", 75: "Heavy snow", 80: "Light showers", 81: "Showers", 82: "Violent showers", 95: "Thunderstorm", 96: "Thunderstorm with hail", 99: "Thunderstorm with heavy hail" };
+
+function windCompass(deg) {
+  const dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+  return dirs[Math.round(((deg || 0) % 360) / 45) % 8];
 }
 
-let canInterval = null;
-function setCanReminder() {
-  clearInterval(canInterval);
-  const mins = parseInt(document.getElementById("can_timer").value, 10);
-  if (!mins) {
-    document.getElementById("can_status").textContent = "CAN Sitrep reminder disabled.";
+function heatStressLevel(feelsLike) {
+  const v = Number(feelsLike);
+  if (!isFinite(v)) return { label: "—", advice: "" };
+  if (v >= 38) return { label: "EXTREME", advice: "15-min rehab rotations, watch crew closely" };
+  if (v >= 33) return { label: "HIGH", advice: "Frequent rehab & hydration breaks" };
+  if (v >= 28) return { label: "MODERATE", advice: "Monitor heat stress, enforce hydration" };
+  return { label: "LOW", advice: "Normal work/rest cycle" };
+}
+
+function setWxText(currentText, heatHtml, heatExtreme, chk1000Html, chk1500Html) {
+  const c = document.getElementById("wx_current");
+  const h = document.getElementById("wx_heat");
+  const box = document.getElementById("wx_heat_box");
+  if (c) c.textContent = currentText;
+  if (h) h.innerHTML = heatHtml;
+  if (box) box.classList.toggle("extreme", !!heatExtreme);
+  if (chk1000Html != null) document.getElementById("wx_1000").innerHTML = chk1000Html;
+  if (chk1500Html != null) document.getElementById("wx_1500").innerHTML = chk1500Html;
+}
+
+function getDevicePosition() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) return reject(new Error("no gps"));
+    navigator.geolocation.getCurrentPosition(
+      pos => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+      reject,
+      { timeout: 5000, maximumAge: 600000 }
+    );
+  });
+}
+
+function storedCoords() {
+  const lat = state.truck.loc?.lat;
+  const lon = state.truck.loc?.lon;
+  return (typeof lat === "number" && typeof lon === "number" && isFinite(lat) && isFinite(lon)) ? { lat, lon } : null;
+}
+
+function formatWxConditions(c) {
+  return `${Math.round(c.temperature_2m)}°C (feels ${Math.round(c.apparent_temperature)}°C) • ${WX_CODES[c.weather_code] || "—"} • RH ${Math.round(c.relative_humidity_2m)}% • Wind ${windCompass(c.wind_direction_10m)} ${Math.round(c.wind_speed_10m)} km/h gusting ${Math.round(c.wind_gusts_10m)}`;
+}
+
+function wxAtHour(hourly, hourLabel, dateStr) {
+  if (!hourly?.time?.length) return null;
+  let idx = hourly.time.indexOf(`${dateStr}T${hourLabel}`);
+  if (idx < 0) idx = hourly.time.findIndex(t => String(t).endsWith(`T${hourLabel}`));
+  if (idx < 0) return null;
+  return {
+    temperature_2m: hourly.temperature_2m?.[idx],
+    relative_humidity_2m: hourly.relative_humidity_2m?.[idx],
+    apparent_temperature: hourly.apparent_temperature?.[idx],
+    weather_code: hourly.weather_code?.[idx],
+    wind_speed_10m: hourly.wind_speed_10m?.[idx],
+    wind_direction_10m: hourly.wind_direction_10m?.[idx],
+    wind_gusts_10m: hourly.wind_gusts_10m?.[idx]
+  };
+}
+
+function showLocationPopup() {
+  document.getElementById("locModal").classList.add("open");
+}
+
+function closeLocationPopup() {
+  document.getElementById("locModal").classList.remove("open");
+}
+
+function skipLocationPopup() {
+  state.weatherSkipped = true;
+  saveState();
+  closeLocationPopup();
+  setWxText("Weather unavailable — needs GPS location and internet (Open-Meteo).", "Unavailable offline", false, "Unavailable offline", "Unavailable offline");
+}
+
+async function useMyLocationFromPopup() {
+  try {
+    const pos = await getDevicePosition();
+    state.truck.loc = { ...(state.truck.loc || {}), lat: pos.lat, lon: pos.lon };
+    saveState();
+    closeLocationPopup();
+    fetchCurrentWeather();
+  } catch (err) {
+    const msg = document.getElementById("loc_popup_msg");
+    if (msg) msg.textContent = "Location unavailable — check GPS/browser permission, or enter coordinates manually below.";
+  }
+}
+
+function useManualLocation() {
+  const lat = parseFloat(document.getElementById("loc_lat").value);
+  const lon = parseFloat(document.getElementById("loc_lon").value);
+  const msg = document.getElementById("loc_popup_msg");
+  if (!isFinite(lat) || !isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+    if (msg) msg.textContent = "Enter a valid latitude (-90 to 90) and longitude (-180 to 180).";
     return;
   }
-  document.getElementById("can_status").textContent = `⏱️ Active: Reminder set every ${mins} mins.`;
-  canInterval = setInterval(openCanPrompt, mins * 60000);
+  state.truck.loc = { ...(state.truck.loc || {}), lat, lon };
+  saveState();
+  closeLocationPopup();
+  fetchCurrentWeather();
 }
 
-function openCanPrompt() {
-  const cond = prompt("CAN SITREP — C (Conditions: Fire behaviour, flame height, wind):");
-  if (cond === null) return;
-  const act = prompt("CAN SITREP — A (Actions: Containment, property protection):");
-  const need = prompt("CAN SITREP — N (Needs: Relief crew, bulk water, dozer):");
-  const msg = `CAN SITREP [${state.truck.callsign}]: C=${cond} | A=${act} | N=${need}`;
-  document.getElementById("can_status").textContent = `✅ Last CAN logged: ${new Date().toLocaleTimeString()}`;
-  openQRModal("CAN Sitrep Ready", "Share via Radio, QR, or SMS", msg);
+let wxFetching = false;
+async function fetchCurrentWeather() {
+  if (wxFetching) return;
+  wxFetching = true;
+  setWxText("Loading current weather…", "Loading…", false, "Loading…", "Loading…");
+  try {
+    const stored = storedCoords();
+    let lat = stored?.lat;
+    let lon = stored?.lon;
+    if (lat === undefined || lon === undefined) {
+      const pos = await getDevicePosition();
+      lat = pos.lat;
+      lon = pos.lon;
+      state.truck.loc = { ...(state.truck.loc || {}), lat, lon };
+      saveState();
+    }
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&timezone=auto`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("weather http " + res.status);
+    const data = await res.json();
+    const cur = data.current || {};
+    const when = cur.time ? new Date(cur.time).toLocaleString() : "";
+    const currentText = `${formatWxConditions(cur)}${when ? ` • ${when}` : ""}`;
+    const heat = heatStressLevel(cur.apparent_temperature);
+    const heatBadgeClass = heat.label === "LOW" ? "ok" : heat.label === "EXTREME" ? "" : "warn";
+    const heatHtml = `<span class="badge ${heatBadgeClass}" style="margin-top:4px; display:inline-block;${heat.label === "EXTREME" ? "background:#dc2626;" : ""}">${heat.label}</span><br/>Apparent ${Math.round(cur.apparent_temperature)}°C • RH ${Math.round(cur.relative_humidity_2m)}%<br/>${heat.advice}`;
+    const dateStr = String(cur.time || "").slice(0, 10);
+    const fmtCheckpoint = hourLabel => {
+      const c = wxAtHour(data.hourly, hourLabel, dateStr);
+      if (!c || !isFinite(Number(c.temperature_2m))) return "Checkpoint unavailable";
+      const h = heatStressLevel(c.apparent_temperature);
+      const badgeClass = h.label === "LOW" ? "ok" : h.label === "EXTREME" ? "" : "warn";
+      return `${formatWxConditions(c)}<br/><span class="badge ${badgeClass}" style="margin-top:4px; display:inline-block;${h.label === "EXTREME" ? "background:#dc2626;" : ""}">Heat: ${h.label}</span>`;
+    };
+    setWxText(currentText, heatHtml, heat.label === "EXTREME", fmtCheckpoint("10:00"), fmtCheckpoint("15:00"));
+  } catch (err) {
+    setWxText("Weather unavailable — needs GPS location and internet (Open-Meteo).", "Unavailable offline", false, "Unavailable offline", "Unavailable offline");
+  }
+  wxFetching = false;
 }
 
 /* ==========================================================================
-   5. LEVEL 3 & 4: STRIKE TEAM / SECTOR ROLL-UP
+   5. LEVEL 3 & 4: STRIKE TEAM / SECTOR / DIVISION ROLL-UP
    ========================================================================== */
-function importTruckToSTL(truckObj) {
-  const idx = state.stl.units.findIndex(u => u.callsign === truckObj.callsign);
-  if (idx >= 0) {
-    state.stl.units[idx] = { ...truckObj, transferredOut: false };
+function unitKey(callsign) {
+  return String(callsign || "").trim().toLowerCase();
+}
+
+function sectorLeaderTitle(sectorName) {
+  const name = String(sectorName || "").trim();
+  if (!name) return "";
+  if (/sector leader$/i.test(name)) return name;
+  if (/sector$/i.test(name)) return name + " Leader";
+  return name + " Sector Leader";
+}
+
+function allocFromContainer(container) {
+  return {
+    incId: state.ops.incId || "",
+    division: container?.division || "",
+    sector: container?.sector || "",
+    comms: container?.comms || ""
+  };
+}
+
+function currentAlloc() {
+  return allocFromContainer(state.stl);
+}
+
+function hasAllocValues(alloc) {
+  return !!(alloc && (alloc.division || alloc.sector || alloc.comms));
+}
+
+function stampAllocOnTruck(truck, alloc, parentCallsign) {
+  if (!truck || !hasAllocValues(alloc)) return;
+  truck.alloc = { ...alloc };
+  truck.stId = parentCallsign || state.stl.callsign || truck.stId || "";
+}
+
+function stampAllocDeep(container, alloc, parentCallsign) {
+  if (!container || !hasAllocValues(alloc)) return;
+  container.alloc = { ...alloc };
+  (container.units || []).forEach(u => stampAllocOnTruck(u, alloc, parentCallsign));
+  (container.containers || []).forEach(sub => stampAllocDeep(sub, alloc, parentCallsign));
+}
+
+function syncSTLFromForm() {
+  state.stl.level = document.getElementById("c_level").value || "SEC";
+  state.stl.callsign = document.getElementById("c_callsign").value.trim();
+  state.stl.comms = document.getElementById("c_comms").value.trim();
+  state.stl.division = document.getElementById("c_division").value.trim();
+  const secSelect = document.getElementById("c_sector_select");
+  if (state.stl.level === "DIV") {
+    state.stl.sector = "";
+  } else if (secSelect && secSelect.style.display !== "none") {
+    state.stl.sector = secSelect.value;
   } else {
-    state.stl.units.push({ ...truckObj, transferredOut: false });
+    state.stl.sector = document.getElementById("c_sector").value.trim();
+  }
+}
+
+function syncStrikeFromForm() {
+  state.strike.level = document.getElementById("k_level").value || "ST";
+  if (state.strike.level !== "ST" && state.strike.level !== "TF") state.strike.level = "ST";
+  state.strike.callsign = document.getElementById("k_callsign").value.trim();
+  state.strike.comms = document.getElementById("k_comms").value.trim();
+  state.strike.division = document.getElementById("k_division").value.trim();
+  state.strike.sector = document.getElementById("k_sector").value.trim();
+}
+
+function importTruckToContainer(truckObj, target, isStrike) {
+  if (isStrike) syncStrikeFromForm(); else syncSTLFromForm();
+  const alloc = allocFromContainer(target);
+  if (hasAllocValues(alloc)) {
+    truckObj.alloc = { ...alloc };
+    truckObj.stId = target.callsign || truckObj.stId || "";
+  }
+  const key = unitKey(truckObj.callsign);
+  const idx = key ? target.units.findIndex(u => unitKey(u.callsign) === key) : -1;
+  const stored = { ...truckObj, transferredOut: false };
+  if (idx >= 0) {
+    target.units[idx] = stored;
+  } else {
+    target.units.push(stored);
   }
   saveState();
-  renderSTL();
+  if (isStrike) renderStrike(); else renderSTL();
+  return true;
+}
+
+function importContainerToContainer(containerObj, target, isStrike) {
+  if (isStrike) syncStrikeFromForm(); else syncSTLFromForm();
+  const key = unitKey(containerObj.callsign);
+  if (key && key === unitKey(target.callsign)) {
+    alert("That is your own container — not attached to itself.");
+    return false;
+  }
+  stampAllocDeep(containerObj, allocFromContainer(target), target.callsign);
+  const idx = key ? target.containers.findIndex(c => unitKey(c.callsign) === key) : -1;
+  if (idx >= 0) {
+    target.containers[idx] = containerObj;
+  } else {
+    target.containers.push(containerObj);
+  }
+  saveState();
+  if (isStrike) renderStrike(); else renderSTL();
+  return true;
 }
 
 function importCurrentTruckToSTL() {
   syncTruckFromForm();
-  importTruckToSTL(state.truck);
+  syncSTLFromForm();
+  const alloc = currentAlloc();
+  const truckCopy = { ...state.truck };
+  if (hasAllocValues(alloc)) {
+    truckCopy.alloc = { ...alloc };
+    state.truck.alloc = { ...alloc };
+    state.truck.stId = state.stl.callsign;
+    document.getElementById("t_stid").value = state.stl.callsign;
+    renderTruckCommandPlan();
+  }
+  importTruckToContainer(truckCopy, state.stl, false);
 }
 
-function transferTruckOut(idx) {
-  const u = state.stl.units[idx];
-  const dest = prompt(`Transfer ${u.callsign} to which Strike Team / Sector?`, "SOUTH 4B");
+function importCurrentTruckToStrike() {
+  syncTruckFromForm();
+  syncStrikeFromForm();
+  const alloc = allocFromContainer(state.strike);
+  const truckCopy = { ...state.truck };
+  if (hasAllocValues(alloc)) {
+    truckCopy.alloc = { ...alloc };
+    state.truck.alloc = { ...alloc };
+    state.truck.stId = state.strike.callsign;
+    document.getElementById("t_stid").value = state.strike.callsign;
+    renderTruckCommandPlan();
+  }
+  importTruckToContainer(truckCopy, state.strike, true);
+}
+
+function importCurrentStrikeToCmd() {
+  syncStrikeFromForm();
+  saveState();
+  if (!state.strike.callsign) {
+    return alert("Set your Strike Team callsign in the Strike tab first, then pull it in here under its own name.");
+  }
+  const snapshot = JSON.parse(JSON.stringify(state.strike));
+  importContainerToContainer(snapshot, state.stl, false);
+}
+
+function syncCommandStarterUI() {
+  const levelSel = document.getElementById("c_level");
+  const starter = state.stl.opsStarter;
+  const secOpt = levelSel.querySelector('option[value="SEC"]');
+  const divOpt = levelSel.querySelector('option[value="DIV"]');
+  const hasStarter = !!starter;
+  const canSec = hasStarter && (starter.targetLevel === "SEC" || starter.targetLevel === "DIV");
+  const canDiv = canSec && starter.targetLevel === "DIV" && Array.isArray(starter.divSectors) && starter.divSectors.length > 0;
+
+  if (secOpt) {
+    secOpt.disabled = !canSec;
+    secOpt.textContent = canSec ? "Sector Leader" : "Sector Leader (Needs Ops Starter)";
+  }
+  if (divOpt) {
+    divOpt.disabled = !canDiv;
+    divOpt.textContent = canDiv ? "Division Commander" : "Division Commander (Needs Ops Starter)";
+  }
+
+  if (levelSel.value === "DIV" && !canDiv) levelSel.value = "SEC";
+
+  const level = levelSel.value;
+  const isHigherCmd = (level === "SEC" || level === "DIV");
+  const divInput = document.getElementById("c_division");
+  const secInput = document.getElementById("c_sector");
+  const secSelect = document.getElementById("c_sector_select");
+  const divLabel = document.getElementById("c_div_label");
+  const secLabel = document.getElementById("c_sec_label");
+  const statusBox = document.getElementById("c_starter_status");
+
+  if (isHigherCmd && starter) {
+    divInput.readOnly = true;
+    divInput.value = starter.division || "";
+    divLabel.textContent = "Division (Set by Operations)";
+
+    const opsSectors = Array.isArray(starter.divSectors) ? starter.divSectors : [];
+    if (level === "DIV") {
+      secSelect.style.display = "none";
+      secInput.style.display = "block";
+      secInput.readOnly = true;
+      const sectorTitles = Array.isArray(starter.divLeaderTitles) && starter.divLeaderTitles.length === opsSectors.length
+        ? starter.divLeaderTitles
+        : opsSectors.map(sVal => sectorLeaderTitle(sVal));
+      secInput.value = opsSectors.length ? sectorTitles.join(", ") : "No sectors set by Operations";
+      secLabel.textContent = "Sectors (Set by Operations)";
+    } else if (opsSectors.length > 1) {
+      secInput.style.display = "none";
+      secSelect.style.display = "block";
+      secSelect.innerHTML = opsSectors.map(sVal => `<option value="${escHtml(sVal)}">${escHtml(sVal)}</option>`).join("");
+      if (opsSectors.includes(state.stl.sector)) secSelect.value = state.stl.sector;
+      else if (opsSectors.includes(starter.sector)) secSelect.value = starter.sector;
+      else secSelect.value = opsSectors[0];
+      secInput.value = secSelect.value;
+      secLabel.textContent = "Sector (Set by Operations — Select)";
+    } else {
+      secSelect.style.display = "none";
+      secInput.style.display = "block";
+      secInput.readOnly = true;
+      secInput.value = starter.sector || state.stl.sector || "";
+      secLabel.textContent = "Sector (Set by Operations)";
+    }
+  } else {
+    divInput.readOnly = false;
+    secInput.readOnly = false;
+    secInput.style.display = "block";
+    secSelect.style.display = "none";
+    divLabel.textContent = "Division (Free Text, optional)";
+    secLabel.textContent = level === "DIV" ? "Sectors (Set by Operations)" : "Sector (Free Text)";
+  }
+
+  if (statusBox) {
+    const starterLabel = hasStarter
+      ? (starter.targetLevel === "DIV"
+        ? [starter.division, starter.divSectors?.length ? `${starter.divSectors.length} Ops sector(s)` : ""].filter(Boolean).join(" / ")
+        : [starter.division, starter.leaderTitle || sectorLeaderTitle(starter.sector)].filter(Boolean).join(" / "))
+      : "";
+    const starterBadge = hasStarter
+      ? `✅ Ops Starter Active: <strong>${escHtml(starterLabel || starter.incId)}</strong>`
+      : `🔒 Sector/Division require an Operations Starter Code (scan an Ops Allocation QR)`;
+    statusBox.innerHTML = `<span>${starterBadge}</span>`;
+  }
+}
+
+function onCommandLevelChange() {
+  const levelSel = document.getElementById("c_level");
+  const starter = state.stl.opsStarter;
+  const canSec = !!starter && (starter.targetLevel === "SEC" || starter.targetLevel === "DIV");
+  const canDiv = canSec && starter.targetLevel === "DIV" && Array.isArray(starter.divSectors) && starter.divSectors.length > 0;
+  if (levelSel.value === "DIV" && !canDiv) {
+    alert("🔒 Division Commander requires a Division starter from Operations listing its sectors (scan an Ops Allocation QR).");
+    levelSel.value = "SEC";
+  } else if (levelSel.value === "SEC" && !canSec) {
+    alert("🔒 Sector Leader requires an Operations starter (scan an Ops Allocation QR).");
+    levelSel.value = "SEC";
+  }
+  syncCommandStarterUI();
+  renderSTL();
+}
+
+function onCommandSectorSelect() {
+  const secSelect = document.getElementById("c_sector_select");
+  document.getElementById("c_sector").value = secSelect.value;
+  state.stl.sector = secSelect.value;
+  renderSTL();
+}
+
+function applyOpsStarterPacket(obj, showAlert = true) {
+  syncSTLFromForm();
+  state.ops.incId = obj.incId || state.ops.incId;
+  if (typeof obj.incName === "string" && obj.incName.trim()) state.ops.incName = obj.incName;
+  if (obj.level === "L2" || obj.level === "L3") state.ops.level = obj.level;
+  state.ops.division = obj.division || "";
+  state.ops.sector = obj.sector || "";
+  state.ops.comms = obj.comms || state.ops.comms;
+  if (typeof obj.secKey === "string") state.ops.secKey = obj.secKey;
+  state.ops.includeCrit = !!obj.includeCrit;
+  state.ops.critInfo = obj.includeCrit ? (obj.critInfo || "") : "";
+
+  const divSectors = Array.isArray(obj.divSectors) ? obj.divSectors : [];
+  const divLeaderTitles = Array.isArray(obj.divLeaderTitles) && obj.divLeaderTitles.length === divSectors.length
+    ? obj.divLeaderTitles
+    : divSectors.map(sVal => sectorLeaderTitle(sVal));
+  const leaderTitle = (typeof obj.leaderTitle === "string" && obj.leaderTitle.trim())
+    ? obj.leaderTitle.trim()
+    : sectorLeaderTitle(state.ops.sector);
+  const requested = obj.targetLevel || (divSectors.length ? "DIV" : "SEC");
+  const effectiveLevel = (requested === "DIV" && divSectors.length)
+    ? "DIV"
+    : (requested === "SEC" && (state.ops.sector || divSectors.length) ? "SEC" : "ST");
+
+  state.stl.opsStarter = {
+    incId: state.ops.incId,
+    division: state.ops.division,
+    sector: state.ops.sector || "",
+    leaderTitle,
+    divSectors,
+    divLeaderTitles,
+    comms: state.ops.comms,
+    targetLevel: effectiveLevel
+  };
+
+  state.stl.comms = state.ops.comms;
+  state.stl.division = state.ops.division;
+  state.stl.sector = effectiveLevel === "DIV" ? "" : (state.ops.sector || divSectors[0] || "");
+  state.stl.level = effectiveLevel;
+  if (effectiveLevel === "SEC" && leaderTitle && !String(state.stl.callsign || "").trim()) {
+    state.stl.callsign = leaderTitle;
+  }
+
+  // Propagate Command Plan downwards to Truck Card and already-attached units
+  state.truck.stId = state.stl.callsign;
+  state.truck.alloc = {
+    incId: state.ops.incId,
+    division: state.ops.division,
+    sector: state.stl.sector,
+    comms: state.ops.comms,
+    ...(effectiveLevel === "DIV" ? { divSectors } : {})
+  };
+  stampAllocDeep(state.stl, state.truck.alloc);
+  stampAllocDeep(state.strike, state.truck.alloc);
+
+  const locText = [state.ops.division, effectiveLevel === "DIV"
+    ? (divSectors.length ? `${divSectors.length} sector(s)` : "")
+    : leaderTitle].filter(Boolean).join(" / ");
+
+  document.getElementById("t_stid").value = state.stl.callsign;
+
+  document.getElementById("c_level").value = state.stl.level;
+  document.getElementById("c_callsign").value = state.stl.callsign;
+  document.getElementById("c_comms").value = state.stl.comms;
+  document.getElementById("c_division").value = state.stl.division;
+  document.getElementById("c_sector").value = effectiveLevel === "DIV" ? divSectors.join(", ") : state.stl.sector;
+  document.getElementById("ops_inc_id").value = state.ops.incId;
+  document.getElementById("ops_inc_name").value = state.ops.incName || "";
+  document.getElementById("ops_level").value = state.ops.level || "";
+  document.getElementById("ops_comms").value = state.ops.comms;
+  document.getElementById("ops_div").value = state.ops.division;
+  document.getElementById("ops_sec").value = state.ops.sector;
+  const keyInput = document.getElementById("ops_key");
+  if (keyInput) keyInput.value = state.ops.secKey || "";
+  document.getElementById("incSubtitle").textContent = [state.ops.incName || state.ops.incId, locText || "Offline Ready"].filter(Boolean).join(" • ");
+
+  saveState();
+  applyCriticalBanner();
+  renderTruckCommandPlan();
+  renderSTL();
+  if (showAlert) {
+    alert(`✅ Loaded Operations Starter: ${locText || state.ops.incId} (${state.ops.comms})`);
+  }
+}
+
+function transferTruckOut(idx, which = "cmd") {
+  const target = which === "strike" ? state.strike : state.stl;
+  const u = target.units[idx];
+  if (!u) return;
+  const dest = prompt(`Transfer ${u.callsign} to which Strike Team / Sector?`);
   if (!dest) return;
   u.transferredOut = true;
   u.transferredTo = dest;
   saveState();
-  renderSTL();
+  if (which === "strike") renderStrike(); else renderSTL();
   const payload = encodePacket({ t: "T", ...u });
   openQRModal(`Handover: ${u.callsign} → ${dest}`, "Text or show QR to receiving Strike Team Leader", payload);
 }
 
-function renderSTL() {
-  state.stl.level = document.getElementById("c_level").value;
-  state.stl.callsign = document.getElementById("c_callsign").value;
-  state.stl.comms = document.getElementById("c_comms").value;
+function removeSubContainerFromSTL(idx, which = "cmd") {
+  const target = which === "strike" ? state.strike : state.stl;
+  target.containers.splice(idx, 1);
   saveState();
+  if (which === "strike") renderStrike(); else renderSTL();
+}
 
-  const active = state.stl.units.filter(u => !u.transferredOut);
+function collectActiveUnitsFromContainer(container) {
+  const seen = new Set();
+  const out = [];
+  const walk = node => {
+    if (!node) return;
+    (node.units || []).forEach(u => {
+      if (u.transferredOut) return;
+      const k = unitKey(u.callsign);
+      if (k) {
+        if (seen.has(k)) return;
+        seen.add(k);
+      }
+      out.push(u);
+    });
+    (node.containers || []).forEach(walk);
+  };
+  walk(container);
+  return out;
+}
+
+function updateContainerStats(container, prefix) {
+  const active = collectActiveUnitsFromContainer(container);
   let crewTotal = 0, baoTotal = 0, cabaTotal = 0, sawTotal = 0;
   const dietCounts = {};
 
@@ -958,98 +1779,794 @@ function renderSTL() {
     cabaTotal += (u.caba || 0);
     (u.crew || []).forEach(c => {
       crewTotal++;
-      if (c.person.ba === 2) baoTotal++;
-      if (c.person.saw > 0) sawTotal++;
-      if (c.person.diet > 0) {
+      if (c.person?.ba === 2) baoTotal++;
+      if (c.person?.saw > 0) sawTotal++;
+      if (c.person?.diet > 0) {
         const lbl = DIET_LABELS[c.person.diet];
         dietCounts[lbl] = (dietCounts[lbl] || 0) + 1;
       }
     });
   });
 
-  document.getElementById("st_trucks").textContent = active.length;
-  document.getElementById("st_crew").textContent = crewTotal;
-  document.getElementById("st_bao").textContent = `${baoTotal}/${cabaTotal}`;
-  document.getElementById("st_saw").textContent = sawTotal;
+  document.getElementById(`${prefix}_trucks`).textContent = active.length;
+  document.getElementById(`${prefix}_crew`).textContent = crewTotal;
+  document.getElementById(`${prefix}_bao`).textContent = `${baoTotal}/${cabaTotal}`;
+  document.getElementById(`${prefix}_saw`).textContent = sawTotal;
 
   const dietStr = Object.entries(dietCounts).map(([k, v]) => `${k}: ${v}`).join(", ") || "Standard Rations Only";
-  document.getElementById("st_catering").textContent = `🍽️ Catering Roll-Up (${crewTotal} Pax): ${dietStr}`;
+  document.getElementById(`${prefix}_catering`).textContent = `🍽️ Catering Roll-Up (${crewTotal} Pax): ${dietStr}`;
+}
 
-  const list = document.getElementById("st_unit_list");
-  if (!state.stl.units.length) {
-    list.innerHTML = `<div style="font-size:12px; color:var(--muted);">No appliances attached yet. Scan Truck QR or tap "Pull My Truck In".</div>`;
-    return;
+function renderContainerUnits(container, which) {
+  if (!container.units.length && !container.containers.length) {
+    return `<div style="font-size:12px; color:var(--muted);">No appliances or subordinate teams attached yet. Scan QR or pull a truck in.</div>`;
   }
 
-  list.innerHTML = state.stl.units.map((u, idx) => {
+  const unitHtml = container.units.map((u, idx) => {
     const oic = (u.crew || []).find(c => c.role === "OIC")?.person?.name || "Unassigned";
     const fin = u.dtgFinish ? new Date(u.dtgFinish).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Not set";
     return `
       <div class="unit-card ${u.transferredOut ? "transferred" : ""}">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong>🚒 ${u.callsign} (${u.cat})</strong>
-          <span class="badge ${u.transferredOut ? "warn" : "ok"}">${u.transferredOut ? "XFR → " + u.transferredTo : u.status}</span>
+          <strong>🚒 ${escHtml(u.callsign)} (${escHtml(u.cat)})</strong>
+          <span class="badge ${u.transferredOut ? "warn" : "ok"}">${u.transferredOut ? "XFR → " + escHtml(u.transferredTo) : escHtml(u.status)}</span>
         </div>
         <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">
-          OIC: ${oic} • Crew: ${(u.crew || []).length} • LACES: ${u.checks?.LACES ? "✅" : "⏳"} • Shift Ends: <strong>${fin}</strong>
+          OIC: ${escHtml(oic)} • Crew: ${(u.crew || []).length} • LACES: ${u.checks?.LACES ? "✅" : "⏳"} • Shift Ends: <strong>${fin}</strong>
         </div>
-        ${!u.transferredOut ? `<div class="btn-row"><button class="btn amber sm" onclick="transferTruckOut(${idx})">➡️ Transfer Out (SMS/QR)</button></div>` : ""}
+        ${u.alloc && hasAllocValues(u.alloc) ? `<div class="aiims-meta">📡 ${escHtml([u.alloc.division, u.alloc.sector].filter(Boolean).join(" → "))}${u.alloc.comms ? ` • Comms: ${escHtml(u.alloc.comms)}` : ""}</div>` : ""}
+        ${!u.transferredOut ? `<div class="btn-row"><button class="btn amber sm" onclick="transferTruckOut(${idx},'${which}')">➡️ Transfer Out (SMS/QR)</button></div>` : ""}
       </div>
     `;
   }).join("");
+
+  const subHtml = container.containers.map((c, idx) => {
+    const subUnits = collectActiveUnitsFromContainer(c);
+    const subCrew = subUnits.reduce((acc, u) => acc + (u.crew || []).length, 0);
+    return `
+      <div class="unit-card" style="border-left:4px solid #7c3aed;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>📡 [${escHtml(c.level)}] ${escHtml(c.callsign)}</strong>
+          <span class="badge" style="background:#7c3aed; color:#fff;">${subUnits.length} Units • ${subCrew} Pax</span>
+        </div>
+        <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">
+          ${c.division ? escHtml(c.division) + " → " : ""}${escHtml(c.sector || "Unassigned Sector")} • Comms: ${escHtml(c.comms)}
+        </div>
+        <div class="btn-row">
+          <button class="btn danger sm" onclick="removeSubContainerFromSTL(${idx},'${which}')">✕ Detach</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  return subHtml + unitHtml;
+}
+
+function renderSTL() {
+  syncCommandStarterUI();
+  syncSTLFromForm();
+  saveState();
+  updateContainerStats(state.stl, "st");
+  document.getElementById("st_unit_list").innerHTML = renderContainerUnits(state.stl, "cmd");
   renderOpsDashboard();
 }
 
+function renderStrike() {
+  syncStrikeFromForm();
+  saveState();
+  updateContainerStats(state.strike, "k");
+  document.getElementById("k_unit_list").innerHTML = renderContainerUnits(state.strike, "strike");
+  renderOpsDashboard();
+}
+
+function exportStrikeManifest() {
+  syncStrikeFromForm();
+  saveState();
+  const units = collectActiveUnitsFromContainer(state.strike);
+  const payload = encodePacket({ t: "C", ...state.strike });
+  openQRModal(`${state.strike.callsign || "Strike Team"} Full Manifest`, `${units.length} appliance(s) — scan at Sector / Division / Operations`, payload);
+}
+
 function exportSTLManifest() {
+  renderSTL();
   const payload = encodePacket({ t: "C", ...state.stl });
-  openQRModal(`${state.stl.callsign} Full Manifest`, "Scan at Operations AIIMS Board or send via Starlink/SMS", payload);
+  openQRModal(`${state.stl.callsign} Full Manifest`, "Scan at Sector / Division / Operations AIIMS Board", payload);
 }
 
 /* ==========================================================================
-   6. LEVEL 5: OPERATIONS AIIMS, REPORTS & 24H PRIVACY PURGE
+   6. LEVEL 5: OPERATIONS AIIMS, DIVISIONS/SECTORS, REPORTS & 24H PURGE
    ========================================================================== */
-function generateOpsAllocationQR() {
-  state.ops.incId = document.getElementById("ops_inc_id").value;
-  state.ops.division = document.getElementById("ops_div").value;
-  state.ops.sector = document.getElementById("ops_sec").value;
-  state.ops.comms = document.getElementById("ops_comms").value;
+function syncOpsMeta() {
+  state.ops.incId = document.getElementById("ops_inc_id").value.trim();
+  state.ops.incName = document.getElementById("ops_inc_name").value.trim();
+  state.ops.level = document.getElementById("ops_level").value;
+  state.ops.comms = document.getElementById("ops_comms").value.trim();
+  state.ops.division = document.getElementById("ops_div").value.trim();
+  state.ops.sector = document.getElementById("ops_sec").value.trim();
+  state.ops.secKey = document.getElementById("ops_key").value.trim();
   saveState();
-  const payload = encodePacket({ t: "A", ...state.ops });
-  openQRModal(`Allocation: ${state.ops.division} / ${state.ops.sector}`, "Field Leaders scan this at Staging/Briefing", payload);
+  renderOpsDashboard();
+}
+
+function generateIncidentKey() {
+  const existing = document.getElementById("ops_key").value.trim();
+  if (existing && !confirm("Replace the incident key? Phones that already scanned a starter with the old key will fail signature checks until they scan a new starter.")) return;
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I/L confusion when read aloud
+  const bytes = window.crypto.getRandomValues(new Uint8Array(12));
+  const key = Array.from(bytes, b => alphabet[b % alphabet.length]).join("");
+  document.getElementById("ops_key").value = key;
+  syncOpsMeta();
+}
+
+function toggleOpsCriticalInfo() {
+  state.ops.includeCrit = document.getElementById("ops_include_crit").checked;
+  document.getElementById("ops_crit_wrap").style.display = state.ops.includeCrit ? "block" : "none";
+  saveState();
+  applyCriticalBanner();
+  renderOpsDashboard();
+}
+
+function syncOpsCriticalInfo() {
+  state.ops.critInfo = document.getElementById("ops_crit_text").value.trim();
+  saveState();
+  applyCriticalBanner();
+  renderOpsDashboard();
+}
+
+function applyCriticalBanner() {
+  const banner = document.getElementById("emgBanner");
+  const txt = document.getElementById("emgBannerText");
+  if (state.ops.includeCrit && state.ops.critInfo && state.ops.critInfo.trim()) {
+    txt.textContent = state.ops.critInfo;
+    banner.classList.add("show");
+  } else {
+    banner.classList.remove("show");
+  }
+}
+
+function dismissCriticalBanner() {
+  document.getElementById("emgBanner").classList.remove("show");
+}
+
+function ensureOpsSection(divName, secName, comms) {
+  const dName = (divName || "").trim();
+  const sName = (secName || "").trim();
+  const cPlan = (comms || state.ops.comms || "").trim();
+
+  if (!dName && sName) {
+    let sec = state.ops.directSectors.find(s => s.name.toLowerCase() === sName.toLowerCase());
+    if (!sec) {
+      sec = { id: "sec_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), name: sName, comms: cPlan, containers: [], units: [] };
+      state.ops.directSectors.push(sec);
+    }
+    return { divisionObj: null, sectorObj: sec };
+  }
+
+  if (dName) {
+    let div = state.ops.divisions.find(d => d.name.toLowerCase() === dName.toLowerCase());
+    if (!div) {
+      div = { id: "div_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), name: dName, comms: cPlan, sectors: [] };
+      state.ops.divisions.push(div);
+    }
+    let sec = null;
+    if (sName) {
+      sec = div.sectors.find(s => s.name.toLowerCase() === sName.toLowerCase());
+      if (!sec) {
+        sec = { id: "sec_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), name: sName, comms: cPlan, containers: [], units: [] };
+        div.sectors.push(sec);
+      }
+    }
+    return { divisionObj: div, sectorObj: sec };
+  }
+
+  return { divisionObj: null, sectorObj: null };
+}
+
+function addOpsSection() {
+  const divName = document.getElementById("ops_div").value.trim();
+  const secName = document.getElementById("ops_sec").value.trim();
+  const comms = document.getElementById("ops_comms").value.trim();
+  if (!divName && !secName) {
+    return alert("Enter a Division and/or Sector name to generate a section.");
+  }
+  state.ops.division = divName;
+  state.ops.sector = secName;
+  state.ops.comms = comms;
+  ensureOpsSection(divName, secName, comms);
+  saveState();
+  renderOpsSections();
+  renderOpsDashboard();
+}
+
+function addSectorToDivision(divIdx) {
+  const div = state.ops.divisions[divIdx];
+  if (!div) return;
+  const secName = prompt(`New Sector name inside ${div.name}:`);
+  if (!secName || !secName.trim()) return;
+  ensureOpsSection(div.name, secName.trim(), div.comms);
+  saveState();
+  renderOpsSections();
+  renderOpsDashboard();
+}
+
+function selectOpsTarget(divName, secName) {
+  document.getElementById("ops_div").value = divName || "";
+  document.getElementById("ops_sec").value = secName || "";
+  syncOpsMeta();
+}
+
+function selectOpsTargetByIndex(dIdx, sIdx) {
+  let divName = "";
+  let secName = "";
+  if (dIdx === -1) {
+    secName = state.ops.directSectors[sIdx]?.name || "";
+  } else {
+    const div = state.ops.divisions[dIdx];
+    if (!div) return;
+    divName = div.name;
+    secName = div.sectors[sIdx]?.name || "";
+  }
+  selectOpsTarget(divName, secName);
+}
+
+function removeOpsDivision(divIdx) {
+  const div = state.ops.divisions[divIdx];
+  if (!div || !confirm(`Remove Division "${div.name}" and its sectors?`)) return;
+  state.ops.divisions.splice(divIdx, 1);
+  saveState();
+  renderOpsSections();
+  renderOpsDashboard();
+}
+
+function removeOpsSector(divIdx, secIdx) {
+  if (divIdx === -1) {
+    state.ops.directSectors.splice(secIdx, 1);
+  } else {
+    state.ops.divisions[divIdx].sectors.splice(secIdx, 1);
+  }
+  saveState();
+  renderOpsSections();
+  renderOpsDashboard();
+}
+
+function renderOpsSections() {
+  const container = document.getElementById("ops_sections_list");
+  if (!state.ops.divisions.length && !state.ops.directSectors.length) {
+    container.innerHTML = `<div style="font-size:12px; color:var(--muted);">No Division or Sector sections generated yet. Enter a Division/Sector above and tap <strong>Create / Generate Section</strong>.</div>`;
+    return;
+  }
+
+  let html = "";
+
+  if (state.ops.directSectors.length) {
+    html += `<div class="div-section" style="border-left-color:#f59e0b;">
+      <div class="div-section-hdr">
+        <strong>🧭 Direct Sectors (No Division — Ops → Sector)</strong>
+        <span class="badge" style="background:#334155;">${state.ops.directSectors.length} Sector(s)</span>
+      </div>
+      ${state.ops.directSectors.map((s, sIdx) => renderOpsSectorRow(s, -1, sIdx, "")).join("")}
+    </div>`;
+  }
+
+  html += state.ops.divisions.map((d, dIdx) => `
+    <div class="div-section">
+      <div class="div-section-hdr">
+        <div>
+          <strong>🔷 ${escHtml(d.name)}</strong>
+          <div style="font-size:11px; color:var(--muted);">${d.sectors.length} Sector(s) • Comms: ${escHtml(d.comms || state.ops.comms)}</div>
+        </div>
+        <div style="display:flex; gap:4px; flex-wrap:wrap;">
+          <button class="btn amber sm" onclick="generateOpsDivisionStarterQR(${dIdx})">📡 Div Starter QR</button>
+          <button class="btn primary sm" onclick="addSectorToDivision(${dIdx})">+ Sector</button>
+          <button class="btn danger sm" onclick="removeOpsDivision(${dIdx})">✕</button>
+        </div>
+      </div>
+      ${d.sectors.length ? d.sectors.map((s, sIdx) => renderOpsSectorRow(s, dIdx, sIdx, d.name)).join("") : `<div style="font-size:11px; color:var(--muted);">No sectors yet. Tap + Sector to add one.</div>`}
+    </div>
+  `).join("");
+
+  container.innerHTML = html;
+}
+
+function renderOpsSectorRow(sec, dIdx, sIdx, divName) {
+  const unitCount = collectActiveUnitsFromContainer(sec).length;
+  const stCount = (sec.containers || []).length;
+  return `
+    <div class="sec-row">
+      <div>
+        <strong>🔸 ${escHtml(sectorLeaderTitle(sec.name))}</strong>
+        <div style="font-size:11px; color:var(--muted);">${stCount} Strike Team(s) • ${unitCount} Appliance(s)</div>
+      </div>
+      <div style="display:flex; gap:4px;">
+        <button class="btn sm" onclick="selectOpsTargetByIndex(${dIdx}, ${sIdx})">Select</button>
+        <button class="btn amber sm" onclick="selectOpsTargetByIndex(${dIdx}, ${sIdx}); generateOpsAllocationQR();">QR</button>
+        <button class="btn danger sm" onclick="removeOpsSector(${dIdx}, ${sIdx})">✕</button>
+      </div>
+    </div>
+  `;
+}
+
+function generateOpsDivisionStarterQR(divIdx) {
+  syncOpsMeta();
+  if (state.ops.level === "L2") {
+    return alert("Level 2 incidents have no divisions — sectors sit directly under Operations. Switch to Level 3 to issue a Division starter.");
+  }
+  const div = state.ops.divisions[divIdx];
+  if (!div) return;
+  const divSectors = div.sectors.map(sVal => sVal.name);
+  if (!divSectors.length) {
+    return alert("Add at least one sector to this division first (+ Sector), then generate its Division Starter.");
+  }
+  const packetObj = {
+    t: "A",
+    targetLevel: "DIV",
+    incId: state.ops.incId,
+    incName: state.ops.incName,
+    level: state.ops.level,
+    division: div.name,
+    sector: "",
+    divSectors,
+    divLeaderTitles: divSectors.map(sVal => sectorLeaderTitle(sVal)),
+    leaderTitle: "",
+    comms: div.comms || state.ops.comms,
+    secKey: state.ops.secKey,
+    includeCrit: state.ops.includeCrit,
+    critInfo: state.ops.includeCrit ? state.ops.critInfo : ""
+  };
+  const payload = encodePacket(packetObj);
+  openQRModal(`Division Starter: ${div.name}`, `Unlocks DIV Commander with ${divSectors.length} Ops Sector(s)`, payload);
+}
+
+function generateOpsAllocationQR() {
+  syncOpsMeta();
+  if (state.ops.division || state.ops.sector) {
+    ensureOpsSection(state.ops.division, state.ops.sector, state.ops.comms);
+    saveState();
+    renderOpsSections();
+  }
+  const matchedDiv = state.ops.divisions.find(d => d.name.toLowerCase() === (state.ops.division || "").toLowerCase());
+  const divSectors = matchedDiv ? matchedDiv.sectors.map(sVal => sVal.name) : [];
+  if (!state.ops.division && !state.ops.sector) {
+    return alert("Set a division or sector in Operations first, then generate the allocation.");
+  }
+  if (!state.ops.sector && !divSectors.length) {
+    return alert("Add at least one sector to this division first (Create Section / + Sector), then generate the allocation.");
+  }
+  if (state.ops.level === "L2" && !state.ops.sector) {
+    return alert("Level 2: set a sector first — Level 2 has no divisions, sectors sit directly under Operations.");
+  }
+  if (state.ops.level === "L3" && state.ops.sector && !state.ops.division) {
+    return alert("Level 3: pick a division for this sector first — sectors sit under divisions.");
+  }
+  const packetDivision = state.ops.level === "L2" ? "" : state.ops.division;
+  const packetObj = {
+    t: "A",
+    targetLevel: state.ops.sector ? "SEC" : "DIV",
+    incId: state.ops.incId,
+    incName: state.ops.incName,
+    level: state.ops.level,
+    division: packetDivision,
+    sector: state.ops.sector,
+    leaderTitle: sectorLeaderTitle(state.ops.sector),
+    divSectors,
+    divLeaderTitles: divSectors.map(sVal => sectorLeaderTitle(sVal)),
+    comms: state.ops.comms,
+    secKey: state.ops.secKey,
+    includeCrit: state.ops.includeCrit,
+    critInfo: state.ops.includeCrit ? state.ops.critInfo : ""
+  };
+  const label = [packetDivision, state.ops.sector].filter(Boolean).join(" / ") || "Incident Staging";
+  const payload = encodePacket(packetObj);
+  openQRModal(`Allocation: ${label}`, "Field Leaders scan this at Staging/Briefing", payload);
+}
+
+function resolveImportSector(divName, secName) {
+  const sVal = String(secName || "").trim();
+  if (sVal) return sVal;
+  const div = state.ops.divisions.find(d => d.name.toLowerCase() === String(divName || "").trim().toLowerCase());
+  if (div && div.sectors.length === 1) return div.sectors[0].name;
+  const opsSec = String(state.ops.sector || "").trim();
+  if (opsSec && (!div || div.sectors.some(x => x.name.toLowerCase() === opsSec.toLowerCase()))) return opsSec;
+  return "";
+}
+
+function importUnitToOps(truckObj, divName, secName) {
+  const alloc = (truckObj && truckObj.alloc) || {};
+  const targetDiv = String(divName !== undefined ? divName : (alloc.division ?? state.ops.division ?? "")).trim();
+  const targetSec = String(secName !== undefined ? secName : (alloc.sector ?? state.ops.sector ?? "")).trim();
+  if (!targetSec) {
+    alert(`Not filed: ${truckObj.callsign} has no sector (packet or Operations). Set a sector, then re-send.`);
+    return false;
+  }
+  const { sectorObj } = ensureOpsSection(targetDiv, targetSec, state.ops.comms);
+  if (!sectorObj) return false;
+  const key = unitKey(truckObj.callsign);
+  const idx = key ? sectorObj.units.findIndex(u => unitKey(u.callsign) === key) : -1;
+  if (idx >= 0) sectorObj.units[idx] = truckObj;
+  else sectorObj.units.push(truckObj);
+  saveState();
+  renderOpsSections();
+  renderOpsDashboard();
+  return true;
+}
+
+function importContainerToOps(containerObj) {
+  const divName = String(containerObj.division !== undefined ? containerObj.division : state.ops.division || "").trim();
+  const secName = String(containerObj.sector !== undefined ? containerObj.sector : state.ops.sector || "").trim();
+
+  if (containerObj.level === "DIV") {
+    const divNameResolved = divName || containerObj.callsign || "";
+    ensureOpsSection(divNameResolved, "", containerObj.comms);
+    (containerObj.containers || []).forEach(sub => {
+      importContainerToOps({ ...sub, division: divNameResolved });
+    });
+    if ((containerObj.units || []).length) {
+      const sName = resolveImportSector(divNameResolved, secName);
+      if (!sName) {
+        alert(`Not filed: direct appliances of ${containerObj.callsign} have no sector. Pick a sector in Operations, then re-send.`);
+      } else {
+        (containerObj.units || []).forEach(u => importUnitToOps(u, divNameResolved, sName));
+      }
+    }
+  } else if (containerObj.level === "SEC") {
+    const sName = secName || String(containerObj.callsign || "").trim();
+    if (!sName) {
+      alert(`Not filed: Sector packet from ${containerObj.callsign} has no sector name. Re-send with a sector set.`);
+    } else {
+      const { sectorObj } = ensureOpsSection(divName, sName, containerObj.comms);
+      (containerObj.units || []).forEach(u => {
+        const key = unitKey(u.callsign);
+        const idx = key ? sectorObj.units.findIndex(x => unitKey(x.callsign) === key) : -1;
+        if (idx >= 0) sectorObj.units[idx] = u; else sectorObj.units.push(u);
+      });
+      (containerObj.containers || []).forEach(st => {
+        const key = unitKey(st.callsign);
+        const idx = key ? sectorObj.containers.findIndex(x => unitKey(x.callsign) === key) : -1;
+        if (idx >= 0) sectorObj.containers[idx] = st; else sectorObj.containers.push(st);
+      });
+    }
+  } else {
+    const sName = resolveImportSector(divName, secName);
+    if (!sName) {
+      alert(`Not filed: ${containerObj.callsign} packet has no sector. Set its sector, then re-send.`);
+    } else {
+      const { sectorObj } = ensureOpsSection(divName, sName, containerObj.comms);
+      const key = unitKey(containerObj.callsign);
+      const idx = key ? sectorObj.containers.findIndex(x => unitKey(x.callsign) === key) : -1;
+      if (idx >= 0) sectorObj.containers[idx] = containerObj;
+      else sectorObj.containers.push(containerObj);
+    }
+  }
+  saveState();
+  renderOpsSections();
+  renderOpsDashboard();
+}
+
+function pullSTLToOps() {
+  renderSTL();
+  const copy = JSON.parse(JSON.stringify(state.stl));
+  importContainerToOps(copy);
+  alert(`✅ Pulled [${copy.level}] ${copy.callsign} into Operations (${copy.division || "Direct"} → ${copy.sector || "Sector"}).`);
+}
+
+function getAllOpsUnits() {
+  const units = [];
+  const seen = new Set();
+  const pushUnit = (unit, sector, container) => {
+    const k = unitKey(unit.callsign);
+    if (k) {
+      if (seen.has(k)) return;
+      seen.add(k);
+    }
+    const item = { unit, sector };
+    if (container) item.container = container;
+    units.push(item);
+  };
+  const collectSec = sec => {
+    (sec.units || []).filter(u => !u.transferredOut).forEach(u => pushUnit(u, sec.name));
+    (sec.containers || []).forEach(c => {
+      collectActiveUnitsFromContainer(c).forEach(u => pushUnit(u, sec.name, c.callsign));
+    });
+  };
+  state.ops.directSectors.forEach(collectSec);
+  state.ops.divisions.forEach(d => d.sectors.forEach(collectSec));
+  collectActiveUnitsFromContainer(state.stl).forEach(u => {
+    pushUnit(u, state.stl.sector || state.ops.sector || "Staging");
+  });
+  collectActiveUnitsFromContainer(state.strike).forEach(u => {
+    pushUnit(u, state.strike.sector || state.ops.sector || "Staging", state.strike.callsign || undefined);
+  });
+  return units;
+}
+
+function renderUnitTreeNode(u) {
+  const oic = (u.crew || []).find(c => c.role === "OIC")?.person?.name || "Unassigned";
+  const crewCount = (u.crew || []).length;
+  const fin = u.dtgFinish ? new Date(u.dtgFinish).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "TBC";
+  return `
+    <div class="aiims-node unit-node">
+      <div class="aiims-node-hdr">
+        <div>
+          <span class="aiims-level-tag tag-unit">Appliance</span>
+          <strong>🚒 ${escHtml(u.callsign)}</strong> <span style="font-size:11px; color:var(--muted);">(${escHtml(u.cat)})</span>
+        </div>
+        <span class="badge ${u.status === "TSK" ? "warn" : "ok"}">${escHtml(u.status)}</span>
+      </div>
+      <div class="aiims-meta">OIC: ${escHtml(oic)} • Crew: ${crewCount} Pax • Shift End: ${fin}</div>
+    </div>
+  `;
+}
+
+function renderSectorTreeNode(sec) {
+  const directUnits = (sec.units || []).filter(u => !u.transferredOut);
+  const containers = sec.containers || [];
+  const totalSecUnits = collectActiveUnitsFromContainer(sec).length;
+  const spanOk = (directUnits.length + containers.length) <= 7;
+
+  return `
+    <div class="aiims-node sec-node">
+      <div class="aiims-node-hdr">
+        <div>
+          <span class="aiims-level-tag tag-sec">Sector</span>
+          <strong>🔸 ${escHtml(sectorLeaderTitle(sec.name))}</strong>
+        </div>
+        <span class="badge" style="background:#334155;">${totalSecUnits} Unit(s) • ${spanOk ? "✅ Span OK" : "⚠️ Span >7"}</span>
+      </div>
+      <div class="aiims-meta">Comms: ${escHtml(sec.comms || state.ops.comms)}</div>
+      <div class="aiims-children">
+        ${containers.map(c => {
+          const cUnits = collectActiveUnitsFromContainer(c);
+          const cCrew = cUnits.reduce((a, u) => a + (u.crew || []).length, 0);
+          return `
+            <div class="aiims-node st-node">
+              <div class="aiims-node-hdr">
+                <div>
+                  <span class="aiims-level-tag tag-st">${escHtml(c.level || "ST")}</span>
+                  <strong>📡 ${escHtml(c.callsign)}</strong>
+                </div>
+                <span class="badge" style="background:#5b21b6;">${cUnits.length} Units • ${cCrew} Pax</span>
+              </div>
+              <div class="aiims-meta">Comms: ${escHtml(c.comms || "-")}</div>
+              <div class="aiims-children">
+                ${cUnits.length ? cUnits.map(renderUnitTreeNode).join("") : `<div class="aiims-meta">No appliances attached</div>`}
+              </div>
+            </div>
+          `;
+        }).join("")}
+        ${directUnits.map(renderUnitTreeNode).join("")}
+        ${!containers.length && !directUnits.length ? `<div class="aiims-meta">No Strike Teams or Appliances assigned yet</div>` : ""}
+      </div>
+    </div>
+  `;
+}
+
+const IMT_SECTIONS = [
+  { key: "ic", name: "Incident Control", icon: "👑" },
+  { key: "plan", name: "Planning", icon: "🗂️" },
+  { key: "ops", name: "Operations", icon: "🧭" },
+  { key: "log", name: "Logistics", icon: "🍽️" }
+];
+
+function imtSectionByKey(key) {
+  return IMT_SECTIONS.find(sVal => sVal.key === key) || null;
+}
+
+function imtPersonLabel(key) {
+  const slot = state.ops.imt?.[key];
+  if (!slot?.person) return "";
+  return `${slot.person.name}${slot.person.mobile ? ` • ${slot.person.mobile}` : ""}`;
+}
+
+function addAuditEntry(entry) {
+  state.ops.audit.unshift(entry);
+  if (state.ops.audit.length > 200) state.ops.audit.length = 200;
+}
+
+function allocatePersonToIMT(key, personObj) {
+  const sec = imtSectionByKey(key);
+  if (!sec || !isValidPerson(personObj)) return false;
+  const slot = state.ops.imt[key];
+  if (slot?.person?.id === personObj.id) return "same";
+  const now = new Date().toISOString();
+  state.ops.imt[key] = { person: JSON.parse(JSON.stringify(personObj)), allocatedAt: now };
+  addAuditEntry({
+    at: now, sectionKey: key, section: sec.name,
+    action: slot ? "replaced" : "allocated",
+    fromPerson: slot?.person ? { id: slot.person.id, name: slot.person.name } : null,
+    toPerson: { id: personObj.id, name: personObj.name },
+    byId: state.person?.id || ""
+  });
+  saveState();
+  renderIMT();
+  renderOpsDashboard();
+  return slot ? "replaced" : "allocated";
+}
+
+function allocateMyCardToIMT(key) {
+  savePerson(true);
+  if (!state.person.id || !state.person.name) return alert("Fill in member number and full name on My Card first.");
+  const result = allocatePersonToIMT(key, JSON.parse(JSON.stringify(state.person)));
+  const sec = imtSectionByKey(key);
+  if (result === "same") alert(`${state.person.name} is already allocated to ${sec.name}.`);
+  else if (result) alert(`✅ ${state.person.name} allocated to ${sec.name}${result === "replaced" ? " (replaced previous holder — see history)" : ""}.`);
+}
+
+function unallocateIMT(key) {
+  const sec = imtSectionByKey(key);
+  const slot = sec ? state.ops.imt[key] : null;
+  if (!sec || !slot?.person) return;
+  if (!confirm(`Unallocate ${slot.person.name} from ${sec.name}? The change stays in the audit history.`)) return;
+  state.ops.imt[key] = null;
+  addAuditEntry({
+    at: new Date().toISOString(), sectionKey: key, section: sec.name, action: "unallocated",
+    fromPerson: { id: slot.person.id, name: slot.person.name }, toPerson: null,
+    byId: state.person?.id || ""
+  });
+  saveState();
+  renderIMT();
+  renderOpsDashboard();
+}
+
+function renderIMT() {
+  const cardsBox = document.getElementById("imt_cards");
+  const auditBox = document.getElementById("audit_list");
+  if (!cardsBox || !auditBox) return;
+
+  cardsBox.innerHTML = IMT_SECTIONS.map(sec => {
+    const slot = state.ops.imt[sec.key];
+    const when = slot?.allocatedAt ? new Date(slot.allocatedAt).toLocaleString() : "";
+    return `
+      <div class="unit-card" style="margin:0;">
+        <strong>${sec.icon} ${escHtml(sec.name)}</strong>
+        <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">
+          ${slot?.person ? `👤 <strong>${escHtml(slot.person.name)}</strong>${slot.person.mobile ? ` • ${escHtml(slot.person.mobile)}` : ""}` : `<span style="color:var(--muted);">Not allocated</span>`}
+          ${when ? `<div class="aiims-meta">Allocated: ${escHtml(when)}</div>` : ""}
+        </div>
+        <div class="btn-row">
+          <button class="btn success sm" onclick="allocateMyCardToIMT('${sec.key}')">👤 Allocate Me</button>
+          <button class="btn primary sm" onclick="openScanner('imt:${sec.key}')">📷 Scan Person</button>
+          ${slot?.person ? `<button class="btn danger sm" onclick="unallocateIMT('${sec.key}')">✕ Clear</button>` : ""}
+        </div>
+      </div>`;
+  }).join("");
+
+  const fmtPerson = p => p ? `${escHtml(p.name)} (${escHtml(p.id)})` : "—";
+  auditBox.innerHTML = state.ops.audit.length
+    ? state.ops.audit.map(e => `
+      <div class="roster-row" style="border-bottom-color:#334155;">
+        <div style="font-size:12px;">
+          <strong>${escHtml(e.section)}</strong> — ${escHtml(e.action)}<br>
+          <span style="color:var(--muted);">${fmtPerson(e.fromPerson)} → ${fmtPerson(e.toPerson)} • ${escHtml(new Date(e.at).toLocaleString())}${e.byId ? ` • by ${escHtml(e.byId)}` : ""}</span>
+        </div>
+      </div>`).join("")
+    : `<div style="font-size:12px; color:var(--muted);">No allocation changes recorded yet. Allocate or replace someone above and it will be logged here with the time.</div>`;
+}
+
+function imtSectionNames() {
+  if (state.ops.level === "L2" || state.ops.level === "L3") return ["Planning", "Operations", "Logistics"];
+  return ["Operations"];
 }
 
 function renderOpsDashboard() {
-  const active = state.stl.units.filter(u => !u.transferredOut);
-  const totalCrew = active.reduce((acc, u) => acc + (u.crew || []).length, 0);
-  document.getElementById("ops_summary").innerHTML = `
-    <strong>Incident:</strong> ${state.ops.incId} • <strong>${state.ops.division} → ${state.ops.sector}</strong><br/>
-    <strong>Active Container:</strong> ${state.stl.callsign} (${active.length} Appliances, ${totalCrew} Personnel)<br/>
-    <strong>Span of Control:</strong> ${active.length <= 7 ? "✅ Optimal (" + active.length + "/7)" : "⚠️ Exceeds AIIMS Limit"}
+  const tree = document.getElementById("aiims_tree");
+  if (!tree) return;
+
+  const divCount = state.ops.divisions.length;
+  const secCount = state.ops.directSectors.length + state.ops.divisions.reduce((a, d) => a + d.sectors.length, 0);
+  const allUnits = getAllOpsUnits();
+  const totalUnits = allUnits.length;
+  const totalCrew = allUnits.reduce((acc, item) => acc + (item.unit.crew || []).length, 0);
+
+  document.getElementById("dash_divs").textContent = divCount;
+  document.getElementById("dash_secs").textContent = secCount;
+  document.getElementById("dash_units").textContent = totalUnits;
+  document.getElementById("dash_crew").textContent = totalCrew;
+
+  const topSpanCount = state.ops.divisions.length + state.ops.directSectors.length;
+  const critHtml = (state.ops.includeCrit && state.ops.critInfo)
+    ? `<div class="crit-box"><strong>🚨 CRITICAL INFO:</strong> ${escHtml(state.ops.critInfo)}</div>`
+    : "";
+
+  const directHtml = state.ops.directSectors.map(renderSectorTreeNode).join("");
+  const divHtml = state.ops.divisions.map(d => `
+    <div class="aiims-node div-node">
+      <div class="aiims-node-hdr">
+        <div>
+          <span class="aiims-level-tag tag-div">Division</span>
+          <strong>🔷 ${escHtml(d.name)}</strong>
+        </div>
+        <span class="badge" style="background:#0369a1;">${d.sectors.length} Sector(s)</span>
+      </div>
+      <div class="aiims-meta">Comms: ${escHtml(d.comms || state.ops.comms)}</div>
+      <div class="aiims-children">
+        ${d.sectors.length ? d.sectors.map(renderSectorTreeNode).join("") : `<div class="aiims-meta">No sectors in this division yet</div>`}
+      </div>
+    </div>
+  `).join("");
+
+  const levelLabel = state.ops.level === "L3" ? "AIIMS Level 3" : state.ops.level === "L2" ? "AIIMS Level 2" : "";
+  const opsResourcesHtml = (directHtml || divHtml)
+    ? (state.ops.level === "L2" ? directHtml + divHtml : divHtml + directHtml)
+    : `<div class="aiims-meta">No Divisions or Sectors created in Operations yet. Create sections in the <strong>Operations</strong> tab or scan incoming Command manifests.</div>`;
+  const imtHtml = imtSectionNames().map(secName => secName === "Operations" ? `
+      <div class="aiims-node div-node">
+        <div class="aiims-node-hdr">
+          <div>
+            <span class="aiims-level-tag tag-ops">Section</span>
+            <strong>🧭 Operations</strong>
+          </div>
+          <span class="badge" style="background:#0369a1;">${state.ops.level === "L3" ? "Divisions → Sectors" : "Sectors"}</span>
+        </div>
+        ${imtPersonLabel("ops") ? `<div class="aiims-meta">👤 ${escHtml(imtPersonLabel("ops"))}</div>` : ""}
+        <div class="aiims-children">${opsResourcesHtml}</div>
+      </div>` : `
+      <div class="aiims-node">
+        <div class="aiims-node-hdr">
+          <div>
+            <span class="aiims-level-tag tag-sec">Section</span>
+            <strong>${secName === "Planning" ? "🗂️" : "🍽️"} ${escHtml(secName)}</strong>
+          </div>
+        </div>
+        <div class="aiims-meta">${imtPersonLabel(secName === "Planning" ? "plan" : "log") ? `👤 ${escHtml(imtPersonLabel(secName === "Planning" ? "plan" : "log"))}` : (secName === "Planning" ? "Plans, intelligence & incident action planning" : "Catering, supplies & support")}</div>
+      </div>`).join("");
+
+  tree.innerHTML = `
+    <div class="aiims-root">
+      <div class="aiims-node-hdr">
+        <div>
+          <span class="aiims-level-tag tag-ops">Incident Control</span>
+          <div style="font-size:15px; font-weight:800;">🧭 ${escHtml(state.ops.incName || state.ops.incId)}</div>
+        </div>
+        <span class="badge ${topSpanCount <= 7 ? "ok" : "warn"}">Span: ${topSpanCount}/7</span>
+      </div>
+      <div class="aiims-meta">${state.ops.incId ? `Incident: ${escHtml(state.ops.incId)} • ` : ""}${levelLabel ? `${escHtml(levelLabel)} • ` : ""}${state.ops.imt?.ic?.person ? `IC: ${escHtml(imtPersonLabel("ic"))} • ` : ""}Comms Plan: ${escHtml(state.ops.comms)} • ${totalUnits} Appliances • ${totalCrew} Personnel</div>
+      ${critHtml}
+      <div class="aiims-children">${imtHtml}</div>
+    </div>
   `;
 }
 
 function generateReport(type) {
   const out = document.getElementById("report_output");
   out.style.display = "block";
-  const active = state.stl.units.filter(u => !u.transferredOut);
+  const allUnits = getAllOpsUnits();
 
   if (type === "IAP") {
-    out.textContent = [
+    const lines = [
       `=== IAP ORG & COMMS CHART (REDACTED BRIEFING) ===`,
-      `Incident: ${state.ops.incId} | ${state.ops.division} / ${state.ops.sector}`,
-      `Comms Plan: ${state.ops.comms}`,
-      `Container: ${state.stl.callsign} (${active.length} Appliances)`,
-      ...active.map(u => {
-        const oic = (u.crew || []).find(c => c.role === "OIC")?.person?.name || "TBC";
-        return ` - ${u.callsign} [${u.cat}] | OIC: ${oic} | Crew: ${(u.crew || []).length} | Status: ${u.status}`;
-      }),
-      `[Note: Personal mobiles, Member IDs & medical notes redacted per Privacy Policy]`
-    ].join("\n");
+      `Incident: ${state.ops.incName ? `${state.ops.incName} (${state.ops.incId})` : state.ops.incId}`,
+      ...(state.ops.level ? [`AIIMS Level: ${state.ops.level === "L3" ? "3" : "2"} — Sections: ${imtSectionNames().join(", ")}`] : []),
+      ...IMT_SECTIONS.filter(sVal => state.ops.imt[sVal.key]?.person).map(sVal => `IMT ${sVal.name}: ${state.ops.imt[sVal.key].person.name}`),
+      `Comms Plan: ${state.ops.comms}`
+    ];
+    if (state.ops.includeCrit && state.ops.critInfo) {
+      lines.push(`CRITICAL INFORMATION: ${state.ops.critInfo}`);
+    }
+    lines.push(`Total Active Appliances: ${allUnits.length}`);
+    allUnits.forEach(({ unit: u, sector, container }) => {
+      const oic = (u.crew || []).find(c => c.role === "OIC")?.person?.name || "TBC";
+      const parentLbl = container ? `${sector} / ${container}` : sector;
+      lines.push(` - [${parentLbl}] ${u.callsign} [${u.cat}] | OIC: ${oic} | Crew: ${(u.crew || []).length} | Status: ${u.status}`);
+    });
+    lines.push(`[Note: Personal mobiles, Member IDs & medical notes redacted per Privacy Policy]`);
+    out.textContent = lines.join("\n");
   } else if (type === "LOGISTICS") {
+    let pax = 0;
+    const diets = {};
+    allUnits.forEach(({ unit: u }) => {
+      (u.crew || []).forEach(c => {
+        pax++;
+        if (c.person?.diet > 0) {
+          const lbl = DIET_LABELS[c.person.diet];
+          diets[lbl] = (diets[lbl] || 0) + 1;
+        }
+      });
+    });
+    const dietStr = Object.entries(diets).map(([k, v]) => `${k}: ${v}`).join(", ") || "Standard Rations Only";
     out.textContent = [
       `=== LOGISTICS & CATERING MANIFEST ===`,
-      `Delivery Point: ${state.ops.sector} (${state.stl.callsign})`,
-      document.getElementById("st_catering").textContent,
+      `Incident: ${state.ops.incId} | Divisions: ${state.ops.divisions.length}`,
+      `Total Headcount: ${pax} Pax | Dietary: ${dietStr}`,
       `[Note: Zero firefighter names or personal identifiers included]`
     ].join("\n");
   } else if (type === "AUDIT") {
@@ -1066,18 +2583,30 @@ function generateReport(type) {
 
 function runPrivacyPurge24h() {
   if (!confirm("Simulate Shift End + 24 Hours? This will wipe all general crew PII (Names, Mobiles, IDs, Medical notes) while keeping OIC contact details.")) return;
-  state.stl.units.forEach(u => {
-    (u.crew || []).forEach(c => {
-      if (c.role !== "OIC") {
-        c.person.name = "[REDACTED +24H]";
-        c.person.mobile = "";
-        c.person.id = "WIPED";
-        c.person.dietNote = "";
-        c.person.ice = "";
-      }
+  const wipeUnits = units => {
+    (units || []).forEach(u => {
+      (u.crew || []).forEach(c => {
+        if (c.person && c.role !== "OIC") {
+          c.person.name = "[REDACTED +24H]";
+          c.person.mobile = "";
+          c.person.id = "WIPED";
+          c.person.dietNote = "";
+          c.person.ice = "";
+        }
+      });
     });
-  });
-  state.truck.shiftHistory.forEach(s => { s.memberIds = ["WIPED"]; });
+  };
+  const wipeContainer = container => {
+    if (!container) return;
+    wipeUnits(container.units);
+    (container.containers || []).forEach(wipeContainer);
+  };
+  wipeContainer(state.stl);
+  wipeContainer(state.strike);
+  wipeUnits([state.truck]);
+  state.ops.directSectors.forEach(s => { wipeUnits(s.units); (s.containers || []).forEach(wipeContainer); });
+  state.ops.divisions.forEach(d => d.sectors.forEach(s => { wipeUnits(s.units); (s.containers || []).forEach(wipeContainer); }));
+  state.truck.shiftHistory.forEach(sVal => { sVal.memberIds = ["WIPED"]; });
   state.piiPurged = true;
   saveState();
   renderSTL();
@@ -1085,16 +2614,14 @@ function runPrivacyPurge24h() {
 }
 
 /* ==========================================================================
-   7. EMERGENCY WARNING, PAR CHECK & QR MODAL / SCANNER
+   7. CRITICAL INFO READBACK, PAR CHECK & QR MODAL / SCANNER
    ========================================================================== */
-function triggerEmergencyBanner() {
-  document.getElementById("emgBanner").classList.add("show");
-}
 function ackEmergency() {
   document.getElementById("emgAckLog").textContent = `✅ Readback & Receipt logged at ${new Date().toLocaleTimeString()}`;
 }
-function openParModal() {
-  const active = state.stl.units.filter(u => !u.transferredOut);
+function openParModal(which = "cmd") {
+  const target = which === "strike" ? state.strike : state.stl;
+  const active = collectActiveUnitsFromContainer(target);
   const summary = active.length
     ? active.map(u => `✅ ${u.callsign}: ${(u.crew || []).length} Crew Accounted`).join("\n")
     : `✅ ${state.truck.callsign}: ${state.truck.crew.length} Crew Accounted`;
@@ -1157,26 +2684,90 @@ function scanVideoFrame(video) {
   }
 }
 
+function isNonEmptyString(v) {
+  return typeof v === "string" && v.trim().length > 0;
+}
+
+function isValidPerson(pObj) {
+  return !!pObj && isNonEmptyString(pObj.id) && isNonEmptyString(pObj.name);
+}
+
+function isValidCrew(crew) {
+  return crew === undefined || (Array.isArray(crew) && crew.every(c => c && isValidPerson(c.person)));
+}
+
+function isValidTruck(tObj) {
+  return !!tObj && isNonEmptyString(tObj.callsign) && isValidCrew(tObj.crew);
+}
+
+function isValidContainer(cObj, depth = 0) {
+  return !!cObj && depth <= 5 && isNonEmptyString(cObj.callsign) && isValidCrew(cObj.crew)
+    && (cObj.units === undefined || (Array.isArray(cObj.units) && cObj.units.every(isValidTruck)))
+    && (cObj.containers === undefined || (Array.isArray(cObj.containers) && cObj.containers.every(sub => isValidContainer(sub, depth + 1))));
+}
+
 function processIncomingPayload(raw) {
   try {
     const obj = decodePacket(raw);
     if (obj.t === "P") {
-      addCrewMember(obj, "CREW");
-      alert(`✅ Added ${obj.name} (${obj.brigade}) to Truck roster.`);
+      if (!isValidPerson(obj)) throw new Error("Invalid person packet (needs member number and name).");
+      if (typeof scanContext === "string" && scanContext.startsWith("imt:")) {
+        const result = allocatePersonToIMT(scanContext.slice(4), obj);
+        if (!result) throw new Error("Unknown IMT section for that scan.");
+        const sec = imtSectionByKey(scanContext.slice(4));
+        alert(result === "same"
+          ? `ℹ️ ${obj.name} is already allocated to ${sec.name}.`
+          : `✅ ${obj.name} allocated to ${sec.name}.`);
+      } else {
+        addCrewMember(obj, "CREW");
+        alert(`✅ Added ${obj.name} (${obj.brigade}) to Truck roster.`);
+      }
     } else if (obj.t === "T") {
-      importTruckToSTL(obj);
-      alert(`✅ Attached Appliance ${obj.callsign} (${(obj.crew || []).length} crew) to ${state.stl.callsign}.`);
+      if (!isValidTruck(obj)) throw new Error("Invalid truck packet (needs callsign and valid crew).");
+      if (scanContext === "ops") {
+        const filed = importUnitToOps(obj);
+        if (filed) alert(`✅ Attached Appliance ${obj.callsign} (${(obj.crew || []).length} crew) to Operations.`);
+      } else if (scanContext === "cmd") {
+        importTruckToContainer(obj, state.stl, false);
+        alert(`✅ Attached Appliance ${obj.callsign} (${(obj.crew || []).length} crew) to ${state.stl.callsign}.`);
+      } else {
+        importTruckToContainer(obj, state.strike, true);
+        alert(`✅ Attached Appliance ${obj.callsign} (${(obj.crew || []).length} crew) to ${state.strike.callsign}.`);
+      }
     } else if (obj.t === "A") {
-      state.ops = { ...state.ops, ...obj };
-      document.getElementById("c_comms").value = obj.comms;
-      document.getElementById("incSubtitle").textContent = `${obj.incId} • ${obj.division} / ${obj.sector}`;
-      saveState();
-      alert(`✅ Loaded Operations Allocation: ${obj.division} / ${obj.sector} (${obj.comms})`);
+      if (obj.divSectors !== undefined && !(Array.isArray(obj.divSectors) && obj.divSectors.every(isNonEmptyString))) {
+        throw new Error("Invalid allocation packet (sector list).");
+      }
+      if (obj.targetLevel !== undefined && !["ST", "TF", "SEC", "DIV"].includes(obj.targetLevel)) {
+        throw new Error("Invalid allocation packet (level).");
+      }
+      if (obj.level !== undefined && obj.level !== "L2" && obj.level !== "L3" && obj.level !== "") {
+        throw new Error("Invalid allocation packet (AIIMS level).");
+      }
+      if (obj.incName !== undefined && typeof obj.incName !== "string") {
+        throw new Error("Invalid allocation packet (incident name).");
+      }
+      if (obj.leaderTitle !== undefined && typeof obj.leaderTitle !== "string") {
+        throw new Error("Invalid allocation packet (leader title).");
+      }
+      if (obj.divLeaderTitles !== undefined && !(Array.isArray(obj.divLeaderTitles) && obj.divLeaderTitles.every(v => typeof v === "string"))) {
+        throw new Error("Invalid allocation packet (leader titles).");
+      }
+      applyOpsStarterPacket(obj, true);
     } else if (obj.t === "C") {
-      state.stl = obj;
-      saveState();
-      renderSTL();
-      alert(`✅ Imported Command Container ${obj.callsign} into Operations.`);
+      if (!isValidContainer(obj)) throw new Error("Invalid command packet (needs callsign and valid crew/units).");
+      if (scanContext === "cmd") {
+        const attached = importContainerToContainer(obj, state.stl, false);
+        if (attached) alert(`✅ Attached [${obj.level}] ${obj.callsign} to ${state.stl.callsign}.`);
+      } else if (scanContext === "strike") {
+        const attached = importContainerToContainer(obj, state.strike, true);
+        if (attached) alert(`✅ Attached [${obj.level}] ${obj.callsign} to ${state.strike.callsign}.`);
+      } else {
+        importContainerToOps(obj);
+        alert(`✅ Imported [${obj.level}] ${obj.callsign} into Operations (${obj.division || "Direct"} → ${obj.sector || "Sector"}).`);
+      }
+    } else {
+      throw new Error("Unknown packet type.");
     }
     closeModal();
   } catch (err) {
@@ -1208,34 +2799,153 @@ function shareViaSMS() {
   window.location.href = `sms:?&body=${txt}`;
 }
 
+function openMenuModal() {
+  document.getElementById("menuModal").classList.add("open");
+}
+
+function closeMenuModal() {
+  document.getElementById("menuModal").classList.remove("open");
+}
+
+async function downloadAppFile() {
+  let html = "";
+  try {
+    const res = await fetch(location.href);
+    if (res.ok) html = await res.text();
+  } catch (e) { /* fall through to DOM snapshot */ }
+  if (!html) html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "RFS-Digital-T-Card.html";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  closeMenuModal();
+}
+
+async function clearAllData() {
+  if (!confirm("Clear ALL local data on this device except My Card? Truck, Strike, Command, Operations and audit history will be deleted. My Card is kept.")) return;
+  if (!confirm("Really clear everything except My Card? This cannot be undone.")) return;
+  const keepPerson = JSON.parse(JSON.stringify(state.person));
+  saveGeneration++;
+  state = emptyState();
+  ensureStateShape();
+  state.person = keepPerson;
+  cryptoKey = null;
+  cryptoKeyPromise = null;
+  try { localStorage.removeItem(LS_STATE_KEY); localStorage.removeItem(LS_CRYPTO_KEY); } catch (e) { /* ignore */ }
+  await saveState();
+  closeMenuModal();
+  location.reload();
+}
+
+async function clearMyCard() {
+  if (!confirm("Clear only My Card on this device? (Name, member number, quals, contacts and medical note.) Truck, Strike, Command and Operations data stays.")) return;
+  state.person = emptyState().person;
+  await saveState();
+  closeMenuModal();
+  location.reload();
+}
+
 function switchView(name, btn) {
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
   document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
   document.getElementById(`view-${name}`).classList.add("active");
   btn.classList.add("active");
+  if (name === "strike") renderStrike();
   if (name === "stl") renderSTL();
-  if (name === "ops") renderOpsDashboard();
+  if (name === "ops") { renderOpsSections(); renderIMT(); }
+  if (name === "ops-dash") renderOpsDashboard();
 }
 
 /* ==========================================================================
    8. BOOTSTRAP & INLINE OFFLINE SERVICE WORKER
    ========================================================================== */
-window.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("DOMContentLoaded", async () => {
+  await stateReady;
+
+  // Hydrate My Card from saved personal settings
+  document.getElementById("p_id").value = state.person.id || "";
+  document.getElementById("p_agency").value = state.person.agency || "RFS";
+  document.getElementById("p_name").value = state.person.name || "";
+  document.getElementById("p_brigade").value = state.person.brigade || "";
+  document.getElementById("p_qual").value = String(state.person.qual || 0);
+  document.getElementById("p_ba").value = String(state.person.ba || 0);
+  document.getElementById("p_saw").value = String(state.person.saw || 0);
+  document.getElementById("p_diet").value = String(state.person.diet || 0);
+  document.getElementById("p_mobile").value = state.person.mobile || "";
+  document.getElementById("p_email").value = state.person.email || "";
+  document.getElementById("p_ice").value = state.person.ice || "";
+  document.getElementById("p_med").value = state.person.dietNote || "";
   initChips("p_lic_chips", state.person.lic);
   initChips("p_spec_chips", state.person.spec);
+
+  // Hydrate Truck Card from saved settings
+  document.getElementById("t_callsign").value = state.truck.callsign || "";
+  document.getElementById("t_cat").value = state.truck.cat || "CAT1";
+  document.getElementById("t_caba").value = String(state.truck.caba || 0);
+  document.getElementById("t_roof").value = state.truck.roof || "";
+  document.getElementById("t_req").value = state.truck.req || "ORG";
+  document.getElementById("t_dur").value = state.truck.dur || "INST";
+  document.getElementById("t_stid").value = state.truck.stId || "";
+  document.getElementById("t_status").value = state.truck.status || "AVL";
+  document.getElementById("t_task").value = state.truck.task || "";
+  document.getElementById("t_weight_badge").textContent = state.truck.weight || "?";
+  document.getElementById("t_loc_display").textContent = (state.truck.loc?.grid || state.truck.loc?.w3w)
+    ? `📍 ${state.truck.loc.grid || ""}${state.truck.loc.grid && state.truck.loc.w3w ? " | " : ""}${state.truck.loc.w3w || ""}`
+    : "📍 No location captured yet";
   initChips("t_comms_chips", state.truck.comms);
+
+  // Hydrate Command Container & Ops inputs from state
+  document.getElementById("c_level").value = state.stl.level || "SEC";
+  document.getElementById("c_callsign").value = state.stl.callsign || "";
+  document.getElementById("c_comms").value = state.stl.comms || "";
+  document.getElementById("c_division").value = state.stl.division ?? "";
+  document.getElementById("c_sector").value = state.stl.sector ?? "";
+
+  // Hydrate Strike Team inputs from state
+  document.getElementById("k_level").value = state.strike.level || "ST";
+  document.getElementById("k_callsign").value = state.strike.callsign || "";
+  document.getElementById("k_comms").value = state.strike.comms || "";
+  document.getElementById("k_division").value = state.strike.division ?? "";
+  document.getElementById("k_sector").value = state.strike.sector ?? "";
+
+  document.getElementById("ops_inc_id").value = state.ops.incId || "";
+  document.getElementById("ops_inc_name").value = state.ops.incName || "";
+  document.getElementById("ops_level").value = state.ops.level || "";
+  document.getElementById("ops_comms").value = state.ops.comms || "";
+  document.getElementById("ops_key").value = state.ops.secKey || "";
+  document.getElementById("ops_div").value = state.ops.division ?? "";
+  document.getElementById("ops_sec").value = state.ops.sector ?? "";
+  document.getElementById("ops_include_crit").checked = !!state.ops.includeCrit;
+  document.getElementById("ops_crit_text").value = state.ops.critInfo || "";
+  document.getElementById("ops_crit_wrap").style.display = state.ops.includeCrit ? "block" : "none";
 
   const now = new Date();
   now.setMinutes(0, 0, 0);
-  document.getElementById("t_start").value = now.toISOString().slice(0, 16);
+  document.getElementById("t_start").value = (state.truck.dtgStart || now.toISOString()).slice(0, 16);
+  document.getElementById("t_hrs").value = String(state.truck.shiftHrs || 12);
   recalcShiftFinish();
   renderTruckRoster();
+  renderTruckCommandPlan();
+  renderStrike();
   renderSTL();
+  renderOpsSections();
+  renderIMT();
+  renderOpsDashboard();
+  applyCriticalBanner();
+  document.getElementById("incSubtitle").textContent = [state.ops.incName || state.ops.incId, state.ops.level ? (state.ops.level === "L3" ? "AIIMS Level 3" : "AIIMS Level 2") : "Offline Ready"].filter(Boolean).join(" • ");
+  if (stateLoadWarning) alert(stateLoadWarning);
+  if (storedCoords()) fetchCurrentWeather();
+  else if (!state.weatherSkipped) showLocationPopup();
+  else setWxText("Weather unavailable — needs GPS location and internet (Open-Meteo).", "Unavailable offline", false, "Unavailable offline", "Unavailable offline");
 
   // Register inline Service Worker for offline caching
   if ("serviceWorker" in navigator) {
     const swCode = `
-      const CACHE = 'rfs-tcard-v1';
+      const CACHE = 'rfs-tcard-v2';
       self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./']))));
       self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
     `;

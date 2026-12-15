@@ -1,0 +1,41 @@
+TEST PACKETS FOR OM_TCard.html -- all names/units are fake test fixtures.
+
+Incident: TEST-INC-001   Key: test-key-884
+
+HOW TO USE (paste path -- works on the same phone/browser):
+  Open the scanner on the relevant tab (Scan button), paste the whole
+  contents of a .txt file into "Paste RFS1:... packet", tap Import Packet.
+  Paste a STARTER first so the phone adopts the test key and later packets
+  verify without the signature warning.
+
+SCENARIO A -- downward flow (starter -> strike -> command):
+  1. Command tab scanner (cmd): paste starters/starter-gold-sector.txt
+     -> Sector level unlocks, sector locked to Gold, callsign defaults to
+        "Gold Sector Leader" if blank.
+     (Or paste starters/starter-north-division.txt -> Division unlocks,
+      sector list shows Gold/Silver/Blue Sector Leader titles.)
+  2. Strike tab scanner: paste trucks/*.txt one by one (6 x CAT1 named
+     NORTHVALE 1A..6A, plus CAT2/CAT6/CAT7/CAT9/BULK/CMD/DOZER).
+     Or paste strike/GOLD-ST1.txt into the Strike scanner to attach the
+     whole team as a subordinate container.
+  3. Strike tab: set callsign GOLD ST1, then Command tab
+     "Pull Strike Team In" (same-phone shortcut) or scan the strike
+     packet at Command. Check the sector alloc stamped on its trucks.
+  4. Command tab Export Upward -> Operations scanner: paste it in.
+     Check the AIIMS dashboard: strike teams appear under Gold sector.
+
+SCENARIO B -- straight to Operations:
+  Operations scanner: paste sector/GOLD-SECTOR.txt
+     -> Gold sector with GOLD ST1 + GOLD ST2 + direct CAT9/CMD units.
+  Operations scanner: paste division/NORTH-DIVISION.txt
+     -> North Division containing the Gold sector (+ DOZER 1 direct).
+  Then open AIIMS Structure (button in Operations) and the reports.
+
+SCENARIO C -- bulk counts:
+  Paste all trucks/*.txt at Operations (they carry Gold alloc, so they
+  file under North Division / Gold), paste strike/SILVER-ST1.txt at
+  Operations, then check dashboard totals, catering roll-up and audits.
+
+CLEAN UP: header menu (top right) -> Clear all local data.
+
+REGENERATE: python generate_test_data.py  (edit counts/names in the script)
