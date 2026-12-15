@@ -1,6 +1,6 @@
 /* FireCard service worker: precaches the app shell + QR libraries so the
    installed app opens offline after the first successful load. */
-const CACHE = "firecard-v2";
+const CACHE = "firecard-v3";
 const CORE = [
   "./",
   "./index.html",

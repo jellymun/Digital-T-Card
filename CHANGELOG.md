@@ -11,11 +11,13 @@ contain breaking changes.
 1. Bump `APP_VERSION` and `APP_WHATS_NEW` in `OM_TCard.html` (☰ menu → About).
 2. Move the **[Unreleased]** section below to `[x.y.z] - YYYY-MM-DD`,
    and start a fresh empty [Unreleased] section on top.
-3. Bump `CACHE` in `sw.js` (e.g. `firecard-v2`) so installed phones pick
-   up the new shell instead of the old cache.
+3. Bump `CACHE` in `sw.js` (e.g. `firecard-v3` for 0.3.0) so installed
+   phones pick up the new shell instead of the old cache.
 4. Commit and tag `vX.Y.Z`.
 
-## [Unreleased] — planned 0.3.0
+## [Unreleased]
+
+## [0.3.0] - 2026-12-15
 
 ### Added
 
