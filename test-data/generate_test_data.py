@@ -99,7 +99,7 @@ def sig4(b64, key):
     for ch in f"{key}:{b64}":
         h ^= ord(ch)
         h = (h * 16777619) & 0xFFFFFFFF
-    return format(h, "08x")[:4]
+    return format(h, "08X")[:4]
 
 
 def encode(obj):
