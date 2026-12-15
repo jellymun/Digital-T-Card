@@ -1,0 +1,18 @@
+{
+  "name": "FireCard — Digital Fireground T-Card",
+  "short_name": "FireCard",
+  "description": "Offline-first fireground T-Card and AIIMS resource accountability: My Card → Truck → Strike → Command → Operations.",
+  "id": "./OM_TCard.html",
+  "start_url": "./OM_TCard.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#b91c1c",
+  "categories": ["utilities", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

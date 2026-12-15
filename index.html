@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<!-- Required Notice: Copyright (c) 2026 jellymun. FireCard is free for noncommercial use and forks under the PolyForm Noncommercial License 1.0.0 (see LICENSE or https://polyformproject.org/licenses/noncommercial/1.0.0); commercial use (including selling it) is not permitted. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#b91c1c" />
+<link rel="manifest" href="manifest.json" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="apple-touch-icon" href="icons/icon-180.png" />
+<meta name="description" content="Digital T-Card: offline-first fireground T-Card and AIIMS resource accountability. Build your My Card, then Truck → Strike → Command → Operations." />
+<title>FireCard — Digital Fireground T-Card</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>" />
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --border: #475569;
+    --text: #f8fafc;
+    --muted: #cbd5e1;
+    --red: #dc2626;
+    --blue: #2563eb;
+    --green: #16a34a;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header {
+    background: linear-gradient(135deg, #991b1b, #dc2626);
+    padding: 40px 16px 32px; text-align: center;
+  }
+  header .flame { font-size: 44px; }
+  header h1 { margin: 8px 0 6px; font-size: 30px; letter-spacing: 0.4px; }
+  header p { margin: 0 auto; max-width: 560px; color: #fee2e2; font-size: 16px; }
+  main { max-width: 880px; margin: 0 auto; padding: 20px 14px 40px; }
+  .cta { text-align: center; margin: 6px 0 22px; }
+  .btn-open {
+    display: inline-block; background: var(--green); color: #fff; text-decoration: none;
+    font-size: 19px; font-weight: 800; padding: 15px 30px; border-radius: 10px;
+  }
+  .btn-open:focus-visible, a:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+  .cta .note { color: var(--muted); font-size: 13px; margin-top: 10px; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .card, .panel {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+  }
+  .card h2, .panel h2 { margin: 0 0 8px; font-size: 17px; }
+  .card p, .panel p, .panel li { color: var(--muted); font-size: 14px; }
+  .card .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 50%; background: var(--red); color: #fff;
+    font-weight: 900; margin-bottom: 8px;
+  }
+  .panel { margin-bottom: 12px; }
+  .panel ul { margin: 6px 0 0; padding-left: 20px; }
+  .panel li { margin-bottom: 5px; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn-link {
+    display: inline-block; background: var(--blue); color: #fff; text-decoration: none;
+    font-weight: 700; font-size: 14px; padding: 10px 16px; border-radius: 8px;
+  }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 0 14px 28px; }
+  @media (max-width: 560px) { header h1 { font-size: 24px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="flame" aria-hidden="true">🔥</div>
+  <h1>FIRECARD</h1>
+  <p>Offline-first T-Card &amp; AIIMS resource accountability for the fireground — built phone-to-phone with QR codes and SMS packets, no reception required.</p>
+</header>
+
+<main>
+  <div class="cta">
+    <a class="btn-open" href="OM_TCard.html">🚒 Open the app</a>
+    <div class="note">Step one is always <strong>My Card</strong> — build it first, everything else follows.</div>
+  </div>
+
+  <div class="steps">
+    <section class="card">
+      <div class="num">1</div>
+      <h2>Build My Card</h2>
+      <p>Your permanent personal card: member number, brigade, qualifications, skills, dietary and emergency contact. Saved on your device only.</p>
+    </section>
+    <section class="card">
+      <div class="num">2</div>
+      <h2>Truck → Strike</h2>
+      <p>Pull your card onto the truck roster, run the shift clock, then pull the truck into your Strike Team. Crews scan in person-to-person.</p>
+    </section>
+    <section class="card">
+      <div class="num">3</div>
+      <h2>Command → Operations</h2>
+      <p>Sector and Division leaders unlock with an Operations starter QR, pull strike teams in underneath, and Operations gets the full picture back up.</p>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>Top-down: Operations → Command → Strike</h2>
+    <ul>
+      <li><strong>Operations</strong> creates the incident (ID, name, AIIMS Level 2 or 3), builds divisions/sectors, and issues a starter QR — a locked sector with its leader title, or a division with its fixed sector list.</li>
+      <li><strong>Command</strong> scans the starter: Sector/Division unlocks, the incident key, comms plan and structure are adopted, and the command plan stamps down onto everything underneath.</li>
+      <li><strong>Strike</strong> (Strike Team / Task Force — open to anyone) works to that plan, pulls trucks in, and results flow back up Strike → Command → Operations by QR or SMS packet.</li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>What it does</h2>
+    <ul>
+      <li>AIIMS Level 2 (sectors under Operations) and Level 3 (divisions → sectors), with Planning / Logistics sections auto-added</li>
+      <li>Top-down command plans and bottom-up crew accountability by QR code or copy-paste SMS packet</li>
+      <li>Live fireground weather with 10:00 AM and 3:00 PM checkpoints and heat-stress ratings (Open-Meteo)</li>
+      <li>Incident Management Team allocations with a full audit history of who replaced whom, and when</li>
+      <li>Redacted IAP, logistics catering and end-of-shift audit reports; privacy purge of crew PII after shift</li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>Good to know</h2>
+    <ul>
+      <li>Your data stays on this device, encrypted at rest — nothing is uploaded anywhere by the app</li>
+      <li>First load needs internet once for the QR libraries; weather needs internet + GPS location</li>
+      <li>The app is one self-contained page — from the ☰ menu inside the app you can download it to a phone</li>
+      <li>Free to use and fork for noncommercial purposes — not for sale (see the licence below)</li>
+    </ul>
+    <div class="links" style="margin-top:12px;">
+      <a class="btn-link" href="https://github.com/jellymun/Digital-T-Card" target="_blank" rel="noopener">🐙 GitHub repo</a>
+      <a class="btn-link" href="LICENSE">⚖️ License — use &amp; fork free, no selling</a>
+      <a class="btn-link" href="README.md">📖 How it works (README)</a>
+      <a class="btn-link" href="test-data/START-HERE.txt">🧪 Test data pack</a>
+    </div>
+  </section>
+</main>
+
+<footer>FireCard — prototype for evaluation. Not an official emergency-services system.<br/>© 2026 jellymun · <a href="LICENSE" style="color:var(--muted);">PolyForm Noncommercial License</a> — free for noncommercial use &amp; forks, no selling.</footer>
+
+<script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+</script>
+</body>
+</html>
