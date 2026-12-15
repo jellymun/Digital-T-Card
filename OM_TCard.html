@@ -308,7 +308,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           <input id="p_mobile" placeholder="Mobile" type="tel" />
         </div>
         <div>
-          <label>Email (Tier 3 - Admin CSV Only)</label>
+          <label>Email</label>
           <input id="p_email" placeholder="Email (admin only)" type="email" />
         </div>
         <div>
@@ -742,9 +742,30 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 
     <div class="panel">
       <h2>👥 Incident Management Team</h2>
+      <button class="btn amber sm" style="margin-bottom:8px;" onclick="toggleSection('imtManualForm')">➕ Add person manually</button>
+      <div id="imtManualForm" style="display:none; margin-bottom:10px;">
+        <div class="grid-2">
+          <div><label>Allocate to</label>
+            <select id="imt_section">
+              <option value="ic">Incident Control</option>
+              <option value="plan">Planning</option>
+              <option value="ops">Operations</option>
+              <option value="log">Logistics</option>
+            </select>
+          </div>
+          <div><label>Full Name *</label><input id="imt_name" placeholder="Full name" /></div>
+          <div><label>Member Number *</label><input id="imt_id" placeholder="Member number" /></div>
+          <div><label>Home Brigade</label><input id="imt_brigade" placeholder="Brigade / station" /></div>
+          <div><label>Agency</label><select id="imt_agency"></select></div>
+          <div><label>Qualification</label><select id="imt_qual"></select></div>
+          <div><label>Mobile (optional)</label><input id="imt_mobile" type="tel" placeholder="If known" /></div>
+          <div style="grid-column:span 2;"><label>Specialist Skills</label><div class="chip-group" id="imt_spec_chips"></div></div>
+        </div>
+        <button class="btn success sm" style="margin-top:8px;" onclick="allocateManualIMT()">➕ Allocate manually</button>
+      </div>
       <div id="imt_cards" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:8px;"></div>
       <h3 style="margin:12px 0 6px;">📜 Allocation History (audit trail)</h3>
-      <div class="btn-row" style="margin-top:8px;"><button class="btn sm" id="auditToggleBtn" onclick="toggleAuditHistory()">Show all history</button></div>
+      <div class="btn-row" style="margin-top:8px;"><button class="btn sm" id="auditToggleBtn" onclick="toggleAuditHistory()">Show all history</button><button class="btn primary sm" onclick="emailAuditTrail()">📧 Email record</button></div>
       <div id="audit_list"></div>
     </div>
 
@@ -754,12 +775,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     </div>
 
     <div class="panel">
-      <h2>📄 Role-Based Exports & Privacy Auto-Purge</h2>
+      <h2>📄 Role-Based Exports</h2>
       <div class="btn-row">
         <button class="btn primary sm" onclick="generateReport('IAP')">📄 IAP Org & Comms (Redacted)</button>
         <button class="btn success sm" onclick="generateReport('LOGISTICS')">🍽️ Logistics Catering Sheet</button>
-        <button class="btn amber sm" onclick="generateReport('AUDIT')">📑 End-of-Shift Sec.44 Audit</button>
-        <button class="btn danger sm" onclick="runPrivacyPurge24h()">🔒 Simulate +24h PII Wipe</button>
       </div>
       <pre id="report_output" style="background:#020617; padding:10px; border-radius:8px; font-size:11px; overflow-x:auto; margin-top:8px; white-space:pre-wrap; display:none;"></pre>
     </div>
@@ -781,6 +800,11 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         <div class="stat-box"><div class="num" id="dash_crew">0</div><div class="lbl">Personnel</div></div>
       </div>
       <div id="aiims_tree" class="aiims-chart"></div>
+    </div>
+
+    <div class="panel">
+      <h2><span>📜 Allocation History (audit trail)</span><button class="btn sm primary" onclick="emailAuditTrail()">📧 Email record</button></h2>
+      <div id="dash_audit_list" style="max-height:220px; overflow-y:auto; border:1px solid var(--border); border-radius:8px; padding:8px;"></div>
     </div>
   </section>
 </main>
@@ -887,7 +911,7 @@ const APP_WHATS_NEW = [
 const QUAL_LABELS = ["Trainee", "FF", "VF", "AF", "CL", "GL", "FO"];
 const DIET_LABELS = ["None", "Vegetarian", "Vegan", "Gluten Free", "Dairy Free", "Halal/Kosher", "Other"];
 
-const AGENCY_OPTIONS = [["FRNSW", "NSW FRNSW"], ["SES", "NSW SES"], ["NPWS", "NPWS"], ["FCNSW", "Forestry"], ["CONTRACT", "Contractor"]];
+const AGENCY_OPTIONS = [["RFS", "NSW RFS"], ["SES", "NSW SES"], ["NPWS", "NPWS"], ["FCNSW", "Forestry"], ["CONTRACT", "Contractor"], ["FRNSW", "NSW FRNSW"]];
 const QUAL_OPTIONS = [[0, "0 - Trainee"], [1, "1 - FF (Firefighter)"], [2, "2 - VF (Village Firefighter)"], [3, "3 - AF (Advanced Firefighter)"], [4, "4 - CL (Crew Leader)"], [5, "5 - GL (Group Leader)"], [6, "6 - FO (Field Officer)"]];
 const BA_OPTIONS = [[0, "Nil"], [1, "SFF (Structural FF)"], [2, "BAO (BA Operator)"]];
 const SAW_OPTIONS = [[0, "Nil"], [1, "TF (Tree Felling)"], [2, "TFT (Trim & Felling)"], [3, "DTF (Dangerous Tree)"]];
@@ -898,7 +922,7 @@ const STATUS_OPTIONS = [["E/R", "E/R — Enroute"], ["AVL", "AVL — Available"]
 const DEPLOY_OPTIONS = [["REQ", "REQ — Required"], ["ORG", "ORG — Organised"], ["SB", "SB — Standby"]];
 const DEFAULT_COMMS = ["PSN", "FG", "UHFCB"];
 const LIC_OPTIONS = [["LR", "LR"], ["MR", "MR"], ["HR", "HR"], ["HC", "HC"]];
-const SKILL_OPTIONS = [["FAA", "First Aid Application (FAA)"], ["RFD", "Rural Fire Driver (RFD)"], ["TFT", "Trim and Cross-cut Felled Trees (TFT)"], ["TFI", "Tree Falling Intermediate (TFI)"], ["TFF", "Tree Falling Fireline (TFF)"], ["BAO", "Breathing Apparatus Operator (BAO)"], ["SFF", "Structural Firefighter (SFF)"], ["RAFT", "Remote Area Firefighter (RAFT)"], ["SWR", "Swift Water (SWR)"]];
+const SKILL_OPTIONS = [["FAA", "First Aid Application (FAA)"], ["RFD", "Rural Fire Driver (RFD)"], ["TFT", "Trim and Cross-cut Felled Trees (TFT)"], ["TFI", "Tree Falling Intermediate (TFI)"], ["TFF", "Tree Falling Fireline (TFF)"], ["BAO", "Breathing Apparatus Operator (BAO)"], ["SFF", "Structural Firefighter (SFF)"], ["RAFT", "Remote Area Firefighter (RAFT)"], ["SWR", "Safe Work on Roofs (SWR)"]];
 
 function fillSelect(id, options, emptyLabel) {
   const sel = document.getElementById(id);
@@ -918,9 +942,11 @@ function populateOptionLists() {
   fillSelect("m_agency", AGENCY_OPTIONS, "Select…");
   fillSelect("b_agency", AGENCY_OPTIONS, "Select…");
   fillSelect("bt_agency", AGENCY_OPTIONS, "Select…");
+  fillSelect("imt_agency", AGENCY_OPTIONS, "Select…");
   fillSelect("p_qual", QUAL_OPTIONS);
   fillSelect("m_qual", QUAL_OPTIONS);
   fillSelect("b_qual", QUAL_OPTIONS);
+  fillSelect("imt_qual", QUAL_OPTIONS);
   fillSelect("p_diet", DIET_OPTIONS);
   fillSelect("m_diet", DIET_OPTIONS);
   fillSelect("m_role", ROLE_OPTIONS);
@@ -933,6 +959,10 @@ function populateOptionLists() {
   fillChips("p_spec_chips", SKILL_OPTIONS);
   fillChips("m_spec_chips", SKILL_OPTIONS);
   fillChips("b_spec_chips", SKILL_OPTIONS);
+  fillChips("imt_spec_chips", SKILL_OPTIONS);
+  initChips("m_spec_chips", []);
+  initChips("b_spec_chips", []);
+  initChips("imt_spec_chips", []);
 }
 
 function emptyState() {
@@ -2358,6 +2388,7 @@ function renderOpsSections() {
         <div>
           <strong>🔷 ${escHtml(d.name)}</strong>
           <div style="font-size:11px; color:var(--muted);">${d.sectors.length} Sector(s) • Comms: ${escHtml(d.comms || state.ops.comms)}</div>
+          <div style="margin-top:3px;"><label style="display:inline;">Division comms </label><input value="${escHtml(d.comms || "")}" placeholder="Division comms plan" onchange="setOpsDivisionComms(${dIdx},this.value)" style="width:min(240px,100%); padding:3px 6px; font-size:11px;" /></div>
         </div>
         <div style="display:flex; gap:4px; flex-wrap:wrap;">
           <button class="btn amber sm" onclick="generateOpsDivisionStarterQR(${dIdx})">📡 Div Starter QR</button>
@@ -2372,6 +2403,24 @@ function renderOpsSections() {
   container.innerHTML = html;
 }
 
+function setOpsDivisionComms(divIdx, value) {
+  const div = state.ops.divisions[divIdx];
+  if (!div) return;
+  div.comms = value.trim();
+  saveState();
+  renderOpsSections();
+  renderOpsDashboard();
+}
+
+function setOpsSectorComms(divIdx, secIdx, value) {
+  const sec = divIdx === -1 ? state.ops.directSectors[secIdx] : state.ops.divisions[divIdx]?.sectors[secIdx];
+  if (!sec) return;
+  sec.comms = value.trim();
+  saveState();
+  renderOpsSections();
+  renderOpsDashboard();
+}
+
 function renderOpsSectorRow(sec, dIdx, sIdx, divName) {
   const unitCount = collectActiveUnitsFromContainer(sec).length;
   const stCount = (sec.containers || []).length;
@@ -2380,6 +2429,7 @@ function renderOpsSectorRow(sec, dIdx, sIdx, divName) {
       <div>
         <strong>🔸 ${escHtml(sectorLeaderTitle(sec.name))}</strong>
         <div style="font-size:11px; color:var(--muted);">${stCount} Strike Team(s) • ${unitCount} Appliance(s)</div>
+        <div style="margin-top:3px;"><label style="display:inline;">Comms </label><input value="${escHtml(sec.comms || "")}" placeholder="Sector comms plan" onchange="setOpsSectorComms(${dIdx},${sIdx},this.value)" style="width:min(240px,100%); padding:3px 6px; font-size:11px;" /></div>
         <div style="margin-top:3px;"><label style="display:inline;">Status </label><select onchange="setOpsSectorStatus(${dIdx},${sIdx},this.value)" style="width:auto; padding:2px 4px; font-size:11px;"><option value="">…</option>${STATUS_OPTIONS.map(([v, l]) => `<option value="${escHtml(v)}" ${normalizedStatus(sec.status) === v ? "selected" : ""}>${escHtml(l)}</option>`).join("")}</select></div>
       </div>
       <div style="display:flex; gap:4px;">
@@ -2448,7 +2498,11 @@ function generateOpsAllocationQR() {
     return alert("Level 3: pick a division for this sector first — sectors sit under divisions.");
   }
   const packetDivision = state.ops.level === "L2" ? "" : state.ops.division;
-  const packetObj = buildStarterPacket({ targetLevel: state.ops.sector ? "SEC" : "DIV", division: packetDivision, sector: state.ops.sector, divSectors });
+  const sectorObj = state.ops.sector
+    ? ((matchedDiv?.sectors || []).find(sVal => sVal.name.toLowerCase() === state.ops.sector.toLowerCase())
+      || state.ops.directSectors.find(sVal => sVal.name.toLowerCase() === state.ops.sector.toLowerCase()) || null)
+    : null;
+  const packetObj = buildStarterPacket({ targetLevel: state.ops.sector ? "SEC" : "DIV", division: packetDivision, sector: state.ops.sector, divSectors, comms: sectorObj?.comms || state.ops.comms });
   const label = [packetDivision, state.ops.sector].filter(Boolean).join(" / ") || "Incident Staging";
   const payload = encodePacket(packetObj);
   openQRModal(`Allocation: ${label}`, "Field Leaders scan this at Staging/Briefing", payload);
@@ -2784,14 +2838,49 @@ function toggleAuditHistory() {
   renderIMT();
 }
 
-function allocateManualIMT(key) {
-  const name = document.getElementById(`imt_name_${key}`)?.value.trim() || "";
-  const id = document.getElementById(`imt_id_${key}`)?.value.trim() || "";
-  if (!name || !id) return alert("Name and member number are required for manual IMT allocation.");
-  const result = allocatePersonToIMT(key, { id, name, brigade: "", agency: "", qual: 0, lic: [], ba: 0, saw: 0, spec: [], diet: 0, dietNote: "", mobile: "", email: "", ice: "" });
+function allocateManualIMT() {
+  const key = document.getElementById("imt_section").value;
+  const person = readPersonForm("imt_", { specChips: "imt_spec_chips" });
+  if (!person.name || !person.id) return alert("Name and member number are required for manual IMT allocation.");
+  const result = allocatePersonToIMT(key, person);
   const sec = imtSectionByKey(key);
-  if (result === "same") alert(`${name} is already allocated to ${sec.name}.`);
-  else if (result) alert(`✅ ${name} allocated to ${sec.name}${result === "replaced" ? " (replaced previous holder — see history)" : ""}.`);
+  if (result === "same") alert(`${person.name} is already allocated to ${sec.name}.`);
+  else if (result) {
+    alert(`✅ ${person.name} allocated to ${sec.name}${result === "replaced" ? " (replaced previous holder — see history)" : ""}.`);
+    clearPersonForm("imt_", ["name", "id", "brigade", "mobile"]);
+    document.querySelectorAll("#imt_spec_chips .chip.on").forEach(c => c.classList.remove("on"));
+  }
+}
+
+function auditListHtml(limit) {
+  const fmtPerson = p => p ? `${escHtml(p.name)} (${escHtml(p.id)})` : "—";
+  const entries = limit ? state.ops.audit.slice(0, limit) : state.ops.audit;
+  if (!entries.length) {
+    return `<div style="font-size:12px; color:var(--muted);">No allocation changes recorded yet. Allocate or replace someone in Operations and it will be logged here with the time.</div>`;
+  }
+  return entries.map(e => `
+      <div class="roster-row" style="border-bottom-color:#334155;">
+        <div style="font-size:12px;">
+          <strong>${escHtml(e.section)}</strong> — ${escHtml(e.action)}<br>
+          <span style="color:var(--muted);">${fmtPerson(e.fromPerson)} → ${fmtPerson(e.toPerson)} • ${escHtml(new Date(e.at).toLocaleString())}${e.byId ? ` • by ${escHtml(e.byId)}` : ""}</span>
+        </div>
+      </div>`).join("");
+}
+
+function emailAuditTrail() {
+  const fmt = p => p ? `${p.name} (${p.id})` : "—";
+  const lines = [
+    `FireCard allocation audit trail`,
+    `Incident: ${state.ops.incName || state.ops.incId} (${state.ops.incId})`,
+    ""
+  ];
+  if (!state.ops.audit.length) lines.push("No allocation changes recorded.");
+  state.ops.audit.forEach(e => {
+    lines.push(`${new Date(e.at).toLocaleString()} | ${e.section} | ${e.action} | ${fmt(e.fromPerson)} -> ${fmt(e.toPerson)}${e.byId ? ` | by member ${e.byId}` : ""}`);
+  });
+  const subject = encodeURIComponent(`FireCard audit trail — ${state.ops.incName || state.ops.incId || "incident"}`);
+  const body = encodeURIComponent(lines.join("\n"));
+  window.location.href = `mailto:?subject=${subject}&body=${body}`;
 }
 
 function renderIMT() {
@@ -2809,13 +2898,8 @@ function renderIMT() {
           ${slot?.person ? `👤 <strong>${escHtml(slot.person.name)}</strong>${slot.person.mobile ? ` • ${escHtml(slot.person.mobile)}` : ""}` : `<span style="color:var(--muted);">Not allocated</span>`}
           ${when ? `<div class="aiims-meta">Allocated: ${escHtml(when)}</div>` : ""}
         </div>
-        <div class="grid-2" style="margin-top:6px; gap:4px;">
-          <input id="imt_name_${sec.key}" placeholder="Manual name *" style="padding:5px;" />
-          <input id="imt_id_${sec.key}" placeholder="Member no *" style="padding:5px;" />
-        </div>
         <div class="btn-row">
           <button class="btn success sm" onclick="allocateMyCardToIMT('${sec.key}')">👤 Allocate Me</button>
-          <button class="btn sm" onclick="allocateManualIMT('${sec.key}')">✎ Manual</button>
           <button class="btn primary sm" onclick="openScanner('imt:${sec.key}')">📷 Scan Person</button>
           ${slot?.person ? `<button class="btn danger sm" onclick="unallocateIMT('${sec.key}')">✕ Clear</button>` : ""}
         </div>
@@ -2824,15 +2908,8 @@ function renderIMT() {
 
   const fmtPerson = p => p ? `${escHtml(p.name)} (${escHtml(p.id)})` : "—";
   const auditEntries = auditShowAll ? state.ops.audit : state.ops.audit.slice(0, 20);
-  auditBox.innerHTML = state.ops.audit.length
-    ? auditEntries.map(e => `
-      <div class="roster-row" style="border-bottom-color:#334155;">
-        <div style="font-size:12px;">
-          <strong>${escHtml(e.section)}</strong> — ${escHtml(e.action)}<br>
-          <span style="color:var(--muted);">${fmtPerson(e.fromPerson)} → ${fmtPerson(e.toPerson)} • ${escHtml(new Date(e.at).toLocaleString())}${e.byId ? ` • by ${escHtml(e.byId)}` : ""}</span>
-        </div>
-      </div>`).join("") + (!auditShowAll && state.ops.audit.length > 20 ? `<div style="font-size:12px; color:var(--muted); padding:6px 0;">…and ${state.ops.audit.length - 20} older entries not shown.</div>` : "")
-    : `<div style="font-size:12px; color:var(--muted);">No allocation changes recorded yet. Allocate or replace someone above and it will be logged here with the time.</div>`;
+  auditBox.innerHTML = auditListHtml(auditShowAll ? undefined : 20)
+    + (!auditShowAll && state.ops.audit.length > 20 ? `<div style="font-size:12px; color:var(--muted); padding:6px 0;">…and ${state.ops.audit.length - 20} older entries not shown.</div>` : "");
   const toggleBtn = document.getElementById("auditToggleBtn");
   if (toggleBtn) {
     toggleBtn.style.display = state.ops.audit.length > 20 ? "inline-flex" : "none";
@@ -2913,6 +2990,8 @@ function renderOpsDashboard() {
         <div class="aiims-meta">${imtPersonLabel(secName === "Planning" ? "plan" : "log") ? `👤 ${escHtml(imtPersonLabel(secName === "Planning" ? "plan" : "log"))}` : (secName === "Planning" ? "Plans, intelligence & incident action planning" : "Catering, supplies & support")}</div>
       </div>`).join("");
 
+  const dashAudit = document.getElementById("dash_audit_list");
+  if (dashAudit) dashAudit.innerHTML = auditListHtml();
   tree.innerHTML = `
     <div class="aiims-root">
       <div class="aiims-node-hdr">
@@ -2940,6 +3019,8 @@ function generateReport(type) {
       `Incident: ${state.ops.incName ? `${state.ops.incName} (${state.ops.incId})` : state.ops.incId}`,
       ...(state.ops.level ? [`AIIMS Level: ${state.ops.level === "L3" ? "3" : "2"} — Sections: ${imtSectionNames().join(", ")}`] : []),
       ...IMT_SECTIONS.filter(sVal => state.ops.imt[sVal.key]?.person).map(sVal => `IMT ${sVal.name}: ${state.ops.imt[sVal.key].person.name}`),
+      ...state.ops.divisions.flatMap(d => [`Comms — Division ${d.name}: ${d.comms || state.ops.comms}`, ...d.sectors.map(sVal => `Comms — ${d.name} / ${sectorLeaderTitle(sVal.name)}: ${sVal.comms || d.comms || state.ops.comms}`)]),
+      ...state.ops.directSectors.map(sVal => `Comms — ${sectorLeaderTitle(sVal.name)}: ${sVal.comms || state.ops.comms}`),
       `Comms Plan: ${state.ops.comms}`
     ];
     if (state.ops.includeCrit && state.ops.critInfo) {
@@ -2954,24 +3035,65 @@ function generateReport(type) {
     lines.push(`[Note: Personal mobiles, Member IDs & medical notes redacted per Privacy Policy]`);
     out.textContent = lines.join("\n");
   } else if (type === "LOGISTICS") {
-    let pax = 0;
-    const diets = {};
-    allUnits.forEach(({ unit: u }) => {
-      (u.crew || []).forEach(c => {
-        pax++;
-        if (c.person?.diet > 0) {
-          const lbl = DIET_LABELS[c.person.diet];
-          diets[lbl] = (diets[lbl] || 0) + 1;
-        }
-      });
-    });
-    const dietStr = Object.entries(diets).map(([k, v]) => `${k}: ${v}`).join(", ") || "Standard Rations Only";
-    out.textContent = [
+    const dietOf = p => (p?.diet > 0 ? `${DIET_LABELS[p.diet]}${p.dietNote ? `: ${p.dietNote}` : ""}` : "");
+    const dietSummary = people => {
+      const counts = {};
+      people.forEach(p => { if (p?.diet > 0) { const l = DIET_LABELS[p.diet]; counts[l] = (counts[l] || 0) + 1; } });
+      return Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(", ") || "Standard rations";
+    };
+    const lines = [
       `=== LOGISTICS & CATERING MANIFEST ===`,
-      `Incident: ${state.ops.incId} | Divisions: ${state.ops.divisions.length}`,
-      `Total Headcount: ${pax} Pax | Dietary: ${dietStr}`,
-      `[Note: Zero firefighter names or personal identifiers included]`
-    ].join("\n");
+      `Incident: ${state.ops.incName ? `${state.ops.incName} (${state.ops.incId})` : state.ops.incId}`
+    ];
+
+    const imtPeople = IMT_SECTIONS.map(sec => ({ sec, person: state.ops.imt[sec.key]?.person })).filter(x => x.person);
+    lines.push("", `IMT (${imtPeople.length} allocated)`);
+    imtPeople.forEach(({ sec, person }) => lines.push(` - ${sec.name}: ${person.name}${dietOf(person) ? ` — ${dietOf(person)}` : ""}`));
+    lines.push(` IMT dietary: ${dietSummary(imtPeople.map(x => x.person))}`);
+
+    const seen = new Set();
+    const groups = [];
+    const addGroup = (divName, secObj) => {
+      const trucks = collectActiveUnitsFromContainer(secObj).filter(u => {
+        const k = truckKey(u);
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
+      if (trucks.length) groups.push({ div: divName, sec: secObj.name, trucks });
+    };
+    state.ops.divisions.forEach(d => d.sectors.forEach(sec => addGroup(d.name, sec)));
+    state.ops.directSectors.forEach(sec => addGroup("", sec));
+    if (!groups.length) {
+      const bySector = {};
+      allUnits.forEach(({ unit, sector }) => { (bySector[sector] = bySector[sector] || []).push(unit); });
+      Object.entries(bySector).forEach(([secName, trucks]) => groups.push({ div: "", sec: secName, trucks }));
+    }
+
+    const groupPeople = groups.flatMap(g => g.trucks.flatMap(u => (u.crew || []).map(c => c.person).filter(Boolean)));
+    const row = (a, b, c, d) => `${String(a).padEnd(24)}${String(b).padEnd(26)}${String(c).padStart(7)}${String(d).padStart(11)}`;
+    lines.push("",
+      `TOTAL PERSONNEL: ${groupPeople.length + imtPeople.length} (field ${groupPeople.length} + IMT ${imtPeople.length})`,
+      `Overall dietary (field): ${dietSummary(groupPeople)}`,
+      "",
+      row("Division", "Sector", "Trucks", "Personnel"),
+      row("—", "—", "—", "—"));
+    groups.forEach(g => {
+      const pax = g.trucks.reduce((a, u) => a + (u.crew || []).length, 0);
+      lines.push(row(g.div || "(direct)", sectorLeaderTitle(g.sec), g.trucks.length, pax));
+    });
+    lines.push(row("TOTAL", "", groups.reduce((a, g) => a + g.trucks.length, 0), groupPeople.length));
+
+    groups.forEach(g => {
+      lines.push("", `${g.div ? `Division: ${g.div}` : "Direct to Operations"} — Sector: ${sectorLeaderTitle(g.sec)}`);
+      g.trucks.forEach(u => {
+        const crew = (u.crew || []).map(c => c.person).filter(Boolean);
+        lines.push(` - 🚒 ${u.callsign} (${u.cat || "?"}) — ${crew.length} crew: ${crew.map(p => `${p.name}${dietOf(p) ? ` [${dietOf(p)}]` : ""}`).join("; ") || "no crew recorded"}`);
+      });
+      lines.push(` Sector dietary: ${dietSummary(g.trucks.flatMap(u => (u.crew || []).map(c => c.person).filter(Boolean)))}`);
+    });
+
+    out.textContent = lines.join("\n");
   } else if (type === "AUDIT") {
     if (state.piiPurged) {
       out.textContent = `=== SECTION 44 / END-OF-SHIFT AUDIT (POST-24H ANONYMIZED) ===\nCompleted Shifts: ${state.truck.shiftHistory.length}\n[Individual Member IDs wiped per +24h TTL policy; aggregate appliance hours retained.]`;

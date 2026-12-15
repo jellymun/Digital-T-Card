@@ -199,6 +199,15 @@ IMT panel. On a big job that's a wall of text pushing everything down.
 
 ---
 
+## Deferred (removed from UI for now — revisit later)
+
+- [ ] End-of-Shift Sec.44 Audit report + +24h PII Wipe buttons were removed
+  from Operations ("can go for now, problem for another day", 2026-12-15).
+  Dormant code retained (`generateReport('AUDIT')` branch and
+  `runPrivacyPurge24h()`). Redesign the end-of-shift/purge UX properly,
+  then re-add buttons.
+- [ ] Undo/soft-delete for section deletion still open (see §3 delete guards).
+
 ## Suggested order
 
 1. **Vocabulary first** (packet-visible, relabels ripple everywhere):

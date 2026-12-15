@@ -64,6 +64,7 @@ vm.runInThisContext(code + `
   allocateMyCardToIMT, allocatePersonToIMT, unallocateIMT, renderIMT, clearMyCard,
   processIncomingPayload, openScanner, fetchCurrentWeather, renderTruckRoster,
   hasSkill, allocateManualIMT, toggleAuditHistory, moveOpsUnit, setOpsUnitField, setOpsSectorStatus,
+  setOpsDivisionComms, setOpsSectorComms, emailAuditTrail, generateReport,
   APP_VERSION, APP_WHATS_NEW, openMenuModal, closeMenuModal,
   addManualCrew, addBuiltCrew, removeBuiltCrew, buildTruckFromStrike, renderBuiltCrew, toggleSection,
   showLocationPopup, skipLocationPopup, useManualLocation, useMyLocationFromPopup, storedCoords,
@@ -433,8 +434,8 @@ const S = () => api.state();
   // Todo items: legacy skills read-compat, manual IMT, audit toggle, Ops status/move
   const legacySkills = api.decodePacket(api.encodePacket({ t: "P", id: "990", name: "Legacy Skills", ba: 2, saw: 3, lic: ["RFD"], spec: ["SFA"] }));
   assert.ok(api.hasSkill(legacySkills, "BAO") && api.hasSkill(legacySkills, "TFF") && api.hasSkill(legacySkills, "FAA") && api.hasSkill(legacySkills, "RFD"));
-  el("imt_name_log").value = "Manual Log"; el("imt_id_log").value = "777001";
-  api.allocateManualIMT("log");
+  el("imt_section").value = "log"; el("imt_name").value = "Manual Log"; el("imt_id").value = "777001";
+  api.allocateManualIMT();
   assert.strictEqual(S().ops.imt.log.person.name, "Manual Log");
   for (let i = 0; i < 25; i++) api.allocatePersonToIMT("plan", { id: "30" + String(i).padStart(3, "0"), name: "Filler " + i });
   api.renderIMT();
@@ -456,6 +457,28 @@ const S = () => api.state();
   assert.strictEqual(S().ops.directSectors[0].units[0].callsign, "MOVE 1A");
   assert.strictEqual(S().ops.directSectors[0].units[0].alloc.sector, "Staging");
   console.log("todo items OK");
+
+  // Ops comms plans + logistics breakdown + dashboard audit/email
+  S().ops.divisions = [{ name: "North Division", comms: "DIVCOMMS 1", sectors: [{ name: "Gold", status: "", comms: "SECCOMMS 9", units: [{ callsign: "LOGI 1A", agency: "RFS", cat: "CAT1", status: "AVL", crew: [{ role: "OIC", person: { id: "1", name: "Logi Person", diet: 3, dietNote: "GF" } }] }], containers: [] }] }];
+  S().ops.directSectors = [];
+  api.setOpsDivisionComms(0, "DIVCOMMS 2");
+  assert.strictEqual(S().ops.divisions[0].comms, "DIVCOMMS 2");
+  api.setOpsSectorComms(0, 0, "SECCOMMS 9");
+  assert.strictEqual(S().ops.divisions[0].sectors[0].comms, "SECCOMMS 9");
+  el("ops_div").value = "North Division"; el("ops_sec").value = "Gold"; el("ops_level").value = "";
+  el("ops_inc_id").value = "INC9"; el("ops_comms").value = "GRN 9"; el("ops_key").value = "k9"; el("ops_inc_name").value = "Test Complex";
+  api.generateOpsAllocationQR();
+  assert.strictEqual(api.decodePacket(el("wireText").value).comms, "SECCOMMS 9");
+  api.generateReport("LOGISTICS");
+  assert.ok(el("report_output").textContent.includes("TOTAL PERSONNEL"));
+  assert.ok(el("report_output").textContent.includes("Logi Person"));
+  assert.ok(el("report_output").textContent.includes("North Division"));
+  api.renderOpsDashboard();
+  assert.ok(el("dash_audit_list").innerHTML.includes("Manual Log"));
+  api.emailAuditTrail();
+  assert.ok(String(globalThis.location.href).startsWith("mailto:"));
+  assert.ok(String(globalThis.location.href).includes("Manual%20Log"));
+  console.log("ops comms/logistics/audit OK");
 
   // 1: boot hydrates My Card (and truck) from saved state, not page defaults
   S().person.id = "999001";

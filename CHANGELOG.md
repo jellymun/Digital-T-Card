@@ -27,6 +27,11 @@ contain breaking changes.
   update on rescan). IMT cards accept manual allocations (name/member
   number), and the audit history collapses to the latest 20 behind a
   show-all toggle.
+- IMT manual allocation form (full person entry with specialist skills,
+  opened by toggle button), per-division/per-sector comms plans carried
+  in starter QRs, audit trail on the AIIMS dashboard with email-as-record,
+  and a rebuilt logistics manifest (totals table + IMT/division/sector/
+  truck breakdown with dietary needs per person).
 - Separate **Strike** tab (own ST/TF entity) and **Command** tab
   (Sector/Division only), so a sector leader title can no longer clobber
   a strike team identity on the same phone.
@@ -89,6 +94,7 @@ contain breaking changes.
 
 ### Fixed
 
+- Agency list leads with NSW RFS and ends with NSW FRNSW (all selects).
 - Vocabulary: qualifications are now Trainee/FF/VF/AF/CL/GL/FO (BF renamed
   FF at the same value, FO added at the top; existing values keep their
   meaning). Specialist skills consolidate into one multi-select list
@@ -130,6 +136,8 @@ contain breaking changes.
 
 ### Removed
 
+- End-of-Shift Sec.44 Audit and +24h PII Wipe buttons (deferred to
+  `todo.md`; dormant code retained for a proper redesign).
 - CAN Sitrep reminder/prompt feature.
 - Safety Checklists UI (IMASAFER/H₂O/LACES/SMEAC chips) — likely to
   return in a better form; the `checks` data field still travels in

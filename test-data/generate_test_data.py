@@ -28,7 +28,7 @@ LAST = ["Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Gamma", "Hotel
         "India", "Juliet", "Kilo", "Lima", "Mango", "Nova", "Oscar", "Papa",
         "Quebec", "Romeo", "Sierra", "Tango", "Uniform", "Victor", "Whisky", "Xray"]
 BRIGADES = ["Testvale", "Flat Rock", "Pinehill", "Rivergum"]
-AGENCIES = ["FIRE", "FIRE", "FIRE", "FIRE", "FIRE", "FRNSW", "NPWS", "CONTRACT", "SES"]
+AGENCIES = ["RFS", "RFS", "RFS", "RFS", "RFS", "SES", "NPWS", "CONTRACT", "FRNSW"]
 counter = 0
 
 
@@ -74,7 +74,7 @@ def make_truck(callsign, cat, weight, caba, roof, crew_size, comms_fitted, task,
     return {
         "t": "T",
         "callsign": callsign,
-        "agency": "FIRE",
+        "agency": "RFS",
         "cat": cat,
         "weight": weight,
         "caba": caba,
