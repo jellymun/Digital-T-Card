@@ -81,6 +81,18 @@ contain breaking changes.
 
 ### Fixed
 
+- Service worker no longer caches Open-Meteo weather responses (they froze
+  at the first fetch) and no longer overwrites the cached app with the
+  landing page (cache bumped to `firecard-v2`).
+- Packet signature mismatches are now rejected for truck/command/starter
+  packets (person packets and first-starter bootstrap excepted).
+- App download fallback blanks displayed personal data before saving.
+- Deleting Ops sectors/divisions now confirms with appliance/crew counts.
+- A second open tab now prompts before overwriting data changed elsewhere.
+- Truck/person identity keys are agency-aware, so the same callsign or
+  member number across agencies no longer collides.
+- Dashboard only re-renders when visible; audit history shows the latest
+  20 entries. QR libraries are inlined (no CDN first-load dependency).
 - Saved My Card no longer overwritten by page defaults after a reload
   (forms hydrate from saved state).
 - Command plan now stamps down on real QR imports (not just same-phone
@@ -110,6 +122,8 @@ contain breaking changes.
 
 ### Security
 
+- Insecure-origin storage fallback (base64 `P1:`) now warns visibly on
+  boot instead of silently storing unencrypted data.
 - Saved state is now **encrypted at rest** (AES-GCM via WebCrypto,
   random per-device key stored separately; new storage keys
   `firecard_*`/`rfs_tcard_*_v2`, legacy plaintext key deleted on first
