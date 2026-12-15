@@ -1,11 +1,12 @@
-# Digital T-Card
+# FireCard
 
-Offline-first digital replacement for paper NSW RFS T-Cards. One web page
+FireCard is an offline-first digital replacement for paper fireground T-Cards. One web page
 (`OM_TCard.html`), no install and no build step — open it in a browser.
 Everything is saved on the device (encrypted, see below) and moves between
 phones as QR codes or copy-paste SMS packets, so it keeps working with no
 reception. First load needs internet once (QR libraries); weather needs
-internet + location whenever it runs.
+internet + location whenever it runs. Hosted at a repo root (e.g. GitHub
+Pages), `index.html` is the landing page — its button opens the app.
 
 > **Step one is always build `My Card`.** Every flow below — top-down or
 > bottom-up — starts from the person, because the truck roster, strike team,
@@ -44,7 +45,7 @@ Use this when you're already at the appliance and working up the chain.
    hours and skills roll up into the AIIMS tree and reports.
 
 Every hop works two ways: scan the QR code phone-to-phone, or copy the
-`RFS1:…` packet text and paste it into the receiving phone's scanner
+`FC1:…` packet text and paste it into the receiving phone's scanner
 (the large-manifest fallback — big exports show text instead of a QR).
 Re-scanning the same callsign updates it in place; nothing duplicates.
 
@@ -162,11 +163,45 @@ follow the scenarios there. Regenerate anytime with
   re-imports update silently.
 - Weather needs internet + location; there is no offline forecast.
 
+## Installing as a PWA
+
+Hosted over HTTPS (or on `localhost`), FireCard is installable:
+
+- `manifest.json` + icons in `icons/` make it installable
+  ("Add to Home Screen" / the **📲 Install app** button in the ☰ menu
+  when the browser offers it; iPhone/iPad use Safari's Share → Add to
+  Home Screen).
+- `sw.js` (service worker) precaches the app shell and the QR libraries
+  on first load, so the installed app opens and works **offline**
+  afterwards. Weather still needs internet + GPS when it runs.
+- Opening the file directly (`file://…`) still works as a normal web
+  page, but service workers — and therefore install/offline caching —
+  only run on http(s) origins, never from `file://`.
+
+## License
+
+Copyright © 2026 jellymun. FireCard is free to **use, fork and modify
+for noncommercial purposes** — including use by charities, educational
+and public-safety/government organisations — under the
+[PolyForm Noncommercial License 1.0.0](LICENSE). **Selling it (or
+selling modified versions / access to it) is not permitted.** Forks
+must keep the licence terms and the Required Notice from `LICENSE`.
+Provided as-is, without warranty. See [`LICENSE`](LICENSE) for the
+full terms.
+
+Source: <https://github.com/jellymun/Digital-T-Card>
+
 ## Files
 
 | File | Purpose |
 |---|---|
+| `index.html` | Landing page (repo root) — button opens the app |
+| `manifest.json` | PWA manifest (name, icons, standalone display) |
+| `sw.js` | Service worker — precaches app shell + QR libraries for offline use |
+| `icons/` | App icons (192 / 512 / Apple touch 180) |
 | `OM_TCard.html` | The whole app (single file, offline-capable after first load) |
+| `CHANGELOG.md` | Version history and release steps (app shows `APP_VERSION` in ☰ → About) |
+| `LICENSE` | PolyForm Noncommercial License 1.0.0 (use/fork free, no selling) |
 | `Digital TCard.md` | Original technical/operational blueprint (v1 core + v2 roadmap) |
 | `test-data/` | Signed test packets + generator + how-to (`START-HERE.txt`) |
 | `README.md` | This file |
