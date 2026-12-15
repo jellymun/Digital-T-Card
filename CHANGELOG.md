@@ -8,14 +8,40 @@ contain breaking changes.
 
 ## How to cut a release
 
-1. Bump `APP_VERSION` and `APP_WHATS_NEW` in `OM_TCard.html` (☰ menu → About).
-2. Move the **[Unreleased]** section below to `[x.y.z] - YYYY-MM-DD`,
-   and start a fresh empty [Unreleased] section on top.
+All dates in this file use ISO format (`YYYY-MM-DD`).
+
+**Every app-changing commit bumps the version** (in the same commit):
+
+1. Bump the patch number in `APP_VERSION` in `OM_TCard.html`, keeping the
+   `-dev` suffix on trunk (e.g. after `0.3.0`, trunk is `0.3.1-dev`; a
+   release removes `-dev`). Update `APP_WHATS_NEW` when the change is
+   user-visible (☰ menu → About), and add a bullet under [Unreleased].
+2. To cut a release: remove `-dev` from `APP_VERSION`, move [Unreleased]
+   to `[x.y.z] - YYYY-MM-DD` (ISO date), and start a fresh empty
+   [Unreleased] section on top.
 3. Bump `CACHE` in `sw.js` (e.g. `firecard-v3` for 0.3.0) so installed
-   phones pick up the new shell instead of the old cache.
+   phones pick up the new shell instead of the old cache. Bump it in any
+   commit that changes `sw.js` or the precached core list.
 4. Commit and tag `vX.Y.Z`.
 
-## [Unreleased]
+## [Unreleased] — 0.3.1-dev
+
+### Added
+
+- IMT manual allocation form (full person entry with specialist skills,
+  opened by toggle button), per-division/per-sector comms plans carried
+  in starter QRs, audit trail on the AIIMS dashboard with email-as-record,
+  and a rebuilt logistics manifest (totals table + IMT/division/sector/
+  truck breakdown with dietary needs per person).
+
+### Changed
+
+- Agency list leads with NSW RFS and ends with NSW FRNSW (all selects).
+
+### Removed
+
+- End-of-Shift Sec.44 Audit and +24h PII Wipe buttons (deferred to
+  `todo.md`; dormant code retained for a proper redesign).
 
 ## [0.3.0] - 2026-12-15
 
@@ -27,11 +53,6 @@ contain breaking changes.
   update on rescan). IMT cards accept manual allocations (name/member
   number), and the audit history collapses to the latest 20 behind a
   show-all toggle.
-- IMT manual allocation form (full person entry with specialist skills,
-  opened by toggle button), per-division/per-sector comms plans carried
-  in starter QRs, audit trail on the AIIMS dashboard with email-as-record,
-  and a rebuilt logistics manifest (totals table + IMT/division/sector/
-  truck breakdown with dietary needs per person).
 - Separate **Strike** tab (own ST/TF entity) and **Command** tab
   (Sector/Division only), so a sector leader title can no longer clobber
   a strike team identity on the same phone.
@@ -94,7 +115,6 @@ contain breaking changes.
 
 ### Fixed
 
-- Agency list leads with NSW RFS and ends with NSW FRNSW (all selects).
 - Vocabulary: qualifications are now Trainee/FF/VF/AF/CL/GL/FO (BF renamed
   FF at the same value, FO added at the top; existing values keep their
   meaning). Specialist skills consolidate into one multi-select list
@@ -136,8 +156,6 @@ contain breaking changes.
 
 ### Removed
 
-- End-of-Shift Sec.44 Audit and +24h PII Wipe buttons (deferred to
-  `todo.md`; dormant code retained for a proper redesign).
 - CAN Sitrep reminder/prompt feature.
 - Safety Checklists UI (IMASAFER/H₂O/LACES/SMEAC chips) — likely to
   return in a better form; the `checks` data field still travels in

@@ -380,11 +380,16 @@ const S = () => api.state();
   console.log("legacy prefix OK");
 
   // About section shows version + what's new from the single constants
-  assert.ok(api.APP_VERSION.includes("0.3.0"));
+  assert.ok(/^\d+\.\d+\.\d+(-dev)?$/.test(api.APP_VERSION), "APP_VERSION must be semver");
+  const changelogText = fs.readFileSync(require("path").join(__dirname, "..", "CHANGELOG.md"), "utf8");
+  assert.ok(changelogText.includes(`## [Unreleased] — ${api.APP_VERSION}`), "changelog Unreleased heading must carry current APP_VERSION");
+  for (const m of changelogText.matchAll(/^## \[\d+\.\d+\.\d+\] - (.+)$/gm)) {
+    assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(m[1].trim()), `non-ISO changelog date: ${m[1]}`);
+  }
   api.openMenuModal();
   assert.ok(el("menuModal").classList.contains("open"));
   assert.ok(el("about_version").textContent.includes(api.APP_VERSION));
-  assert.ok(el("about_whatsnew").innerHTML.includes("PWA"));
+  assert.ok(el("about_whatsnew").innerHTML.includes("NSW RFS"));
   api.closeMenuModal();
   assert.ok(!el("menuModal").classList.contains("open"));
   console.log("about/version OK");
