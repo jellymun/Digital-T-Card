@@ -1,14 +1,20 @@
 <!DOCTYPE html>
+<!-- Required Notice: Copyright (c) 2026 jellymun. FireCard is free for noncommercial use and forks under the PolyForm Noncommercial License 1.0.0 (see LICENSE or https://polyformproject.org/licenses/noncommercial/1.0.0); commercial use (including selling it) is not permitted. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <meta name="theme-color" content="#b91c1c" />
-<title>RFS Digital T-Card & AIIMS Accountability (Offline PWA)</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="apple-touch-icon" href="icons/icon-180.png" />
+<title>FireCard — Digital Fireground T-Card & AIIMS Accountability</title>
 
 <!-- Lightweight QR Generator & Decoder CDNs (cached by Service Worker on first load) -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" integrity="sha384-hStSInNIZ8ljtOVrmrgf7zdHMapaLBWoSnPTtF0nzsybp4+LuhDz6sHuEVpWIX8o" crossorigin="anonymous"></script>
 
 <style>
   :root {
@@ -222,7 +228,7 @@
 
 <header>
   <div>
-    <h1>🔥 RFS DIGITAL T-CARD</h1>
+    <h1>🔥 FIRECARD</h1>
     <div style="font-size:11px; opacity:0.9;" id="incSubtitle">Offline Ready</div>
   </div>
   <div style="display:flex; gap:6px; align-items:center;">
@@ -260,7 +266,6 @@
         <div>
           <label>Agency</label>
           <select id="p_agency">
-            <option value="RFS">NSW RFS</option>
             <option value="FRNSW">FRNSW</option>
             <option value="SES">NSW SES</option>
             <option value="NPWS">NPWS</option>
@@ -364,11 +369,11 @@
        VIEW 2: TRUCK / APPLIANCE T-CARD (LEVEL 2)
        ========================================================= -->
   <section id="view-truck" class="view">
-    <!-- Classic RFS T-Card Layout -->
+    <!-- Truck T-Card Layout -->
     <div class="tcard-paper">
       <div class="tcard-top">
         <div>
-          <div style="font-size:10px; font-weight:800; color:#f87171;">NSW RFS DIGITAL T-CARD</div>
+          <div style="font-size:10px; font-weight:800; color:#f87171;">FIRECARD • DIGITAL T-CARD</div>
           <input id="t_callsign" placeholder="Appliance callsign" style="font-size:18px; font-weight:900; border:none; border-bottom:2px solid #f8fafc; padding:2px 0;" />
         </div>
         <div class="weight-circle" id="t_weight_badge" onclick="cycleWeight()">?</div>
@@ -441,6 +446,69 @@
           </div>
         </div>
         <div id="t_roster_list" style="margin-top:6px;"></div>
+        <button class="btn amber sm" style="margin-top:8px;" onclick="toggleSection('manualCrewForm')">➕ Add crew manually</button>
+        <div id="manualCrewForm" style="display:none; margin-top:8px;">
+          <div class="grid-2">
+            <div><label>Full Name *</label><input id="m_name" placeholder="Full name" /></div>
+            <div><label>Member Number *</label><input id="m_id" placeholder="Member number" /></div>
+            <div><label>Home Brigade</label><input id="m_brigade" placeholder="Brigade / station" /></div>
+            <div><label>Agency</label>
+              <select id="m_agency">
+                <option value="">Select…</option>
+                <option value="FRNSW">NSW FRNSW</option>
+                <option value="SES">NSW SES</option>
+                <option value="NPWS">NPWS</option>
+                <option value="FCNSW">Forestry</option>
+                <option value="CONTRACT">Contractor</option>
+              </select>
+            </div>
+            <div><label>Qualification</label>
+              <select id="m_qual">
+                <option value="0">0 - Trainee</option>
+                <option value="1">1 - BF (Bush Firefighter)</option>
+                <option value="2">2 - VF (Village Firefighter)</option>
+                <option value="3">3 - AF (Advanced Firefighter)</option>
+                <option value="4">4 - CL (Crew Leader)</option>
+                <option value="5">5 - GL (Group Leader)</option>
+              </select>
+            </div>
+            <div><label>Roster Role</label>
+              <select id="m_role">
+                <option value="CREW">CREW</option>
+                <option value="OIC">OIC</option>
+                <option value="DRV">DRV</option>
+              </select>
+            </div>
+            <div><label>Breathing Apparatus</label>
+              <select id="m_ba">
+                <option value="0">Nil</option>
+                <option value="1">SFF (Structural FF)</option>
+                <option value="2">BAO (BA Operator)</option>
+              </select>
+            </div>
+            <div><label>Chainsaw</label>
+              <select id="m_saw">
+                <option value="0">Nil</option>
+                <option value="1">TF (Tree Felling)</option>
+                <option value="2">TFT (Trim & Felling)</option>
+                <option value="3">DTF (Dangerous Tree)</option>
+              </select>
+            </div>
+            <div><label>Dietary</label>
+              <select id="m_diet">
+                <option value="0">None</option>
+                <option value="1">Vegetarian</option>
+                <option value="2">Vegan</option>
+                <option value="3">Gluten Free</option>
+                <option value="4">Dairy Free</option>
+                <option value="5">Halal / Kosher</option>
+                <option value="6">Other</option>
+              </select>
+            </div>
+            <div><label>Mobile (optional)</label><input id="m_mobile" type="tel" placeholder="If known" /></div>
+          </div>
+          <button class="btn success sm" style="margin-top:8px;" onclick="addManualCrew()">➕ Add to roster</button>
+        </div>
       </div>
 
       <!-- Shift Window & Location -->
@@ -564,8 +632,121 @@
         <button class="btn success" onclick="importCurrentTruckToStrike()">⬇️ Pull My Truck In</button>
         <button class="btn amber" onclick="openParModal('strike')">📋 PAR Roll Call</button>
         <button class="btn" onclick="exportStrikeManifest()">📤 Export Upward (QR/SMS)</button>
+        <button class="btn" onclick="toggleSection('buildTruckPanel')">➕ Add Truck Manually</button>
       </div>
     </div>
+    <div class="panel" id="buildTruckPanel" style="display:none;">
+      <h2>➕ Add Truck Manually</h2>
+      <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">For appliances/crews without phones: enter the truck and its crew, then add it — it joins this strike team here and also shows its FC1 text code to import on another phone.</p>
+      <div class="grid-2">
+        <div><label>Truck Callsign *</label><input id="bt_callsign" placeholder="Appliance callsign" /></div>
+        <div><label>Category</label>
+          <select id="bt_cat">
+            <option value="CAT1">CAT 1</option>
+            <option value="CAT2">CAT 2</option>
+            <option value="CAT6">CAT 6</option>
+            <option value="CAT7">CAT 7</option>
+            <option value="CAT9">CAT 9</option>
+            <option value="BULK">Bulk Water</option>
+            <option value="CMD">Command / PC</option>
+            <option value="DOZER">Dozer / Plant</option>
+          </select>
+        </div>
+        <div><label>Weight Class</label>
+          <select id="bt_weight">
+            <option value="H">H (Heavy)</option>
+            <option value="M">M (Medium)</option>
+            <option value="L">L (Light)</option>
+          </select>
+        </div>
+        <div><label>Agency</label>
+          <select id="bt_agency">
+            <option value="">Select…</option>
+            <option value="FRNSW">NSW FRNSW</option>
+            <option value="SES">NSW SES</option>
+            <option value="NPWS">NPWS</option>
+            <option value="FCNSW">Forestry</option>
+            <option value="CONTRACT">Contractor</option>
+          </select>
+        </div>
+        <div><label>Roof ID</label><input id="bt_roof" placeholder="Roof ID" /></div>
+        <div><label>CABA Sets</label><input id="bt_caba" type="number" min="0" max="6" value="0" /></div>
+        <div><label>Status</label>
+          <select id="bt_status">
+            <option value="AVL">AVL (Available)</option>
+            <option value="TSK">TSK (Tasked)</option>
+            <option value="S/D">S/D (Stood Down)</option>
+          </select>
+        </div>
+        <div><label>Shift Length</label>
+          <select id="bt_hrs">
+            <option value="5">5 Hours</option>
+            <option value="8">8 Hours</option>
+            <option value="12" selected>12 Hours</option>
+          </select>
+        </div>
+        <div><label>Task / Location</label><input id="bt_task" placeholder="Task / staging location" /></div>
+        <div></div>
+      </div>
+
+      <h3>Crew for this truck</h3>
+      <div class="grid-2">
+        <div><label>Full Name *</label><input id="b_name" placeholder="Full name" /></div>
+        <div><label>Member Number *</label><input id="b_id" placeholder="Member number" /></div>
+        <div><label>Home Brigade</label><input id="b_brigade" placeholder="Brigade / station" /></div>
+        <div><label>Agency</label>
+          <select id="b_agency">
+            <option value="">Select…</option>
+            <option value="FRNSW">NSW FRNSW</option>
+            <option value="SES">NSW SES</option>
+            <option value="NPWS">NPWS</option>
+            <option value="FCNSW">Forestry</option>
+            <option value="CONTRACT">Contractor</option>
+          </select>
+        </div>
+        <div><label>Qualification</label>
+          <select id="b_qual">
+            <option value="0">0 - Trainee</option>
+            <option value="1">1 - BF (Bush Firefighter)</option>
+            <option value="2">2 - VF (Village Firefighter)</option>
+            <option value="3">3 - AF (Advanced Firefighter)</option>
+            <option value="4">4 - CL (Crew Leader)</option>
+            <option value="5">5 - GL (Group Leader)</option>
+          </select>
+        </div>
+        <div><label>Roster Role</label>
+          <select id="b_role">
+            <option value="CREW">CREW</option>
+            <option value="OIC">OIC</option>
+            <option value="DRV">DRV</option>
+          </select>
+        </div>
+        <div><label>Breathing Apparatus</label>
+          <select id="b_ba">
+            <option value="0">Nil</option>
+            <option value="1">SFF (Structural FF)</option>
+            <option value="2">BAO (BA Operator)</option>
+          </select>
+        </div>
+        <div><label>Chainsaw</label>
+          <select id="b_saw">
+            <option value="0">Nil</option>
+            <option value="1">TF (Tree Felling)</option>
+            <option value="2">TFT (Trim & Felling)</option>
+                <option value="3">DTF (Dangerous Tree)</option>
+          </select>
+        </div>
+        <div><label>Mobile (optional)</label><input id="b_mobile" type="tel" placeholder="If known" /></div>
+        <div></div>
+      </div>
+      <button class="btn primary sm" style="margin-top:8px;" onclick="addBuiltCrew()">➕ Add crew member</button>
+      <div id="built_crew_list" style="margin-top:8px; font-size:12px; color:var(--muted);">No crew added yet.</div>
+
+      <div class="btn-row">
+        <button class="btn success" onclick="buildTruckFromStrike()">🔧 Build &amp; Add Truck to Strike Team</button>
+      </div>
+    </div>
+
     <div class="panel">
       <h2>Attached Appliances</h2>
       <div id="k_unit_list"></div>
@@ -779,10 +960,18 @@
     <h3 style="margin:0 0 8px; color:#0f172a;">Menu</h3>
     <p style="font-size:12px; color:#475569;">Local data on this device only (My Card, Truck, Strike, Command, Operations).</p>
     <div class="btn-row">
+      <button class="btn primary" id="installAppBtn" style="display:none;" onclick="installApp()">📲 Install app</button>
       <button class="btn success" onclick="downloadAppFile()">📥 Download app to phone (.html)</button>
       <button class="btn danger" onclick="clearAllData()">🧹 Clear all local data (keeps My Card)</button>
       <button class="btn danger" onclick="clearMyCard()">👤 Clear My Card only</button>
       <button class="btn" onclick="closeMenuModal()">Close</button>
+    </div>
+    <div style="border-top:1px solid #cbd5e1; margin-top:10px; padding-top:10px;">
+      <h3 style="margin:0 0 4px; color:#0f172a; font-size:13px;">About FireCard</h3>
+      <div id="about_version" style="font-size:12px; color:#0f172a; font-weight:700;"></div>
+      <div style="font-size:11px; color:#475569;">© 2026 jellymun · PolyForm Noncommercial License — free for noncommercial use &amp; forks, no selling (see LICENSE)</div>
+      <div id="about_whatsnew" style="font-size:12px; color:#475569; margin-top:4px; line-height:1.5;"></div>
+      <div style="font-size:11px; color:#475569; margin-top:4px;">Full history: CHANGELOG.md in the repo. Prototype — not an official emergency-services system.</div>
     </div>
   </div>
 </div>
@@ -808,8 +997,8 @@
     <div id="qrScanArea" style="display:none;">
       <video id="camVideo" playsinline></video>
       <canvas id="camCanvas" style="display:none;"></canvas>
-      <div style="font-size:11px; color:#475569; margin-top:6px;">Or paste an incoming <code>RFS1:...</code> SMS string:</div>
-      <textarea id="pasteInput" class="wire-box" rows="3" placeholder="Paste RFS1:... packet here"></textarea>
+      <div style="font-size:11px; color:#475569; margin-top:6px;">Or paste an incoming <code>FC1:...</code> SMS string:</div>
+      <textarea id="pasteInput" class="wire-box" rows="3" placeholder="Paste FC1:... packet here"></textarea>
       <div class="btn-row" style="justify-content:center;">
         <button class="btn success" onclick="processIncomingPayload(document.getElementById('pasteInput').value)">✅ Import Packet</button>
       </div>
@@ -825,14 +1014,22 @@
 /* ==========================================================================
    1. STATE & INDEXEDDB / LOCALSTORAGE PERSISTENCE
    ========================================================================== */
+const APP_VERSION = "0.3.0-dev";
+const APP_WHATS_NEW = [
+  "True PWA: installable + offline cache (manifest, icons, service worker)",
+  "Weather: current + 10:00 AM / 3:00 PM checkpoints and heat stress (Open-Meteo)",
+  "AIIMS Level 2/3 incidents, IMT allocation cards & audit trail",
+  "FireCard rebrand, encrypted on-device storage, security fixes"
+];
+
 const QUAL_LABELS = ["Trainee", "BF", "VF", "AF", "CL", "GL"];
 const DIET_LABELS = ["None", "Vegetarian", "Vegan", "Gluten Free", "Dairy Free", "Halal/Kosher", "Other"];
 
 function emptyState() {
   return {
-    person: { id: "", name: "", brigade: "", agency: "RFS", qual: 0, lic: [], ba: 0, saw: 0, spec: [], diet: 0, dietNote: "", mobile: "", email: "", ice: "" },
+    person: { id: "", name: "", brigade: "", agency: "", qual: 0, lic: [], ba: 0, saw: 0, spec: [], diet: 0, dietNote: "", mobile: "", email: "", ice: "" },
     truck: {
-      callsign: "", agency: "RFS", cat: "CAT1", weight: "", caba: 0, roof: "", req: "ORG", dur: "INST", stId: "",
+      callsign: "", agency: "", cat: "CAT1", weight: "", caba: 0, roof: "", req: "ORG", dur: "INST", stId: "",
       comms: [], status: "AVL", task: "", dtgStart: "", shiftHrs: 12, dtgFinish: "",
       loc: { grid: "", w3w: "", lat: null, lon: null },
       checks: { IMASAFER: false, H2O25: false, LACES: false, SMEAC: false },
@@ -1026,15 +1223,18 @@ function encodePacket(obj) {
   const json = JSON.stringify(clean);
   const b64 = btoa(unescape(encodeURIComponent(json)));
   const sig = computeHmac4(b64, state.ops.secKey);
-  return `RFS1:${b64}:${sig}`;
+  return `FC1:${b64}:${sig}`;
 }
 
 function decodePacket(raw) {
   const txt = (raw || "").trim();
-  if (!txt.startsWith("RFS1:")) throw new Error("Invalid RFS packet prefix.");
-  const parts = txt.split(":");
-  if (parts.length !== 3) throw new Error("Malformed packet structure.");
-  const [, b64, sig] = parts;
+  const sep = txt.indexOf(":");
+  const prefix = sep >= 0 ? txt.slice(0, sep + 1) : "";
+  // FC1 is current; the legacy prefix is also accepted so packets from older copies still import.
+  if (prefix !== "FC1:" && prefix !== "RFS1:") throw new Error("Invalid packet prefix (expected FC1:).");
+  const parts = txt.slice(sep + 1).split(":");
+  if (parts.length !== 2) throw new Error("Malformed packet structure.");
+  const [b64, sig] = parts;
   const expected = computeHmac4(b64, state.ops.secKey);
   if (sig !== expected) {
     if (!confirm("⚠️ Warning: Packet signature did not match current Incident Key. Import anyway?")) {
@@ -1147,15 +1347,48 @@ function syncTruckFromForm() {
 }
 
 function addCrewMember(personObj, role = "CREW") {
-  if (state.truck.crew.length >= 6) return alert("Truck roster full (max 6).");
-  const existing = state.truck.crew.find(c => c.person.id === personObj.id);
+  const existing = state.truck.crew.find(c => c.person?.id === personObj.id);
   if (existing) {
     existing.person = personObj;
   } else {
+    if (state.truck.crew.length >= 6) return alert("Truck roster full (max 6).");
     state.truck.crew.push({ role, person: personObj });
   }
   saveState();
   renderTruckRoster();
+}
+
+function toggleSection(id) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = el.style.display === "none" ? "block" : "none";
+}
+
+function addManualCrew() {
+  const name = document.getElementById("m_name").value.trim();
+  const id = document.getElementById("m_id").value.trim();
+  if (!name || !id) return alert("Full name and member number are required to add crew manually.");
+  const person = {
+    id,
+    name,
+    brigade: document.getElementById("m_brigade").value.trim(),
+    agency: document.getElementById("m_agency").value,
+    qual: parseInt(document.getElementById("m_qual").value, 10) || 0,
+    lic: [],
+    ba: parseInt(document.getElementById("m_ba").value, 10) || 0,
+    saw: parseInt(document.getElementById("m_saw").value, 10) || 0,
+    spec: [],
+    diet: parseInt(document.getElementById("m_diet").value, 10) || 0,
+    dietNote: "",
+    mobile: document.getElementById("m_mobile").value.trim(),
+    email: "",
+    ice: ""
+  };
+  addCrewMember(person, document.getElementById("m_role").value || "CREW");
+  document.getElementById("m_name").value = "";
+  document.getElementById("m_id").value = "";
+  document.getElementById("m_brigade").value = "";
+  document.getElementById("m_mobile").value = "";
+  document.getElementById("m_role").value = "CREW";
 }
 
 function renderTruckRoster() {
@@ -1166,7 +1399,7 @@ function renderTruckRoster() {
     return;
   }
   list.innerHTML = state.truck.crew.map((item, idx) => {
-    const p = item.person;
+    const p = item.person || {};
     const skills = [QUAL_LABELS[p.qual], p.ba === 2 ? "BAO" : "", p.saw > 0 ? "SAW" : "", ...(p.spec || [])].filter(Boolean).join("/");
     return `
       <div class="roster-row">
@@ -1176,7 +1409,7 @@ function renderTruckRoster() {
             <option value="DRV" ${item.role === "DRV" ? "selected" : ""}>DRV</option>
             <option value="CREW" ${item.role === "CREW" ? "selected" : ""}>CREW</option>
           </select>
-          <strong>${p.name}</strong> <span style="font-size:11px; color:#94a3b8;">(${skills})</span>
+          <strong>${escHtml(p.name || "")}</strong> <span style="font-size:11px; color:#94a3b8;">(${escHtml(skills)})</span>
         </div>
         <button class="btn danger sm" onclick="removeCrew(${idx})">✕</button>
       </div>
@@ -1225,7 +1458,7 @@ function releaseTruckCrew() {
 function sendMoveSMS() {
   syncTruckFromForm();
   const sig = computeHmac4(state.truck.callsign + state.truck.task, state.ops.secKey);
-  const smsBody = `RFS1|MV|${state.truck.callsign}|${state.truck.status}|${state.truck.task}|CREW:${state.truck.crew.length}|END:${document.getElementById("t_finish").value}|${sig}`;
+  const smsBody = `FC1|MV|${state.truck.callsign}|${state.truck.status}|${state.truck.task}|CREW:${state.truck.crew.length}|END:${document.getElementById("t_finish").value}|${sig}`;
   openQRModal("SMS Movement / Status Packet", "Send via SMS when mobile reception recovers", smsBody);
 }
 
@@ -1857,6 +2090,98 @@ function renderStrike() {
   updateContainerStats(state.strike, "k");
   document.getElementById("k_unit_list").innerHTML = renderContainerUnits(state.strike, "strike");
   renderOpsDashboard();
+}
+
+let builtCrew = [];
+
+function renderBuiltCrew() {
+  const list = document.getElementById("built_crew_list");
+  if (!list) return;
+  list.innerHTML = builtCrew.length
+    ? builtCrew.map((c, idx) => `
+      <div class="roster-row" style="border-bottom-color:#334155;">
+        <div><strong>${escHtml(c.person.name)}</strong> <span style="color:#94a3b8;">(${escHtml(c.role)} • ${escHtml(c.person.id)})</span></div>
+        <button class="btn danger sm" onclick="removeBuiltCrew(${idx})">✕</button>
+      </div>`).join("")
+    : "No crew added yet.";
+}
+
+function addBuiltCrew() {
+  const name = document.getElementById("b_name").value.trim();
+  const id = document.getElementById("b_id").value.trim();
+  if (!name || !id) return alert("Full name and member number are required for built-truck crew.");
+  if (builtCrew.length >= 6) return alert("Built truck crew full (max 6).");
+  builtCrew.push({
+    role: document.getElementById("b_role").value || "CREW",
+    person: {
+      id,
+      name,
+      brigade: document.getElementById("b_brigade").value.trim(),
+      agency: document.getElementById("b_agency").value,
+      qual: parseInt(document.getElementById("b_qual").value, 10) || 0,
+      lic: [],
+      ba: parseInt(document.getElementById("b_ba").value, 10) || 0,
+      saw: parseInt(document.getElementById("b_saw").value, 10) || 0,
+      spec: [],
+      diet: 0,
+      dietNote: "",
+      mobile: document.getElementById("b_mobile").value.trim(),
+      email: "",
+      ice: ""
+    }
+  });
+  renderBuiltCrew();
+  document.getElementById("b_name").value = "";
+  document.getElementById("b_id").value = "";
+  document.getElementById("b_brigade").value = "";
+  document.getElementById("b_mobile").value = "";
+  document.getElementById("b_role").value = "CREW";
+}
+
+function removeBuiltCrew(idx) {
+  builtCrew.splice(idx, 1);
+  renderBuiltCrew();
+}
+
+function buildTruckFromStrike() {
+  syncStrikeFromForm();
+  const callsign = document.getElementById("bt_callsign").value.trim();
+  if (!callsign) return alert("Enter the truck callsign first.");
+  const start = new Date();
+  start.setMinutes(0, 0, 0);
+  const hrs = parseFloat(document.getElementById("bt_hrs").value) || 12;
+  const alloc = allocFromContainer(state.strike);
+  const truck = {
+    t: "T",
+    callsign,
+    agency: document.getElementById("bt_agency").value,
+    cat: document.getElementById("bt_cat").value,
+    weight: document.getElementById("bt_weight").value,
+    caba: parseInt(document.getElementById("bt_caba").value || "0", 10) || 0,
+    roof: document.getElementById("bt_roof").value.trim(),
+    req: "ORG",
+    dur: "INST",
+    stId: state.strike.callsign || "",
+    comms: [],
+    status: document.getElementById("bt_status").value || "AVL",
+    task: document.getElementById("bt_task").value.trim(),
+    dtgStart: start.toISOString(),
+    shiftHrs: hrs,
+    dtgFinish: new Date(start.getTime() + hrs * 3600000).toISOString(),
+    loc: { grid: "", w3w: "", lat: null, lon: null },
+    checks: { IMASAFER: false, H2O25: false, LACES: false, SMEAC: false },
+    crew: JSON.parse(JSON.stringify(builtCrew)),
+    shiftHistory: []
+  };
+  if (hasAllocValues(alloc)) truck.alloc = { ...alloc };
+  importTruckToContainer(truck, state.strike, true);
+  builtCrew = [];
+  renderBuiltCrew();
+  document.getElementById("bt_callsign").value = "";
+  document.getElementById("bt_roof").value = "";
+  document.getElementById("bt_task").value = "";
+  document.getElementById("bt_caba").value = "0";
+  openQRModal(`${callsign} truck code`, "Built truck added to your Strike Team. Scan/paste this FC1 packet to import it on another phone.", encodePacket(truck));
 }
 
 function exportStrikeManifest() {
@@ -2651,7 +2976,7 @@ function openQRModal(title, sub, payload) {
 function openScanner(ctx) {
   scanContext = ctx;
   document.getElementById("modalTitle").textContent = "Scan QR or Paste Packet";
-  document.getElementById("modalSub").textContent = "Point camera at QR code or paste RFS1:... text below";
+  document.getElementById("modalSub").textContent = "Point camera at QR code or paste FC1:... text below";
   document.getElementById("qrDisplayArea").style.display = "none";
   document.getElementById("qrScanArea").style.display = "block";
   document.getElementById("pasteInput").value = "";
@@ -2679,7 +3004,7 @@ function scanVideoFrame(video) {
   ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
   const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const code = jsQR(imgData.data, imgData.width, imgData.height);
-  if (code && code.data && code.data.startsWith("RFS1:")) {
+  if (code && code.data && (code.data.startsWith("FC1:") || code.data.startsWith("RFS1:"))) {
     processIncomingPayload(code.data);
   }
 }
@@ -2800,11 +3125,36 @@ function shareViaSMS() {
 }
 
 function openMenuModal() {
+  const ver = document.getElementById("about_version");
+  if (ver) ver.textContent = `Version ${APP_VERSION}`;
+  const whats = document.getElementById("about_whatsnew");
+  if (whats) whats.innerHTML = APP_WHATS_NEW.map(x => `• ${escHtml(x)}`).join("<br/>");
   document.getElementById("menuModal").classList.add("open");
 }
 
 function closeMenuModal() {
   document.getElementById("menuModal").classList.remove("open");
+}
+
+let deferredInstallPrompt = null;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const btn = document.getElementById("installAppBtn");
+  if (btn) btn.style.display = "inline-flex";
+});
+
+async function installApp() {
+  if (!deferredInstallPrompt) {
+    alert("Install prompt is not available in this browser right now. Use Download app (.html), or your browser menu's Install / Add to Home Screen option.");
+    return;
+  }
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  const btn = document.getElementById("installAppBtn");
+  if (btn) btn.style.display = "none";
+  closeMenuModal();
 }
 
 async function downloadAppFile() {
@@ -2817,7 +3167,7 @@ async function downloadAppFile() {
   const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = "RFS-Digital-T-Card.html";
+  a.download = "FireCard.html";
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -2868,7 +3218,7 @@ window.addEventListener("DOMContentLoaded", async () => {
 
   // Hydrate My Card from saved personal settings
   document.getElementById("p_id").value = state.person.id || "";
-  document.getElementById("p_agency").value = state.person.agency || "RFS";
+  document.getElementById("p_agency").value = state.person.agency || "";
   document.getElementById("p_name").value = state.person.name || "";
   document.getElementById("p_brigade").value = state.person.brigade || "";
   document.getElementById("p_qual").value = String(state.person.qual || 0);
@@ -2942,15 +3292,10 @@ window.addEventListener("DOMContentLoaded", async () => {
   else if (!state.weatherSkipped) showLocationPopup();
   else setWxText("Weather unavailable — needs GPS location and internet (Open-Meteo).", "Unavailable offline", false, "Unavailable offline", "Unavailable offline");
 
-  // Register inline Service Worker for offline caching
+  // Register the real service worker (sw.js) for offline/installable PWA behaviour.
+  // Needs an http(s) origin (hosted page or localhost) — file:// cannot register one.
   if ("serviceWorker" in navigator) {
-    const swCode = `
-      const CACHE = 'rfs-tcard-v2';
-      self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./']))));
-      self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
-    `;
-    const blob = new Blob([swCode], { type: "application/javascript" });
-    navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+    navigator.serviceWorker.register("sw.js").catch(() => {});
   }
 });
 </script>
