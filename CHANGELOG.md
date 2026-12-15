@@ -19,6 +19,12 @@ contain breaking changes.
 
 ### Added
 
+- Operations can now set per-unit status + deploy marking, per-sector
+  status, and **move trucks/strike teams between sectors, divisions or
+  staging** from the AIIMS tree (Operations-local move; field copies
+  update on rescan). IMT cards accept manual allocations (name/member
+  number), and the audit history collapses to the latest 20 behind a
+  show-all toggle.
 - Separate **Strike** tab (own ST/TF entity) and **Command** tab
   (Sector/Division only), so a sector leader title can no longer clobber
   a strike team identity on the same phone.
@@ -81,6 +87,15 @@ contain breaking changes.
 
 ### Fixed
 
+- Vocabulary: qualifications are now Trainee/FF/VF/AF/CL/GL/FO (BF renamed
+  FF at the same value, FO added at the top; existing values keep their
+  meaning). Specialist skills consolidate into one multi-select list
+  (FAA, RFD, TFT, TFI, TFF, BAO, SFF, RAFT; legacy SWR kept, SFA/DTF/TF
+  read-mapped). Resource statuses are E/R, AVL, ALC, S/D, U/S with
+  `TSK` migrated to `ALC` on load/import. Comms fitted defaults to
+  PSN/Fireground/UHFCB (GRN kept, unticked). Deploy Type left the Truck
+  card — it is now an Operations marking per unit (field kept hidden in
+  packets for compatibility).
 - Service worker no longer caches Open-Meteo weather responses (they froze
   at the first fetch) and no longer overwrites the cached app with the
   landing page (cache bumped to `firecard-v2`).

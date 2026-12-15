@@ -36,15 +36,17 @@ def make_person():
     global counter
     counter += 1
     n = counter
-    qual = rng.choice([1, 1, 2, 2, 3, 3, 4, 4, 5])
+    qual = rng.choice([1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6])
     lic = ["C"]
     if qual >= 3:
         lic.append("MR")
     if qual >= 4 and rng.random() < 0.7:
         lic.append("HR")
-    if rng.random() < 0.35:
-        lic.append("RFD")
     diet = rng.choice([0, 0, 0, 1, 2, 3, 4, 5, 6])
+    spec = rng.sample(["FAA", "RFD", "TFT", "TFI", "TFF", "BAO", "SFF", "RAFT", "SWR"], rng.choice([0, 0, 1, 2]))
+    ba = 2 if "BAO" in spec else 1 if "SFF" in spec else 0
+    saw = 2 if "TFT" in spec else 1 if "TFI" in spec else 3 if "TFF" in spec else 0
+
     return {
         "id": str(900000 + n),
         "name": f"{FIRST[(n - 1) % 24]} {LAST[(n - 1) // 24]}",
@@ -52,9 +54,9 @@ def make_person():
         "agency": rng.choice(AGENCIES),
         "qual": qual,
         "lic": lic,
-        "ba": rng.choice([0, 0, 1, 2]),
-        "saw": rng.choice([0, 0, 1, 2, 3]),
-        "spec": rng.sample(["SWR", "RAFT", "SFA"], rng.choice([0, 0, 1, 2])),
+        "ba": ba,
+        "saw": saw,
+        "spec": spec,
         "diet": diet,
         "dietNote": "Test allergy note" if diet == 6 else ("Test GF note" if diet == 3 else ""),
         "mobile": f"0400 000 {n:03d}",
@@ -77,10 +79,10 @@ def make_truck(callsign, cat, weight, caba, roof, crew_size, comms_fitted, task,
         "weight": weight,
         "caba": caba,
         "roof": roof,
-        "req": "ORG",
+        "req": "",
         "dur": "3D",
         "stId": "",
-        "comms": comms_fitted,
+        "comms": ["PSN", "FG", "UHFCB"],
         "status": "AVL",
         "task": task,
         "dtgStart": START.isoformat(),

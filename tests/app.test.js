@@ -46,7 +46,10 @@ function el(id) {
 }
 globalThis.document = {
   getElementById: el,
-  querySelectorAll: () => [],
+  querySelectorAll: sel => {
+    const m = String(sel).match(/^#([\w-]+) \.chip\.on$/);
+    return m ? (globalThis.__chips?.[m[1]] || []).map(v => ({ dataset: { val: v } })) : [];
+  },
   querySelector: () => null
 };
 
@@ -60,6 +63,7 @@ vm.runInThisContext(code + `
   imtSectionNames, syncOpsMeta, renderOpsDashboard,
   allocateMyCardToIMT, allocatePersonToIMT, unallocateIMT, renderIMT, clearMyCard,
   processIncomingPayload, openScanner, fetchCurrentWeather, renderTruckRoster,
+  hasSkill, allocateManualIMT, toggleAuditHistory, moveOpsUnit, setOpsUnitField, setOpsSectorStatus,
   APP_VERSION, APP_WHATS_NEW, openMenuModal, closeMenuModal,
   addManualCrew, addBuiltCrew, removeBuiltCrew, buildTruckFromStrike, renderBuiltCrew, toggleSection,
   showLocationPopup, skipLocationPopup, useManualLocation, useMyLocationFromPopup, storedCoords,
@@ -395,6 +399,7 @@ const S = () => api.state();
   assert.strictEqual(el("buildTruckPanel").style.display, "block");
 
   // Manual crew (no phone) on Truck + built truck from Strike (direct add + FC1 code)
+  globalThis.__chips = { m_spec_chips: ["BAO"], b_spec_chips: ["SFF", "TFI"] };
   el("m_name").value = "Walkup Person"; el("m_id").value = "880001"; el("m_brigade").value = "Testvale";
   el("m_agency").value = "NPWS"; el("m_qual").value = "2"; el("m_role").value = "CREW";
   el("m_ba").value = "2"; el("m_saw").value = "1"; el("m_diet").value = "0"; el("m_mobile").value = "";
@@ -424,6 +429,33 @@ const S = () => api.state();
   assert.strictEqual(api.decodePacket(el("wireText").value).callsign, "BUILT 1A");
   assert.ok(el("built_crew_list").innerHTML.includes("No crew added"));
   console.log("manual crew + built truck OK");
+
+  // Todo items: legacy skills read-compat, manual IMT, audit toggle, Ops status/move
+  const legacySkills = api.decodePacket(api.encodePacket({ t: "P", id: "990", name: "Legacy Skills", ba: 2, saw: 3, lic: ["RFD"], spec: ["SFA"] }));
+  assert.ok(api.hasSkill(legacySkills, "BAO") && api.hasSkill(legacySkills, "TFF") && api.hasSkill(legacySkills, "FAA") && api.hasSkill(legacySkills, "RFD"));
+  el("imt_name_log").value = "Manual Log"; el("imt_id_log").value = "777001";
+  api.allocateManualIMT("log");
+  assert.strictEqual(S().ops.imt.log.person.name, "Manual Log");
+  for (let i = 0; i < 25; i++) api.allocatePersonToIMT("plan", { id: "30" + String(i).padStart(3, "0"), name: "Filler " + i });
+  api.renderIMT();
+  assert.ok(el("audit_list").innerHTML.includes("older entries not shown"));
+  api.toggleAuditHistory();
+  assert.ok(el("auditToggleBtn").textContent.includes("latest 20"));
+  assert.ok(!el("audit_list").innerHTML.includes("older entries not shown"));
+  api.toggleAuditHistory();
+  S().ops.directSectors = [{ name: "Staging", status: "", comms: "", units: [], containers: [] }];
+  S().ops.divisions = [{ name: "North Division", comms: "", sectors: [{ name: "Gold", status: "", comms: "", units: [{ callsign: "MOVE 1A", agency: "FIRE", cat: "CAT1", status: "TSK", req: "", crew: [] }], containers: [] }] }];
+  api.setOpsSectorStatus(-1, 0, "ALC");
+  assert.strictEqual(S().ops.directSectors[0].status, "ALC");
+  api.setOpsUnitField({ dataset: { callsign: "MOVE 1A", agency: "FIRE", field: "req" }, value: "SB" });
+  assert.strictEqual(S().ops.divisions[0].sectors[0].units[0].req, "SB");
+  api.renderOpsDashboard();
+  assert.ok(el("aiims_tree").innerHTML.includes("Move to"));
+  api.moveOpsUnit({ value: "1", dataset: { callsign: "MOVE 1A", agency: "FIRE" } });
+  assert.strictEqual(S().ops.divisions[0].sectors[0].units.length, 0);
+  assert.strictEqual(S().ops.directSectors[0].units[0].callsign, "MOVE 1A");
+  assert.strictEqual(S().ops.directSectors[0].units[0].alloc.sector, "Staging");
+  console.log("todo items OK");
 
   // 1: boot hydrates My Card (and truck) from saved state, not page defaults
   S().person.id = "999001";

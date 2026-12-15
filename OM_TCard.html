@@ -291,34 +291,16 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           <select id="p_qual"></select>
         </div>
         <div>
-          <label>Breathing Apparatus</label>
-          <select id="p_ba"></select>
-        </div>
-        <div>
-          <label>Chainsaw</label>
-          <select id="p_saw"></select>
-        </div>
-        <div>
           <label>Dietary (Top 5 + Other)</label>
           <select id="p_diet"></select>
         </div>
       </div>
 
       <label style="margin-top:8px;">Driver Licence / Off-Road</label>
-      <div class="chip-group" id="p_lic_chips">
-        <div class="chip" data-val="LR">LR</div>
-        <div class="chip" data-val="MR">MR</div>
-        <div class="chip" data-val="HR">HR</div>
-        <div class="chip" data-val="HC">HC</div>
-        <div class="chip" data-val="RFD">RFD (Off-Road)</div>
-      </div>
+      <div class="chip-group" id="p_lic_chips"></div>
 
       <label style="margin-top:8px;">Specialist Qualifications</label>
-      <div class="chip-group" id="p_spec_chips">
-        <div class="chip" data-val="SWR">SWR (Swift Water)</div>
-        <div class="chip" data-val="RAFT">RAFT (Remote Area)</div>
-        <div class="chip" data-val="SFA">SFA (Senior First Aid)</div>
-      </div>
+      <div class="chip-group" id="p_spec_chips"></div>
 
       <div class="grid-2" style="margin-top:8px;">
         <div>
@@ -378,21 +360,15 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 
       <div class="grid-3" style="margin-top:6px;">
         <div>
-          <label>Deploy Type</label>
-          <select id="t_req">
-            <option value="ORG" selected>ORG</option>
-            <option value="REQ">REQ</option>
-            <option value="SB">SB</option>
-          </select>
-        </div>
-        <div>
           <label>Duration</label>
           <select id="t_dur">
             <option value="INST">Instant</option>
             <option value="2D">2 Day</option>
             <option value="3D">3 Day</option>
             <option value="5D">5 Day</option>
+            <option value="SWG">Swing Shift</option>
           </select>
+          <div style="font-size:10px; color:var(--muted); margin-top:2px;">INST = single shift; multi-day = 2D/3D/5D; SWG = swing shift (set hours)</div>
         </div>
         <div>
           <label>Strike Team ID</label>
@@ -402,10 +378,11 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 
       <label style="margin-top:6px;">Comms Fitted</label>
       <div class="chip-group" id="t_comms_chips">
-        <div class="chip" data-val="PMR">PMR</div>
-        <div class="chip" data-val="GRN">GRN</div>
-        <div class="chip" data-val="UHFCB">UHFCB</div>
+        <div class="chip" data-val="PSN">PSN</div>
         <div class="chip" data-val="FG">FIREGROUND</div>
+        <div class="chip" data-val="UHFCB">UHFCB</div>
+        <div class="chip" data-val="GRN">GRN</div>
+        <div class="chip" data-val="PMR">PMR</div>
       </div>
 
       <!-- Crew Roster -->
@@ -433,16 +410,11 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
             <div><label>Roster Role</label>
               <select id="m_role"></select>
             </div>
-            <div><label>Breathing Apparatus</label>
-              <select id="m_ba"></select>
-            </div>
-            <div><label>Chainsaw</label>
-              <select id="m_saw"></select>
-            </div>
             <div><label>Dietary</label>
               <select id="m_diet"></select>
             </div>
             <div><label>Mobile (optional)</label><input id="m_mobile" type="tel" placeholder="If known" /></div>
+            <div style="grid-column:span 2;"><label>Specialist Skills</label><div class="chip-group" id="m_spec_chips"></div></div>
           </div>
           <button class="btn success sm" style="margin-top:8px;" onclick="addManualCrew()">➕ Add to roster</button>
         </div>
@@ -623,13 +595,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         <div><label>Roster Role</label>
           <select id="b_role"></select>
         </div>
-        <div><label>Breathing Apparatus</label>
-          <select id="b_ba"></select>
-        </div>
-        <div><label>Chainsaw</label>
-          <select id="b_saw"></select>
-        </div>
         <div><label>Mobile (optional)</label><input id="b_mobile" type="tel" placeholder="If known" /></div>
+        <div style="grid-column:span 2;"><label>Specialist Skills</label><div class="chip-group" id="b_spec_chips"></div></div>
         <div></div>
       </div>
       <button class="btn primary sm" style="margin-top:8px;" onclick="addBuiltCrew()">➕ Add crew member</button>
@@ -777,6 +744,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       <h2>👥 Incident Management Team</h2>
       <div id="imt_cards" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:8px;"></div>
       <h3 style="margin:12px 0 6px;">📜 Allocation History (audit trail)</h3>
+      <div class="btn-row" style="margin-top:8px;"><button class="btn sm" id="auditToggleBtn" onclick="toggleAuditHistory()">Show all history</button></div>
       <div id="audit_list"></div>
     </div>
 
@@ -915,23 +883,33 @@ const APP_WHATS_NEW = [
   "FireCard rebrand, encrypted on-device storage, security fixes"
 ];
 
-const QUAL_LABELS = ["Trainee", "BF", "VF", "AF", "CL", "GL"];
+const QUAL_LABELS = ["Trainee", "FF", "VF", "AF", "CL", "GL", "FO"];
 const DIET_LABELS = ["None", "Vegetarian", "Vegan", "Gluten Free", "Dairy Free", "Halal/Kosher", "Other"];
 
 const AGENCY_OPTIONS = [["FRNSW", "NSW FRNSW"], ["SES", "NSW SES"], ["NPWS", "NPWS"], ["FCNSW", "Forestry"], ["CONTRACT", "Contractor"]];
-const QUAL_OPTIONS = [[0, "0 - Trainee"], [1, "1 - BF (Bush Firefighter)"], [2, "2 - VF (Village Firefighter)"], [3, "3 - AF (Advanced Firefighter)"], [4, "4 - CL (Crew Leader)"], [5, "5 - GL (Group Leader)"]];
+const QUAL_OPTIONS = [[0, "0 - Trainee"], [1, "1 - FF (Firefighter)"], [2, "2 - VF (Village Firefighter)"], [3, "3 - AF (Advanced Firefighter)"], [4, "4 - CL (Crew Leader)"], [5, "5 - GL (Group Leader)"], [6, "6 - FO (Field Officer)"]];
 const BA_OPTIONS = [[0, "Nil"], [1, "SFF (Structural FF)"], [2, "BAO (BA Operator)"]];
 const SAW_OPTIONS = [[0, "Nil"], [1, "TF (Tree Felling)"], [2, "TFT (Trim & Felling)"], [3, "DTF (Dangerous Tree)"]];
 const DIET_OPTIONS = [[0, "None"], [1, "Vegetarian"], [2, "Vegan"], [3, "Gluten Free"], [4, "Dairy Free"], [5, "Halal / Kosher"], [6, "Other"]];
 const ROLE_OPTIONS = [["CREW", "CREW"], ["OIC", "OIC"], ["DRV", "DRV"]];
 const CAT_OPTIONS = [["CAT1", "CAT 1"], ["CAT2", "CAT 2"], ["CAT6", "CAT 6"], ["CAT7", "CAT 7"], ["CAT9", "CAT 9"], ["BULK", "Bulk Water"], ["CMD", "Command / PC"], ["DOZER", "Dozer / Plant"]];
-const STATUS_OPTIONS = [["AVL", "AVL (Available)"], ["TSK", "TSK (Tasked)"], ["S/D", "S/D (Stood Down)"]];
+const STATUS_OPTIONS = [["E/R", "E/R — Enroute"], ["AVL", "AVL — Available"], ["ALC", "ALC — Allocated"], ["S/D", "S/D — Stood Down"], ["U/S", "U/S — Unserviceable"]];
+const DEPLOY_OPTIONS = [["REQ", "REQ — Required"], ["ORG", "ORG — Organised"], ["SB", "SB — Standby"]];
+const DEFAULT_COMMS = ["PSN", "FG", "UHFCB"];
+const LIC_OPTIONS = [["LR", "LR"], ["MR", "MR"], ["HR", "HR"], ["HC", "HC"]];
+const SKILL_OPTIONS = [["FAA", "First Aid Application (FAA)"], ["RFD", "Rural Fire Driver (RFD)"], ["TFT", "Trim and Cross-cut Felled Trees (TFT)"], ["TFI", "Tree Falling Intermediate (TFI)"], ["TFF", "Tree Falling Fireline (TFF)"], ["BAO", "Breathing Apparatus Operator (BAO)"], ["SFF", "Structural Firefighter (SFF)"], ["RAFT", "Remote Area Firefighter (RAFT)"], ["SWR", "Swift Water (SWR)"]];
 
 function fillSelect(id, options, emptyLabel) {
   const sel = document.getElementById(id);
   if (!sel) return;
   sel.innerHTML = (emptyLabel ? `<option value="">${escHtml(emptyLabel)}</option>` : "")
     + options.map(([v, l]) => `<option value="${escHtml(v)}">${escHtml(l)}</option>`).join("");
+}
+
+function fillChips(id, options) {
+  const box = document.getElementById(id);
+  if (!box) return;
+  box.innerHTML = options.map(([v, l]) => `<div class="chip" data-val="${escHtml(v)}">${escHtml(l)}</div>`).join("");
 }
 
 function populateOptionLists() {
@@ -942,12 +920,6 @@ function populateOptionLists() {
   fillSelect("p_qual", QUAL_OPTIONS);
   fillSelect("m_qual", QUAL_OPTIONS);
   fillSelect("b_qual", QUAL_OPTIONS);
-  fillSelect("p_ba", BA_OPTIONS);
-  fillSelect("m_ba", BA_OPTIONS);
-  fillSelect("b_ba", BA_OPTIONS);
-  fillSelect("p_saw", SAW_OPTIONS);
-  fillSelect("m_saw", SAW_OPTIONS);
-  fillSelect("b_saw", SAW_OPTIONS);
   fillSelect("p_diet", DIET_OPTIONS);
   fillSelect("m_diet", DIET_OPTIONS);
   fillSelect("m_role", ROLE_OPTIONS);
@@ -956,14 +928,18 @@ function populateOptionLists() {
   fillSelect("bt_cat", CAT_OPTIONS);
   fillSelect("t_status", STATUS_OPTIONS);
   fillSelect("bt_status", STATUS_OPTIONS);
+  fillChips("p_lic_chips", LIC_OPTIONS);
+  fillChips("p_spec_chips", SKILL_OPTIONS);
+  fillChips("m_spec_chips", SKILL_OPTIONS);
+  fillChips("b_spec_chips", SKILL_OPTIONS);
 }
 
 function emptyState() {
   return {
     person: { id: "", name: "", brigade: "", agency: "", qual: 0, lic: [], ba: 0, saw: 0, spec: [], diet: 0, dietNote: "", mobile: "", email: "", ice: "" },
     truck: {
-      callsign: "", agency: "", cat: "CAT1", weight: "", caba: 0, roof: "", req: "ORG", dur: "INST", stId: "",
-      comms: [], status: "AVL", task: "", dtgStart: "", shiftHrs: 12, dtgFinish: "",
+      callsign: "", agency: "", cat: "CAT1", weight: "", caba: 0, roof: "", req: "", dur: "INST", stId: "",
+      comms: [...DEFAULT_COMMS], status: "AVL", task: "", dtgStart: "", shiftHrs: 12, dtgFinish: "",
       loc: { grid: "", w3w: "", lat: null, lon: null },
       checks: { IMASAFER: false, H2O25: false, LACES: false, SMEAC: false },
       crew: [], shiftHistory: []
@@ -1001,6 +977,14 @@ function ensureStateShape() {
   if (state.ops.level !== "L2" && state.ops.level !== "L3") state.ops.level = "";
   state.ops.imt = { ...d.ops.imt, ...(state.ops.imt || {}) };
   if (!Array.isArray(state.ops.audit)) state.ops.audit = [];
+  const migrateStatus = node => {
+    if (Array.isArray(node)) node.forEach(migrateStatus);
+    else if (node && typeof node === "object") {
+      if (node.status === "TSK") node.status = "ALC";
+      Object.values(node).forEach(migrateStatus);
+    }
+  };
+  [state.truck, state.strike, state.stl, state.ops.divisions, state.ops.directSectors].forEach(migrateStatus);
   if (state.stl.opsStarter && state.stl.opsStarter.incId && state.ops.incId && state.stl.opsStarter.incId !== state.ops.incId) {
     state.stl.opsStarter = null;
   }
@@ -1216,6 +1200,7 @@ function readPersonForm(prefix, opts = {}) {
   const el = id => document.getElementById(prefix + id);
   const txt = id => el(id)?.value.trim() || "";
   const num = id => parseInt(el(id)?.value, 10) || 0;
+  const spec = opts.specChips ? getChipValues(opts.specChips) : [];
   return {
     id: txt("id"),
     name: txt("name"),
@@ -1223,9 +1208,9 @@ function readPersonForm(prefix, opts = {}) {
     agency: el("agency")?.value || "",
     qual: num("qual"),
     lic: opts.licChips ? getChipValues(opts.licChips) : [],
-    ba: num("ba"),
-    saw: num("saw"),
-    spec: opts.specChips ? getChipValues(opts.specChips) : [],
+    ba: derivedBa(spec),
+    saw: derivedSaw(spec),
+    spec,
     diet: num("diet"),
     dietNote: opts.dietNoteField ? txt(opts.dietNoteField) : "",
     mobile: txt("mobile"),
@@ -1308,7 +1293,6 @@ function syncTruckFromForm() {
   state.truck.cat = document.getElementById("t_cat").value;
   state.truck.caba = parseInt(document.getElementById("t_caba").value || "0", 10);
   state.truck.roof = document.getElementById("t_roof").value.trim();
-  state.truck.req = document.getElementById("t_req").value;
   state.truck.dur = document.getElementById("t_dur").value;
   state.truck.stId = document.getElementById("t_stid").value.trim();
   state.truck.comms = getChipValues("t_comms_chips");
@@ -1335,7 +1319,7 @@ function toggleSection(id) {
 }
 
 function addManualCrew() {
-  const person = readPersonForm("m_");
+  const person = readPersonForm("m_", { specChips: "m_spec_chips" });
   if (!person.name || !person.id) return alert("Full name and member number are required to add crew manually.");
   addCrewMember(person, document.getElementById("m_role").value || "CREW");
   clearPersonForm("m_", ["name", "id", "brigade", "mobile"]);
@@ -1351,7 +1335,7 @@ function renderTruckRoster() {
   }
   list.innerHTML = state.truck.crew.map((item, idx) => {
     const p = item.person || {};
-    const skills = [QUAL_LABELS[p.qual], p.ba === 2 ? "BAO" : "", p.saw > 0 ? "SAW" : "", ...(p.spec || [])].filter(Boolean).join("/");
+    const skills = [QUAL_LABELS[p.qual], ...skillSet(p)].filter(Boolean).join("/");
     return `
       <div class="roster-row">
         <div>
@@ -1590,6 +1574,33 @@ function personKey(p) {
   return `${unitKey(p?.agency)}|${String(p?.id || "").trim()}`;
 }
 
+function skillSet(p) {
+  const out = new Set((p?.spec || []).map(x => x === "SFA" ? "FAA" : x));
+  if (p?.ba === 2) out.add("BAO");
+  if (p?.ba === 1) out.add("SFF");
+  if (p?.saw === 1) out.add("TFI");
+  if (p?.saw === 2) out.add("TFT");
+  if (p?.saw === 3) { out.add("TFF"); out.add("DTF"); }
+  if (p?.lic?.includes("RFD")) out.add("RFD");
+  return out;
+}
+
+function hasSkill(p, code) {
+  return skillSet(p).has(code);
+}
+
+function derivedBa(spec) {
+  return spec.includes("BAO") ? 2 : spec.includes("SFF") ? 1 : 0;
+}
+
+function derivedSaw(spec) {
+  return spec.includes("TFT") ? 2 : spec.includes("TFI") ? 1 : spec.includes("TFF") ? 3 : 0;
+}
+
+function normalizedStatus(status) {
+  return status === "TSK" ? "ALC" : (status || "");
+}
+
 function sectorLeaderTitle(sectorName) {
   const name = String(sectorName || "").trim();
   if (!name) return "";
@@ -1659,6 +1670,7 @@ function importTruckToContainer(truckObj, target, isStrike) {
     truckObj.alloc = { ...alloc };
     truckObj.stId = target.callsign || truckObj.stId || "";
   }
+  if (truckObj.status === "TSK") truckObj.status = "ALC";
   const key = truckKey(truckObj);
   const idx = key ? target.units.findIndex(u => truckKey(u) === key) : -1;
   const stored = { ...truckObj, transferredOut: false };
@@ -1989,8 +2001,8 @@ function updateContainerStats(container, prefix) {
     cabaTotal += (u.caba || 0);
     (u.crew || []).forEach(c => {
       crewTotal++;
-      if (c.person?.ba === 2) baoTotal++;
-      if (c.person?.saw > 0) sawTotal++;
+      if (hasSkill(c.person, "BAO")) baoTotal++;
+      if (hasSkill(c.person, "TFT") || hasSkill(c.person, "TFI") || hasSkill(c.person, "TFF") || hasSkill(c.person, "DTF")) sawTotal++;
       if (c.person?.diet > 0) {
         const lbl = DIET_LABELS[c.person.diet];
         dietCounts[lbl] = (dietCounts[lbl] || 0) + 1;
@@ -2084,7 +2096,7 @@ function renderBuiltCrew() {
 }
 
 function addBuiltCrew() {
-  const person = readPersonForm("b_");
+  const person = readPersonForm("b_", { specChips: "b_spec_chips" });
   if (!person.name || !person.id) return alert("Full name and member number are required for built-truck crew.");
   if (builtCrew.length >= 6) return alert("Built truck crew full (max 6).");
   builtCrew.push({ role: document.getElementById("b_role").value || "CREW", person });
@@ -2114,10 +2126,10 @@ function buildTruckFromStrike() {
     weight: document.getElementById("bt_weight").value,
     caba: parseInt(document.getElementById("bt_caba").value || "0", 10) || 0,
     roof: document.getElementById("bt_roof").value.trim(),
-    req: "ORG",
+    req: "",
     dur: "INST",
     stId: state.strike.callsign || "",
-    comms: [],
+    comms: [...DEFAULT_COMMS],
     status: document.getElementById("bt_status").value || "AVL",
     task: document.getElementById("bt_task").value.trim(),
     dtgStart: start.toISOString(),
@@ -2216,7 +2228,7 @@ function ensureOpsSection(divName, secName, comms) {
   if (!dName && sName) {
     let sec = state.ops.directSectors.find(s => s.name.toLowerCase() === sName.toLowerCase());
     if (!sec) {
-      sec = { id: "sec_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), name: sName, comms: cPlan, containers: [], units: [] };
+      sec = { id: "sec_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), name: sName, comms: cPlan, status: "", containers: [], units: [] };
       state.ops.directSectors.push(sec);
     }
     return sec;
@@ -2232,7 +2244,7 @@ function ensureOpsSection(divName, secName, comms) {
     if (sName) {
       sec = div.sectors.find(s => s.name.toLowerCase() === sName.toLowerCase());
       if (!sec) {
-        sec = { id: "sec_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), name: sName, comms: cPlan, containers: [], units: [] };
+        sec = { id: "sec_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), name: sName, comms: cPlan, status: "", containers: [], units: [] };
         div.sectors.push(sec);
       }
     }
@@ -2367,6 +2379,7 @@ function renderOpsSectorRow(sec, dIdx, sIdx, divName) {
       <div>
         <strong>🔸 ${escHtml(sectorLeaderTitle(sec.name))}</strong>
         <div style="font-size:11px; color:var(--muted);">${stCount} Strike Team(s) • ${unitCount} Appliance(s)</div>
+        <div style="margin-top:3px;"><label style="display:inline;">Status </label><select onchange="setOpsSectorStatus(${dIdx},${sIdx},this.value)" style="width:auto; padding:2px 4px; font-size:11px;"><option value="">…</option>${STATUS_OPTIONS.map(([v, l]) => `<option value="${escHtml(v)}" ${normalizedStatus(sec.status) === v ? "selected" : ""}>${escHtml(l)}</option>`).join("")}</select></div>
       </div>
       <div style="display:flex; gap:4px;">
         <button class="btn sm" onclick="selectOpsTargetByIndex(${dIdx}, ${sIdx})">Select</button>
@@ -2559,10 +2572,80 @@ function getAllOpsUnits() {
   return units;
 }
 
+let opsSectorDestinations = [];
+
+function findOpsObjectLocation(callsign, agency) {
+  const key = truckKey({ agency, callsign });
+  const inList = list => {
+    const idx = (list || []).findIndex(o => truckKey(o) === key);
+    return idx >= 0 ? { list, idx, obj: list[idx] } : null;
+  };
+  const searchContainer = c => inList(c.units) || inList(c.containers)
+    || (c.containers || []).map(searchContainer).find(Boolean);
+  const sectors = [...state.ops.directSectors, ...state.ops.divisions.flatMap(d => d.sectors)];
+  for (const sec of sectors) {
+    const hit = inList(sec.units) || inList(sec.containers)
+      || (sec.containers || []).map(searchContainer).find(Boolean);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+function setOpsUnitField(el) {
+  const loc = findOpsObjectLocation(el.dataset.callsign, el.dataset.agency);
+  if (!loc) return;
+  loc.obj[el.dataset.field] = el.value;
+  saveState();
+  renderOpsDashboard();
+  renderOpsSections();
+}
+
+function setOpsSectorStatus(divIdx, secIdx, value) {
+  const sec = divIdx === -1 ? state.ops.directSectors[secIdx] : state.ops.divisions[divIdx]?.sectors[secIdx];
+  if (!sec) return;
+  sec.status = value;
+  saveState();
+  renderOpsSections();
+  renderOpsDashboard();
+}
+
+function moveOpsUnit(el) {
+  const dest = opsSectorDestinations[parseInt(el.value, 10)];
+  if (!dest) return;
+  const loc = findOpsObjectLocation(el.dataset.callsign, el.dataset.agency);
+  if (!loc) return;
+  const [obj] = loc.list.splice(loc.idx, 1);
+  let targetSector = null;
+  let targetDivision = "";
+  if (dest.divIdx === -2) {
+    targetSector = ensureOpsSection("", "Staging", state.ops.comms);
+  } else if (dest.divIdx === -1) {
+    targetSector = state.ops.directSectors[dest.secIdx] || null;
+  } else {
+    const div = state.ops.divisions[dest.divIdx];
+    targetSector = div?.sectors[dest.secIdx] || null;
+    targetDivision = div?.name || "";
+  }
+  if (!targetSector) {
+    loc.list.splice(loc.idx, 0, obj);
+    return;
+  }
+  if (!Array.isArray(targetSector.units)) targetSector.units = [];
+  targetSector.units.push(obj);
+  obj.alloc = { incId: state.ops.incId, division: targetDivision, sector: targetSector.name, comms: obj.comms || state.ops.comms };
+  saveState();
+  renderOpsSections();
+  renderOpsDashboard();
+}
+
 function renderUnitTreeNode(u) {
   const oic = (u.crew || []).find(c => c.role === "OIC")?.person?.name || "Unassigned";
   const crewCount = (u.crew || []).length;
   const fin = u.dtgFinish ? new Date(u.dtgFinish).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "TBC";
+  const statusOpts = `<option value="">Status…</option>` + STATUS_OPTIONS.map(([v, l]) => `<option value="${escHtml(v)}" ${normalizedStatus(u.status) === v ? "selected" : ""}>${escHtml(l)}</option>`).join("");
+  const deployOpts = `<option value="">Deploy…</option>` + DEPLOY_OPTIONS.map(([v, l]) => `<option value="${escHtml(v)}" ${u.req === v ? "selected" : ""}>${escHtml(l)}</option>`).join("");
+  const moveOpts = `<option value="-1">Move to…</option>` + opsSectorDestinations.map((d, i) => `<option value="${i}">${escHtml(d.label)}</option>`).join("");
+  const ds = `data-callsign="${escHtml(u.callsign || "")}" data-agency="${escHtml(u.agency || "")}"`;
   return `
     <div class="aiims-node unit-node">
       <div class="aiims-node-hdr">
@@ -2570,9 +2653,14 @@ function renderUnitTreeNode(u) {
           <span class="aiims-level-tag tag-unit">Appliance</span>
           <strong>🚒 ${escHtml(u.callsign)}</strong> <span style="font-size:11px; color:var(--muted);">(${escHtml(u.cat)})</span>
         </div>
-        <span class="badge ${u.status === "TSK" ? "warn" : "ok"}">${escHtml(u.status)}</span>
+        <span class="badge ${normalizedStatus(u.status) === "AVL" ? "ok" : "warn"}">${escHtml(normalizedStatus(u.status))}</span>
       </div>
       <div class="aiims-meta">OIC: ${escHtml(oic)} • Crew: ${crewCount} Pax • Shift End: ${fin}</div>
+      <div class="btn-row" style="margin-top:4px;">
+        <select ${ds} data-field="status" onchange="setOpsUnitField(this)" style="width:auto; padding:2px 4px; font-size:11px;" title="Resource status">${statusOpts}</select>
+        <select ${ds} data-field="req" onchange="setOpsUnitField(this)" style="width:auto; padding:2px 4px; font-size:11px;" title="Deploy marking (set in Operations)">${deployOpts}</select>
+        <select ${ds} onchange="moveOpsUnit(this)" style="width:auto; padding:2px 4px; font-size:11px;" title="Move this unit in Operations (field copies update on rescan)">${moveOpts}</select>
+      </div>
     </div>
   `;
 }
@@ -2592,7 +2680,7 @@ function renderSectorTreeNode(sec) {
         </div>
         <span class="badge" style="background:#334155;">${totalSecUnits} Unit(s) • ${spanOk ? "✅ Span OK" : "⚠️ Span >7"}</span>
       </div>
-      <div class="aiims-meta">Comms: ${escHtml(sec.comms || state.ops.comms)}</div>
+      <div class="aiims-meta">Comms: ${escHtml(sec.comms || state.ops.comms)}${sec.status ? ` • Status: ${escHtml(normalizedStatus(sec.status))}` : ""}</div>
       <div class="aiims-children">
         ${containers.map(c => {
           const cUnits = collectActiveUnitsFromContainer(c);
@@ -2607,6 +2695,7 @@ function renderSectorTreeNode(sec) {
                 <span class="badge" style="background:#5b21b6;">${cUnits.length} Units • ${cCrew} Pax</span>
               </div>
               <div class="aiims-meta">Comms: ${escHtml(c.comms || "-")}</div>
+              <div style="margin-top:3px;"><select data-callsign="${escHtml(c.callsign || "")}" data-agency="" onchange="moveOpsUnit(this)" style="width:auto; padding:2px 4px; font-size:11px;" title="Move this team in Operations (field copies update on rescan)"><option value="-1">Move to…</option>${opsSectorDestinations.map((d, i) => `<option value="${i}">${escHtml(d.label)}</option>`).join("")}</select></div>
               <div class="aiims-children">
                 ${cUnits.length ? cUnits.map(renderUnitTreeNode).join("") : `<div class="aiims-meta">No appliances attached</div>`}
               </div>
@@ -2687,6 +2776,23 @@ function unallocateIMT(key) {
   renderOpsDashboard();
 }
 
+let auditShowAll = false;
+
+function toggleAuditHistory() {
+  auditShowAll = !auditShowAll;
+  renderIMT();
+}
+
+function allocateManualIMT(key) {
+  const name = document.getElementById(`imt_name_${key}`)?.value.trim() || "";
+  const id = document.getElementById(`imt_id_${key}`)?.value.trim() || "";
+  if (!name || !id) return alert("Name and member number are required for manual IMT allocation.");
+  const result = allocatePersonToIMT(key, { id, name, brigade: "", agency: "", qual: 0, lic: [], ba: 0, saw: 0, spec: [], diet: 0, dietNote: "", mobile: "", email: "", ice: "" });
+  const sec = imtSectionByKey(key);
+  if (result === "same") alert(`${name} is already allocated to ${sec.name}.`);
+  else if (result) alert(`✅ ${name} allocated to ${sec.name}${result === "replaced" ? " (replaced previous holder — see history)" : ""}.`);
+}
+
 function renderIMT() {
   const cardsBox = document.getElementById("imt_cards");
   const auditBox = document.getElementById("audit_list");
@@ -2702,8 +2808,13 @@ function renderIMT() {
           ${slot?.person ? `👤 <strong>${escHtml(slot.person.name)}</strong>${slot.person.mobile ? ` • ${escHtml(slot.person.mobile)}` : ""}` : `<span style="color:var(--muted);">Not allocated</span>`}
           ${when ? `<div class="aiims-meta">Allocated: ${escHtml(when)}</div>` : ""}
         </div>
+        <div class="grid-2" style="margin-top:6px; gap:4px;">
+          <input id="imt_name_${sec.key}" placeholder="Manual name *" style="padding:5px;" />
+          <input id="imt_id_${sec.key}" placeholder="Member no *" style="padding:5px;" />
+        </div>
         <div class="btn-row">
           <button class="btn success sm" onclick="allocateMyCardToIMT('${sec.key}')">👤 Allocate Me</button>
+          <button class="btn sm" onclick="allocateManualIMT('${sec.key}')">✎ Manual</button>
           <button class="btn primary sm" onclick="openScanner('imt:${sec.key}')">📷 Scan Person</button>
           ${slot?.person ? `<button class="btn danger sm" onclick="unallocateIMT('${sec.key}')">✕ Clear</button>` : ""}
         </div>
@@ -2711,15 +2822,21 @@ function renderIMT() {
   }).join("");
 
   const fmtPerson = p => p ? `${escHtml(p.name)} (${escHtml(p.id)})` : "—";
+  const auditEntries = auditShowAll ? state.ops.audit : state.ops.audit.slice(0, 20);
   auditBox.innerHTML = state.ops.audit.length
-    ? state.ops.audit.slice(0, 20).map(e => `
+    ? auditEntries.map(e => `
       <div class="roster-row" style="border-bottom-color:#334155;">
         <div style="font-size:12px;">
           <strong>${escHtml(e.section)}</strong> — ${escHtml(e.action)}<br>
           <span style="color:var(--muted);">${fmtPerson(e.fromPerson)} → ${fmtPerson(e.toPerson)} • ${escHtml(new Date(e.at).toLocaleString())}${e.byId ? ` • by ${escHtml(e.byId)}` : ""}</span>
         </div>
-      </div>`).join("") + (state.ops.audit.length > 20 ? `<div style="font-size:12px; color:var(--muted); padding:6px 0;">…and ${state.ops.audit.length - 20} older entries not shown. Clear-all-data (☰ menu) resets history.</div>` : "")
+      </div>`).join("") + (!auditShowAll && state.ops.audit.length > 20 ? `<div style="font-size:12px; color:var(--muted); padding:6px 0;">…and ${state.ops.audit.length - 20} older entries not shown.</div>` : "")
     : `<div style="font-size:12px; color:var(--muted);">No allocation changes recorded yet. Allocate or replace someone above and it will be logged here with the time.</div>`;
+  const toggleBtn = document.getElementById("auditToggleBtn");
+  if (toggleBtn) {
+    toggleBtn.style.display = state.ops.audit.length > 20 ? "inline-flex" : "none";
+    toggleBtn.textContent = auditShowAll ? "Show latest 20 only" : `Show all history (${state.ops.audit.length})`;
+  }
 }
 
 function imtSectionNames() {
@@ -2749,6 +2866,9 @@ function renderOpsDashboard() {
     ? `<div class="crit-box"><strong>🚨 CRITICAL INFO:</strong> ${escHtml(state.ops.critInfo)}</div>`
     : "";
 
+  opsSectorDestinations = [{ label: "Staging (unassigned)", divIdx: -2, secIdx: -1 }];
+  state.ops.directSectors.forEach((sec, secIdx) => opsSectorDestinations.push({ label: sec.name, divIdx: -1, secIdx }));
+  state.ops.divisions.forEach((div, divIdx) => div.sectors.forEach((sec, secIdx) => opsSectorDestinations.push({ label: `${div.name} / ${sectorLeaderTitle(sec.name)}`, divIdx, secIdx })));
   const directHtml = state.ops.directSectors.map(renderSectorTreeNode).join("");
   const divHtml = state.ops.divisions.map(d => `
     <div class="aiims-node div-node">
@@ -3188,8 +3308,6 @@ window.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("p_name").value = state.person.name || "";
   document.getElementById("p_brigade").value = state.person.brigade || "";
   document.getElementById("p_qual").value = String(state.person.qual || 0);
-  document.getElementById("p_ba").value = String(state.person.ba || 0);
-  document.getElementById("p_saw").value = String(state.person.saw || 0);
   document.getElementById("p_diet").value = String(state.person.diet || 0);
   document.getElementById("p_mobile").value = state.person.mobile || "";
   document.getElementById("p_email").value = state.person.email || "";
@@ -3197,14 +3315,13 @@ window.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("p_med").value = state.person.dietNote || "";
   populateOptionLists();
   initChips("p_lic_chips", state.person.lic);
-  initChips("p_spec_chips", state.person.spec);
+  initChips("p_spec_chips", [...skillSet(state.person)]);
 
   // Hydrate Truck Card from saved settings
   document.getElementById("t_callsign").value = state.truck.callsign || "";
   document.getElementById("t_cat").value = state.truck.cat || "CAT1";
   document.getElementById("t_caba").value = String(state.truck.caba || 0);
   document.getElementById("t_roof").value = state.truck.roof || "";
-  document.getElementById("t_req").value = state.truck.req || "ORG";
   document.getElementById("t_dur").value = state.truck.dur || "INST";
   document.getElementById("t_stid").value = state.truck.stId || "";
   document.getElementById("t_status").value = state.truck.status || "AVL";
