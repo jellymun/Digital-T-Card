@@ -934,7 +934,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 /* ==========================================================================
    1. STATE & INDEXEDDB / LOCALSTORAGE PERSISTENCE
    ========================================================================== */
-const APP_VERSION = "0.3.8-dev";
+const APP_VERSION = "0.3.9-dev";
 const APP_WHATS_NEW = [
   "Agency list: NSW RFS first, NSW FRNSW last — plus pick-or-type free text (Police, Ambulance, Media, Essential Services…)",
   "Truck type: full CAT 1–19 list plus pick-or-type free text; disc letter now follows the type",
@@ -3717,11 +3717,23 @@ async function checkForUpdate(force = false) {
   try {
     const reg = await navigator.serviceWorker?.getRegistration().catch(() => null);
     if (reg) await reg.update().catch(() => {});
-    const res = await fetch(new URL("OM_TCard.html", location.href), { cache: "no-store" });
-    if (!res?.ok) return false;
-    const text = await res.text();
-    const m = text.match(/APP_VERSION\s*=\s*"([^"]+)"/);
-    if (m && versionGt(m[1], APP_VERSION)) { showUpdateBanner(m[1]); return true; }
+    // Tiny tracking file first (hundreds of bytes); fall back to scraping
+    // APP_VERSION from the page for hosts that don't serve version.json.
+    let latest = null;
+    try {
+      const vres = await fetch(new URL("version.json", location.href), { cache: "no-store" });
+      if (vres?.ok && typeof vres.json === "function") {
+        const vdata = await vres.json().catch(() => null);
+        latest = (vdata && (vdata.version || vdata.appVersion)) || null;
+      }
+    } catch (e) { /* fall through to page scrape */ }
+    if (!latest) {
+      const res = await fetch(new URL("OM_TCard.html", location.href), { cache: "no-store" });
+      if (!res?.ok) return false;
+      const m = (await res.text()).match(/APP_VERSION\s*=\s*"([^"]+)"/);
+      latest = m ? m[1] : null;
+    }
+    if (latest && versionGt(latest, APP_VERSION)) { showUpdateBanner(latest); return true; }
   } catch (e) { /* offline / file:// / no SW — silent, banner simply never shows */ }
   return false;
 }

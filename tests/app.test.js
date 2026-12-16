@@ -391,6 +391,8 @@ const S = () => api.state();
 
   // About section shows version + what's new from the single constants
   assert.ok(/^\d+\.\d+\.\d+(-dev)?$/.test(api.APP_VERSION), "APP_VERSION must be semver");
+  const versionJson = JSON.parse(fs.readFileSync(require("path").join(__dirname, "..", "version.json"), "utf8"));
+  assert.strictEqual(versionJson.version, api.APP_VERSION, "version.json must match APP_VERSION");
   const changelogText = fs.readFileSync(require("path").join(__dirname, "..", "CHANGELOG.md"), "utf8");
   assert.ok(changelogText.includes(`## [Unreleased] — ${api.APP_VERSION}`), "changelog Unreleased heading must carry current APP_VERSION");
   for (const m of changelogText.matchAll(/^## \[\d+\.\d+\.\d+\] - (.+)$/gm)) {
@@ -660,7 +662,9 @@ const S = () => api.state();
   globalThis.navigator.onLine = true;
   globalThis.fetch = async () => ({ ok: true, text: async () => `const APP_VERSION = "${api.APP_VERSION}";` });
   assert.strictEqual(await api.checkForUpdate(true), false, "same version should not flag update");
-  globalThis.fetch = async () => ({ ok: true, text: async () => `const APP_VERSION = "9.9.9";` });
+  globalThis.fetch = async url => String(url).includes("version.json")
+    ? { ok: true, json: async () => ({ version: "9.9.9" }) }
+    : { ok: true, text: async () => `const APP_VERSION = "${api.APP_VERSION}";` };
   assert.strictEqual(await api.checkForUpdate(true), true);
   assert.ok(el("updateBanner").classList.contains("show"), "update banner should show");
   assert.ok(el("updateBannerText").textContent.includes("9.9.9"));

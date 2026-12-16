@@ -1,6 +1,6 @@
 /* FireCard service worker: precaches the app shell + QR libraries so the
    installed app opens offline after the first successful load. */
-const CACHE = "firecard-v3";
+const CACHE = "firecard-v4";
 const CORE = [
   "./",
   "./index.html",
@@ -33,6 +33,8 @@ self.addEventListener("fetch", event => {
   if (req.method !== "GET") return;
   // Weather is live data: never serve it from cache.
   if (new URL(req.url).hostname === "api.open-meteo.com") return;
+  // Update-check tracking file: always network, never cache-first stale.
+  if (new URL(req.url).pathname.endsWith("/version.json")) return;
 
   if (req.mode === "navigate") {
     event.respondWith((async () => {

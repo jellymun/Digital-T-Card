@@ -204,8 +204,11 @@ Hosted over HTTPS (or on `localhost`), FireCard is installable:
 - **Updating:** page loads are network-first when online (fresh HTML,
   then re-cached), so reopening the app normally picks up a new deploy.
   The client also checks quickly on boot and whenever it returns to the
-  foreground (service-worker `update()` + a cache-bypassing
-  `APP_VERSION` fetch, throttled to once a minute) and shows a
+  foreground (service-worker `update()` + a cache-bypassing fetch of
+  the tiny `version.json` tracking file at the repo root — its
+  `version` must match `APP_VERSION` in `OM_TCard.html` on every bump;
+  the page's `APP_VERSION` is scraped as fallback — throttled to once
+  a minute) and shows a
   dismissible "update available" banner — it never auto-reloads
   mid-incident. ☰ → **🔄 Refresh to latest version** force-checks,
   clears caches and reloads cache-busted; saved data is kept, and it

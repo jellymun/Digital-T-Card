@@ -14,8 +14,10 @@ All dates in this file use ISO format (`YYYY-MM-DD`).
 
 1. Bump the patch number in `APP_VERSION` in `OM_TCard.html`, keeping the
    `-dev` suffix on trunk (e.g. after `0.3.0`, trunk is `0.3.1-dev`; a
-   release removes `-dev`). Update `APP_WHATS_NEW` when the change is
-   user-visible (☰ menu → About), and add a bullet under [Unreleased].
+   release removes `-dev`), and set `version` in `version.json` (repo
+   root) to the same value — the client's update check reads it.
+   Update `APP_WHATS_NEW` when the change is user-visible (☰ menu →
+   About), and add a bullet under [Unreleased].
 2. To cut a release: remove `-dev` from `APP_VERSION`, move [Unreleased]
    to `[x.y.z] - YYYY-MM-DD` (ISO date), and start a fresh empty
    [Unreleased] section on top.
@@ -23,6 +25,16 @@ All dates in this file use ISO format (`YYYY-MM-DD`).
    phones pick up the new shell instead of the old cache. Bump it in any
    commit that changes `sw.js` or the precached core list.
 4. Commit and tag `vX.Y.Z`.
+
+## [Unreleased] — 0.3.9-dev
+
+### Changed
+
+- Update checks now read a tiny tracking file, `version.json` at the
+  repo root, instead of downloading the whole app page to scrape
+  `APP_VERSION` (page scrape retained as fallback). `sw.js` bypasses
+  its cache-first path for `version.json` so the check is never stale;
+  service-worker cache bumped to `firecard-v4` for the `sw.js` change.
 
 ## [Unreleased] — 0.3.8-dev
 
