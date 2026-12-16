@@ -242,7 +242,7 @@ GROUP_META = {
     "division": ("OPERATIONS tab (animated QR)", 5),
 }
 
-QUAL_NAMES = ["Trainee", "FF", "VF", "AF", "CL", "GL", "FO"]
+QUAL_NAMES = ["Other", "FF", "VF", "AF", "CL", "GL", "FO"]
 
 
 def decode_packet(packet):

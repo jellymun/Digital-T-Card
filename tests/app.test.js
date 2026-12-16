@@ -73,6 +73,7 @@ vm.runInThisContext(code + `
   normAgency, normCat, catLabel, discFor, discHtml, unitTypeCounts, updateWeightDisc, syncTruckFromForm,
   toggleMenuTab, applyTabVisibility, undoRemoveOpsSection, removeOpsDivision, removeOpsSector, switchView,
   splitPacketFrames, parsePacketFrame, addPacketFrame,
+  readPickValue, setPickValue, QUAL_OPTIONS, AGENCY_OPTIONS, CAT_OPTIONS, renderSTL, selectOpsTargetByIndex, savePerson,
   APP_VERSION, APP_WHATS_NEW, openMenuModal, closeMenuModal,
   addManualCrew, addBuiltCrew, removeBuiltCrew, buildTruckFromStrike, renderBuiltCrew, toggleSection,
   showLocationPopup, skipLocationPopup, useManualLocation, useMyLocationFromPopup, storedCoords,
@@ -608,6 +609,44 @@ const S = () => api.state();
   assert.strictEqual(el("p_name").value, "Hydrate Tester");
   assert.strictEqual(el("t_callsign").value, "HYDRATE 1");
   console.log("1 hydration OK");
+
+  // Bugfix round: pick-or-type dropdowns, qual default/label, Chainsaw label,
+  // Command lists strike-team trucks, lenient Ops import + Staging, Select feedback
+  assert.strictEqual(api.QUAL_OPTIONS[0][1], "0 - Other");
+  assert.strictEqual(String(el("m_qual").value), "1", "manual qual default should be FF");
+  assert.ok(!html.includes(">Sawyers<"), "Sawyers label remains");
+  assert.ok(html.includes(">Chainsaw</div>"));
+  el("p_id").value = "424242"; el("p_name").value = "Pick Tester";
+  el("p_agency").value = "__other__"; el("p_agency_other").value = "  NSW   Police ";
+  api.savePerson(true);
+  assert.strictEqual(S().person.agency, "NSW Police");
+  api.setPickValue("t_cat", "Ambulance", api.CAT_OPTIONS, "CAT1");
+  assert.strictEqual(el("t_cat").value, "__other__");
+  assert.strictEqual(el("t_cat_other").value, "Ambulance");
+  el("t_status").value = "AVL";
+  api.syncTruckFromForm();
+  assert.strictEqual(S().truck.cat, "Ambulance");
+  api.setPickValue("t_cat", "CAT9", api.CAT_OPTIONS, "CAT1");
+  assert.strictEqual(el("t_cat").value, "CAT9");
+  assert.strictEqual(el("t_cat_other").style.display, "none");
+  api.syncTruckFromForm();
+  assert.strictEqual(S().truck.cat, "CAT9");
+  S().stl.containers = [{ level: "ST", callsign: "GOLD ST1", division: "North", sector: "Gold", comms: "", units: [{ callsign: "CMDTRUCK 1A", cat: "CAT1", status: "AVL", crew: [{ role: "OIC", person: { id: "1", name: "Cmd OIC" } }], dtgFinish: "" }], containers: [] }];
+  S().stl.units = [];
+  api.renderSTL();
+  assert.ok(el("st_unit_list").innerHTML.includes("CMDTRUCK 1A"), "Command should list trucks inside strike team");
+  S().ops.directSectors = []; S().ops.divisions = []; S().ops.sector = ""; S().ops.division = "";
+  api.openScanner("ops");
+  api.processIncomingPayload(api.encodePacket({ t: "C", level: "SEC", callsign: "", sector: "Gold", division: "", comms: "", units: [{ t: "T", callsign: "LENIENT 1A", cat: "CAT1", status: "AVL", crew: [{ role: "CREW", person: { name: "Only Name" } }], alloc: { sector: "Gold", division: "" } }], containers: [] }));
+  assert.ok(S().ops.directSectors.some(s => s.name === "Gold" && s.units.some(u => u.callsign === "LENIENT 1A")), "lenient sector packet not filed");
+  api.processIncomingPayload(api.encodePacket({ t: "T", callsign: "STAGING 1A", cat: "CAT2", status: "AVL", crew: [], alloc: {} }));
+  const staging = S().ops.directSectors.find(s => s.name === "Staging");
+  assert.ok(staging && staging.units.some(u => u.callsign === "STAGING 1A"), "sector-less truck not staged");
+  const goldIdx = S().ops.directSectors.findIndex(s => s.name === "Gold");
+  api.selectOpsTargetByIndex(-1, goldIdx);
+  assert.strictEqual(el("ops_sec").value, "Gold");
+  assert.ok(String(el("ops_sec").style.outline || "").includes("#38bdf8"), "select should highlight sector field");
+  console.log("bugfix round OK");
 
   console.log("ALL TESTS PASSED");
 })().catch(e => { console.error("FAIL:", e); process.exit(1); });

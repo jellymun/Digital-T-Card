@@ -252,6 +252,35 @@ trucks are 2.0–2.4k chars, strike teams 5.3–9.4k, sector 21k, division
       size to ~600 or slow the cycle. Logic is tested; optics aren't.
       (Less critical post-compression: most transfers are now 1 QR.)
 
+## 6. Bugfix round (2026-12-16, reported from phone use)
+
+- [x] Agency / truck Category-Type "dropdowns" were datalist inputs,
+      which don't open reliably on mobile browsers. Replaced with real
+      `<select>` + "Other…" free-text companion on all seven fields;
+      custom values hydrate back into the Other box. (Also fixed My
+      Card agency/qual/dietary being clobbered on reload by being set
+      before options were populated.)
+- [x] Qualification default is now FF (1); level 0 renamed
+      Trainee → Other (`QUAL_LABELS` + options + test generator).
+- [x] Strike/Command stat label "Sawyers" → "Chainsaw".
+- [x] Command (and Strike) subordinate strike-team cards now list
+      every truck in the team (disc, OIC, crew, shift end) instead of
+      only a "[ST] callsign • N Units" tag. Hierarchy preserved.
+- [x] Operations imports lenient: blank container callsign derived
+      from sector/division, partial crew entries sanitised (name-only
+      or ID-only crew kept with placeholders) instead of rejecting the
+      whole STL return. Strict validation unchanged for Truck/Strike/
+      Command scanners.
+- [x] Sector-less single trucks scanned at Operations now file into a
+      "Staging" sector (created on demand, alloc re-stamped) instead of
+      bouncing — the unallocated/waiting pool, movable afterwards via
+      the existing Move-to controls. Container packets without a
+      sector still refuse (no phantom filing).
+- [x] Sector "Select" button now scrolls to and highlights the Ops
+      Division/Sector fields.
+- [x] About section credit line added ("Made with OpenCode/OpenChamber,
+      with MCP servers and skills").
+
 ## Deferred (removed from UI for now — revisit later)
 
 - [ ] End-of-Shift Sec.44 Audit report + +24h PII Wipe buttons were removed

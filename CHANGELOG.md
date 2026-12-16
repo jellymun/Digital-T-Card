@@ -24,9 +24,29 @@ All dates in this file use ISO format (`YYYY-MM-DD`).
    commit that changes `sw.js` or the precached core list.
 4. Commit and tag `vX.Y.Z`.
 
-## [Unreleased] — 0.3.5-dev
+## [Unreleased] — 0.3.6-dev
+
+### Fixed
+
+- Agency and truck Category/Type dropdowns (datalist inputs didn't open
+  on mobile browsers) are now real selects with an "Other…" free-text
+  option; saved values (incl. custom types) hydrate back correctly.
+- Qualification defaults to FF (1); level 0 renamed Trainee → Other.
+- "Sawyers" stat relabelled "Chainsaw".
+- Command/Strike subordinate strike-team cards now list every truck in
+  the team (disc, OIC, crew, shift end), not just a summary tag.
+- Operations imports are lenient: blank container callsigns are derived
+  from sector/division and partial crew entries sanitised instead of
+  rejecting the whole packet; sector-less single trucks file into a
+  Staging sector (created on demand) instead of bouncing.
+- Sector "Select" button now scrolls to/highlights the Ops division/
+  sector fields so it's obvious what it did.
+- My Card agency/qualification/dietary selects now re-apply after
+  options are populated (previously clobbered on reload).
 
 ### Changed
+
+- Packet compression: large non-person packets are now zlib-deflated
 
 - Packet compression: large non-person packets are now zlib-deflated
   with pako (bundled inline, synchronous) and sent as `FC2:` — measured

@@ -282,7 +282,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         </div>
         <div>
           <label>Agency</label>
-          <input id="p_agency" list="agency_list" placeholder="Pick or type agency…" autocomplete="off" />
+          <select id="p_agency" onchange="pickOtherToggle(this)"></select>
+          <input id="p_agency_other" class="pick-other" style="display:none; margin-top:4px;" placeholder="Type agency…" autocomplete="off" />
         </div>
         <div>
           <label>Full Name</label>
@@ -352,7 +353,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       <div class="grid-3">
         <div>
           <label>Category / Type</label>
-          <input id="t_cat" list="cat_list" placeholder="Pick or type type…" autocomplete="off" oninput="updateWeightDisc()" />
+          <select id="t_cat" onchange="pickOtherToggle(this); updateWeightDisc()"></select>
+          <input id="t_cat_other" class="pick-other" style="display:none; margin-top:4px;" placeholder="Type truck type…" autocomplete="off" oninput="updateWeightDisc()" />
         </div>
         <div>
           <label>CABA Sets</label>
@@ -408,7 +410,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
             <div><label>Member Number *</label><input id="m_id" placeholder="Member number" /></div>
             <div><label>Home Brigade</label><input id="m_brigade" placeholder="Brigade / station" /></div>
             <div><label>Agency</label>
-              <input id="m_agency" list="agency_list" placeholder="Pick or type agency…" autocomplete="off" />
+              <select id="m_agency" onchange="pickOtherToggle(this)"></select>
+              <input id="m_agency_other" class="pick-other" style="display:none; margin-top:4px;" placeholder="Type agency…" autocomplete="off" />
             </div>
             <div><label>Qualification</label>
               <select id="m_qual"></select>
@@ -533,7 +536,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         <div class="stat-box"><div class="num" id="k_trucks">0</div><div class="lbl">Appliances</div></div>
         <div class="stat-box"><div class="num" id="k_crew">0</div><div class="lbl">Personnel</div></div>
         <div class="stat-box"><div class="num" id="k_bao">0</div><div class="lbl">BAO / CABA</div></div>
-        <div class="stat-box"><div class="num" id="k_saw">0</div><div class="lbl">Sawyers</div></div>
+        <div class="stat-box"><div class="num" id="k_saw">0</div><div class="lbl">Chainsaw</div></div>
       </div>
       <div id="k_catering" style="font-size:12px; background:#0f172a; padding:7px; border-radius:6px; margin-bottom:8px;">
         🍽️ Catering Roll-Up: None yet
@@ -552,7 +555,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       <div class="grid-2">
         <div><label>Truck Callsign *</label><input id="bt_callsign" placeholder="Appliance callsign" /></div>
         <div><label>Category / Type</label>
-          <input id="bt_cat" list="cat_list" placeholder="Pick or type type…" autocomplete="off" />
+          <select id="bt_cat" onchange="pickOtherToggle(this)"></select>
+          <input id="bt_cat_other" class="pick-other" style="display:none; margin-top:4px;" placeholder="Type truck type…" autocomplete="off" />
         </div>
         <div><label>Weight Class</label>
           <select id="bt_weight">
@@ -562,7 +566,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           </select>
         </div>
         <div><label>Agency</label>
-          <input id="bt_agency" list="agency_list" placeholder="Pick or type agency…" autocomplete="off" />
+          <select id="bt_agency" onchange="pickOtherToggle(this)"></select>
+          <input id="bt_agency_other" class="pick-other" style="display:none; margin-top:4px;" placeholder="Type agency…" autocomplete="off" />
         </div>
         <div><label>Roof ID</label><input id="bt_roof" placeholder="Roof ID" /></div>
         <div><label>CABA Sets</label><input id="bt_caba" type="number" min="0" max="6" value="0" /></div>
@@ -586,7 +591,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         <div><label>Member Number *</label><input id="b_id" placeholder="Member number" /></div>
         <div><label>Home Brigade</label><input id="b_brigade" placeholder="Brigade / station" /></div>
         <div><label>Agency</label>
-          <input id="b_agency" list="agency_list" placeholder="Pick or type agency…" autocomplete="off" />
+          <select id="b_agency" onchange="pickOtherToggle(this)"></select>
+          <input id="b_agency_other" class="pick-other" style="display:none; margin-top:4px;" placeholder="Type agency…" autocomplete="off" />
         </div>
         <div><label>Qualification</label>
           <select id="b_qual"></select>
@@ -650,7 +656,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         <div class="stat-box"><div class="num" id="st_trucks">0</div><div class="lbl">Appliances</div></div>
         <div class="stat-box"><div class="num" id="st_crew">0</div><div class="lbl">Personnel</div></div>
         <div class="stat-box"><div class="num" id="st_bao">0</div><div class="lbl">BAO / CABA</div></div>
-        <div class="stat-box"><div class="num" id="st_saw">0</div><div class="lbl">Sawyers</div></div>
+        <div class="stat-box"><div class="num" id="st_saw">0</div><div class="lbl">Chainsaw</div></div>
       </div>
 
       <div id="st_catering" style="font-size:12px; background:#0f172a; padding:7px; border-radius:6px; margin-bottom:8px;">
@@ -755,7 +761,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           <div><label>Full Name *</label><input id="imt_name" placeholder="Full name" /></div>
           <div><label>Member Number *</label><input id="imt_id" placeholder="Member number" /></div>
           <div><label>Home Brigade</label><input id="imt_brigade" placeholder="Brigade / station" /></div>
-          <div><label>Agency</label><input id="imt_agency" list="agency_list" placeholder="Pick or type agency…" autocomplete="off" /></div>
+          <div><label>Agency</label><select id="imt_agency" onchange="pickOtherToggle(this)"></select><input id="imt_agency_other" class="pick-other" style="display:none; margin-top:4px;" placeholder="Type agency…" autocomplete="off" /></div>
           <div><label>Qualification</label><select id="imt_qual"></select></div>
           <div><label>Mobile (optional)</label><input id="imt_mobile" type="tel" placeholder="If known" /></div>
           <div style="grid-column:span 2;"><label>Specialist Skills</label><div class="chip-group" id="imt_spec_chips"></div></div>
@@ -816,8 +822,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   <button id="navCommand" onclick="switchView('stl', this)"><span class="ico">🎖️</span>Command</button>
   <button id="navOps" onclick="switchView('ops', this)"><span class="ico">🧭</span>Operations</button>
 </nav>
-<datalist id="agency_list"></datalist>
-<datalist id="cat_list"></datalist>
 
 <!-- Location permission popup (shown on open when no location saved yet) -->
 <div class="modal" id="locModal">
@@ -862,6 +866,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       <h3 style="margin:0 0 4px; color:#0f172a; font-size:13px;">About FireCard</h3>
       <div id="about_version" style="font-size:12px; color:#0f172a; font-weight:700;"></div>
       <div style="font-size:11px; color:#475569;">© 2026 jellymun · PolyForm Noncommercial License — free for noncommercial use &amp; forks, no selling (see LICENSE)</div>
+      <div style="font-size:11px; color:#475569;">Made with OpenCode/OpenChamber, with MCP servers and skills.</div>
       <div id="about_whatsnew" style="font-size:12px; color:#475569; margin-top:4px; line-height:1.5;"></div>
       <div style="font-size:11px; color:#475569; margin-top:4px;">Full history: CHANGELOG.md in the repo. Prototype — not an official emergency-services system.</div>
     </div>
@@ -907,7 +912,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 /* ==========================================================================
    1. STATE & INDEXEDDB / LOCALSTORAGE PERSISTENCE
    ========================================================================== */
-const APP_VERSION = "0.3.5-dev";
+const APP_VERSION = "0.3.6-dev";
 const APP_WHATS_NEW = [
   "Agency list: NSW RFS first, NSW FRNSW last — plus pick-or-type free text (Police, Ambulance, Media, Essential Services…)",
   "Truck type: full CAT 1–19 list plus pick-or-type free text; disc letter now follows the type",
@@ -916,16 +921,17 @@ const APP_WHATS_NEW = [
   "Operations: Undo button after deleting a division/sector",
   "Large packets (trucks, strike teams, sectors) now transfer as animated multi-frame QR — no more 20,000-character paste jobs",
   "Packets are now compressed (pako, bundled): a full truck fits one QR again, a sector is ~3 frames",
+  "Fixes: Agency/Type dropdowns work on phones (Other… free text), qualification defaults to FF, Chainsaw label, Command lists every truck in a strike team, lenient Ops imports with a Staging sector for unallocated units",
   "IMT manual allocation form (full person entry, specialist skills)",
   "Per-division & per-sector comms plans, carried in starter QRs",
   "Audit trail on the dashboard + email-as-record; rebuilt logistics manifest"
 ];
 
-const QUAL_LABELS = ["Trainee", "FF", "VF", "AF", "CL", "GL", "FO"];
+const QUAL_LABELS = ["Other", "FF", "VF", "AF", "CL", "GL", "FO"];
 const DIET_LABELS = ["None", "Vegetarian", "Vegan", "Gluten Free", "Dairy Free", "Halal/Kosher", "Other"];
 
 const AGENCY_OPTIONS = [["RFS", "NSW RFS"], ["SES", "NSW SES"], ["NPWS", "NPWS"], ["FCNSW", "Forestry"], ["CONTRACT", "Contractor"], ["NSW Police", "NSW Police"], ["NSW Ambulance", "NSW Ambulance"], ["Media", "Media"], ["Essential Services", "Essential Services"], ["FRNSW", "NSW FRNSW"]];
-const QUAL_OPTIONS = [[0, "0 - Trainee"], [1, "1 - FF (Firefighter)"], [2, "2 - VF (Village Firefighter)"], [3, "3 - AF (Advanced Firefighter)"], [4, "4 - CL (Crew Leader)"], [5, "5 - GL (Group Leader)"], [6, "6 - FO (Field Officer)"]];
+const QUAL_OPTIONS = [[0, "0 - Other"], [1, "1 - FF (Firefighter)"], [2, "2 - VF (Village Firefighter)"], [3, "3 - AF (Advanced Firefighter)"], [4, "4 - CL (Crew Leader)"], [5, "5 - GL (Group Leader)"], [6, "6 - FO (Field Officer)"]];
 const BA_OPTIONS = [[0, "Nil"], [1, "SFF (Structural FF)"], [2, "BAO (BA Operator)"]];
 const SAW_OPTIONS = [[0, "Nil"], [1, "TF (Tree Felling)"], [2, "TFT (Trim & Felling)"], [3, "DTF (Dangerous Tree)"]];
 const DIET_OPTIONS = [[0, "None"], [1, "Vegetarian"], [2, "Vegan"], [3, "Gluten Free"], [4, "Dairy Free"], [5, "Halal / Kosher"], [6, "Other"]];
@@ -951,10 +957,42 @@ function fillChips(id, options) {
   box.innerHTML = options.map(([v, l]) => `<div class="chip" data-val="${escHtml(v)}">${escHtml(l)}</div>`).join("");
 }
 
-function fillDatalist(id, options) {
-  const box = document.getElementById(id);
-  if (!box) return;
-  box.innerHTML = options.map(([v, l]) => `<option value="${escHtml(v)}" label="${escHtml(l)}"></option>`).join("");
+/* Pick-or-type fields: a real <select> (datalists are unreliable on mobile
+   browsers) plus an "Other…" option that reveals a free-text companion. */
+const PICK_OTHER = "__other__";
+
+function fillPickSelect(id, options, emptyLabel) {
+  fillSelect(id, options, emptyLabel);
+  const sel = document.getElementById(id);
+  if (sel) sel.innerHTML += `<option value="${PICK_OTHER}">Other…</option>`;
+}
+
+function pickOtherToggle(sel) {
+  const other = document.getElementById(sel.id + "_other");
+  if (other) {
+    other.style.display = sel.value === PICK_OTHER ? "" : "none";
+    if (sel.value === PICK_OTHER) other.focus?.();
+  }
+  return other;
+}
+
+function readPickValue(id) {
+  const sel = document.getElementById(id);
+  if (!sel) return "";
+  if (sel.value === PICK_OTHER) return normAgency(document.getElementById(id + "_other")?.value || "");
+  return normAgency(sel.value);
+}
+
+function setPickValue(id, value, knownOptions, fallback = "") {
+  const sel = document.getElementById(id);
+  const other = document.getElementById(id + "_other");
+  const v = value || fallback;
+  const isKnown = (knownOptions || []).some(([code]) => code === v);
+  if (sel) sel.value = !v ? "" : isKnown ? v : PICK_OTHER;
+  if (other) {
+    other.value = !v || isKnown ? "" : v;
+    other.style.display = !v || isKnown ? "none" : "";
+  }
 }
 
 function normAgency(v) {
@@ -1007,12 +1045,18 @@ function unitTypeCounts(units) {
 }
 
 function populateOptionLists() {
-  fillDatalist("agency_list", AGENCY_OPTIONS);
-  fillDatalist("cat_list", CAT_OPTIONS);
+  fillPickSelect("p_agency", AGENCY_OPTIONS, "Select…");
+  fillPickSelect("m_agency", AGENCY_OPTIONS, "Select…");
+  fillPickSelect("b_agency", AGENCY_OPTIONS, "Select…");
+  fillPickSelect("bt_agency", AGENCY_OPTIONS, "Select…");
+  fillPickSelect("imt_agency", AGENCY_OPTIONS, "Select…");
+  fillPickSelect("t_cat", CAT_OPTIONS);
+  fillPickSelect("bt_cat", CAT_OPTIONS);
   fillSelect("p_qual", QUAL_OPTIONS);
   fillSelect("m_qual", QUAL_OPTIONS);
   fillSelect("b_qual", QUAL_OPTIONS);
   fillSelect("imt_qual", QUAL_OPTIONS);
+  ["m_qual", "b_qual", "imt_qual"].forEach(id => { const s = document.getElementById(id); if (s) s.value = "1"; });
   fillSelect("p_diet", DIET_OPTIONS);
   fillSelect("m_diet", DIET_OPTIONS);
   fillSelect("m_role", ROLE_OPTIONS);
@@ -1031,7 +1075,7 @@ function populateOptionLists() {
 
 function emptyState() {
   return {
-    person: { id: "", name: "", brigade: "", agency: "", qual: 0, lic: [], ba: 0, saw: 0, spec: [], diet: 0, dietNote: "", mobile: "", email: "", ice: "" },
+    person: { id: "", name: "", brigade: "", agency: "", qual: 1, lic: [], ba: 0, saw: 0, spec: [], diet: 0, dietNote: "", mobile: "", email: "", ice: "" },
     truck: {
       callsign: "", agency: "", cat: "CAT1", weight: "", caba: 0, roof: "", req: "", dur: "INST", stId: "",
       comms: [...DEFAULT_COMMS], status: "AVL", task: "", dtgStart: "", shiftHrs: 12, dtgFinish: "",
@@ -1331,7 +1375,7 @@ function readPersonForm(prefix, opts = {}) {
     id: txt("id"),
     name: txt("name"),
     brigade: txt("brigade"),
-    agency: normAgency(el("agency")?.value),
+    agency: readPickValue(prefix + "agency"),
     qual: num("qual"),
     lic: opts.licChips ? getChipValues(opts.licChips) : [],
     ba: derivedBa(spec),
@@ -1394,7 +1438,7 @@ function renderTruckCommandPlan() {
 function updateWeightDisc() {
   const badge = document.getElementById("t_weight_badge");
   if (!badge) return;
-  const cat = document.getElementById("t_cat")?.value || state.truck.cat || "";
+  const cat = readPickValue("t_cat") || state.truck.cat || "";
   const d = discFor(cat, state.truck.weight);
   badge.textContent = d.t;
   badge.style.background = d.bg;
@@ -1420,7 +1464,7 @@ function recalcShiftFinish() {
 
 function syncTruckFromForm() {
   state.truck.callsign = document.getElementById("t_callsign").value.trim();
-  state.truck.cat = normCat(document.getElementById("t_cat").value);
+  state.truck.cat = normCat(readPickValue("t_cat")) || "CAT1";
   state.truck.weight = discFor(state.truck.cat, state.truck.weight).w || state.truck.weight;
   state.truck.caba = parseInt(document.getElementById("t_caba").value || "0", 10);
   state.truck.roof = document.getElementById("t_roof").value.trim();
@@ -2185,6 +2229,9 @@ function renderContainerUnits(container, which) {
         <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">
           ${c.division ? escHtml(c.division) + " → " : ""}${escHtml(c.sector || "Unassigned Sector")} • Comms: ${escHtml(c.comms)}
         </div>
+        <div style="margin-top:6px;">
+          ${subUnits.length ? subUnits.map(u => `<div style="font-size:12px; color:#cbd5e1; padding:3px 0; border-top:1px solid #334155;">${discHtml(u, 20)} <strong>${escHtml(u.callsign)}</strong> (${escHtml(catLabel(u.cat))}) • OIC: ${escHtml((u.crew || []).find(x => x.role === "OIC")?.person?.name || "Unassigned")} • Crew: ${(u.crew || []).length} • Ends: ${escHtml(u.dtgFinish ? new Date(u.dtgFinish).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Not set")}</div>`).join("") : `<div style="font-size:12px; color:var(--muted);">No appliances in this team yet</div>`}
+        </div>
         <div class="btn-row">
           <button class="btn danger sm" onclick="removeSubContainerFromSTL(${idx},'${which}')">✕ Detach</button>
         </div>
@@ -2252,8 +2299,8 @@ function buildTruckFromStrike() {
   const truck = {
     t: "T",
     callsign,
-    agency: normAgency(document.getElementById("bt_agency").value),
-    cat: normCat(document.getElementById("bt_cat").value),
+    agency: readPickValue("bt_agency"),
+    cat: normCat(readPickValue("bt_cat")) || "CAT1",
     weight: document.getElementById("bt_weight").value,
     caba: parseInt(document.getElementById("bt_caba").value || "0", 10) || 0,
     roof: document.getElementById("bt_roof").value.trim(),
@@ -2416,6 +2463,13 @@ function selectOpsTarget(divName, secName) {
   document.getElementById("ops_div").value = divName || "";
   document.getElementById("ops_sec").value = secName || "";
   syncOpsMeta();
+  const secEl = document.getElementById("ops_sec");
+  secEl?.scrollIntoView?.({ block: "nearest" });
+  secEl?.focus?.();
+  if (secEl?.style) {
+    secEl.style.outline = "2px solid #38bdf8";
+    setTimeout(() => { if (secEl.style) secEl.style.outline = ""; }, 1600);
+  }
 }
 
 function selectOpsTargetByIndex(dIdx, sIdx) {
@@ -2646,11 +2700,13 @@ function resolveImportSector(divName, secName) {
 
 function importUnitToOps(truckObj, divName, secName) {
   const alloc = (truckObj && truckObj.alloc) || {};
-  const targetDiv = String(divName !== undefined ? divName : (alloc.division ?? state.ops.division ?? "")).trim();
-  const targetSec = String(secName !== undefined ? secName : (alloc.sector ?? state.ops.sector ?? "")).trim();
+  let targetDiv = String(divName !== undefined ? divName : (alloc.division ?? state.ops.division ?? "")).trim();
+  let targetSec = String(secName !== undefined ? secName : (alloc.sector ?? state.ops.sector ?? "")).trim();
   if (!targetSec) {
-    alert(`Not filed: ${truckObj.callsign} has no sector (packet or Operations). Set a sector, then re-send.`);
-    return false;
+    // No sector anywhere: park it in Staging (created on demand) instead of bouncing the packet.
+    targetDiv = "";
+    targetSec = "Staging";
+    truckObj.alloc = { ...alloc, division: "", sector: "Staging" };
   }
   const sectorObj = ensureOpsSection(targetDiv, targetSec, state.ops.comms);
   if (!sectorObj) return false;
@@ -3420,6 +3476,27 @@ function isValidPerson(pObj) {
   return !!pObj && isNonEmptyString(pObj.id) && isNonEmptyString(pObj.name);
 }
 
+/* Ops imports are lenient: a field packet with a blank container callsign or
+   partial crew entries should still file (sanitised) rather than bounce. */
+function sanitizeOpsPacket(obj) {
+  const cleanCrew = crew => (Array.isArray(crew) ? crew : []).filter(c => c?.person && (isNonEmptyString(c.person.name) || isNonEmptyString(c.person.id))).map(c => {
+    if (!isNonEmptyString(c.person.name)) c.person.name = `Unknown (${c.person.id})`;
+    if (!isNonEmptyString(c.person.id)) c.person.id = "UNKNOWN";
+    return c;
+  });
+  const walk = node => {
+    if (!node || typeof node !== "object") return;
+    if (Array.isArray(node.units)) node.units.forEach(walk);
+    if (Array.isArray(node.containers)) node.containers.forEach(walk);
+    if ("crew" in node) node.crew = cleanCrew(node.crew);
+    if (node.t === "C" && !isNonEmptyString(node.callsign)) {
+      node.callsign = node.sector ? `${node.sector} Sector Leader` : (node.division || "Unnamed container");
+    }
+  };
+  walk(obj);
+  return obj;
+}
+
 function isValidCrew(crew) {
   return crew === undefined || (Array.isArray(crew) && crew.every(c => c && isValidPerson(c.person)));
 }
@@ -3457,6 +3534,7 @@ function processIncomingPayload(raw) {
         alert(`✅ Added ${obj.name} (${obj.brigade}) to Truck roster.`);
       }
     } else if (obj.t === "T") {
+      if (scanContext === "ops") sanitizeOpsPacket(obj);
       if (!isValidTruck(obj)) throw new Error("Invalid truck packet (needs callsign and valid crew).");
       if (scanContext === "ops") {
         const filed = importUnitToOps(obj);
@@ -3489,6 +3567,7 @@ function processIncomingPayload(raw) {
       }
       applyOpsStarterPacket(obj, true);
     } else if (obj.t === "C") {
+      if (scanContext !== "cmd" && scanContext !== "strike") sanitizeOpsPacket(obj);
       if (!isValidContainer(obj)) throw new Error("Invalid command packet (needs callsign and valid crew/units).");
       if (scanContext === "cmd") {
         const attached = importContainerToContainer(obj, state.stl, false);
@@ -3659,22 +3738,26 @@ window.addEventListener("DOMContentLoaded", async () => {
 
   // Hydrate My Card from saved personal settings
   document.getElementById("p_id").value = state.person.id || "";
-  document.getElementById("p_agency").value = state.person.agency || "";
+  setPickValue("p_agency", state.person.agency || "", AGENCY_OPTIONS);
   document.getElementById("p_name").value = state.person.name || "";
   document.getElementById("p_brigade").value = state.person.brigade || "";
-  document.getElementById("p_qual").value = String(state.person.qual || 0);
+  document.getElementById("p_qual").value = String(state.person.qual ?? 1);
   document.getElementById("p_diet").value = String(state.person.diet || 0);
   document.getElementById("p_mobile").value = state.person.mobile || "";
   document.getElementById("p_email").value = state.person.email || "";
   document.getElementById("p_ice").value = state.person.ice || "";
   document.getElementById("p_med").value = state.person.dietNote || "";
   populateOptionLists();
+  // Re-apply select values now the options exist (setting them above was clobbered by populate).
+  setPickValue("p_agency", state.person.agency || "", AGENCY_OPTIONS);
+  document.getElementById("p_qual").value = String(state.person.qual ?? 1);
+  document.getElementById("p_diet").value = String(state.person.diet || 0);
   initChips("p_lic_chips", state.person.lic);
   initChips("p_spec_chips", [...skillSet(state.person)]);
 
   // Hydrate Truck Card from saved settings
   document.getElementById("t_callsign").value = state.truck.callsign || "";
-  document.getElementById("t_cat").value = state.truck.cat || "CAT1";
+  setPickValue("t_cat", state.truck.cat || "", CAT_OPTIONS, "CAT1");
   document.getElementById("t_caba").value = String(state.truck.caba || 0);
   document.getElementById("t_roof").value = state.truck.roof || "";
   document.getElementById("t_dur").value = state.truck.dur || "INST";
