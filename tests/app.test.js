@@ -53,6 +53,11 @@ globalThis.document = {
   querySelector: () => null
 };
 
+const pakoCode = scripts.find(s => s.includes("pako 2.1.0"));
+assert.ok(pakoCode, "bundled pako block not found in OM_TCard.html");
+vm.runInThisContext(pakoCode);
+assert.strictEqual(typeof globalThis.pako?.deflate, "function", "pako did not load");
+
 vm.runInThisContext(code + `
 ;globalThis.__api = {
   encodePacket, decodePacket, isValidContainer, collectActiveUnitsFromContainer,
@@ -65,6 +70,9 @@ vm.runInThisContext(code + `
   processIncomingPayload, openScanner, fetchCurrentWeather, renderTruckRoster,
   hasSkill, allocateManualIMT, toggleAuditHistory, moveOpsUnit, setOpsUnitField, setOpsSectorStatus,
   setOpsDivisionComms, setOpsSectorComms, emailAuditTrail, generateReport,
+  normAgency, normCat, catLabel, discFor, discHtml, unitTypeCounts, updateWeightDisc, syncTruckFromForm,
+  toggleMenuTab, applyTabVisibility, undoRemoveOpsSection, removeOpsDivision, removeOpsSector, switchView,
+  splitPacketFrames, parsePacketFrame, addPacketFrame,
   APP_VERSION, APP_WHATS_NEW, openMenuModal, closeMenuModal,
   addManualCrew, addBuiltCrew, removeBuiltCrew, buildTruckFromStrike, renderBuiltCrew, toggleSection,
   showLocationPopup, skipLocationPopup, useManualLocation, useMyLocationFromPopup, storedCoords,
@@ -484,6 +492,112 @@ const S = () => api.state();
   assert.ok(String(globalThis.location.href).startsWith("mailto:"));
   assert.ok(String(globalThis.location.href).includes("Manual%20Log"));
   console.log("ops comms/logistics/audit OK");
+
+  // Agency/cat free text: normalization, disc derivation, dashboard glance
+  assert.strictEqual(api.normAgency("  NSW   Police "), "NSW Police");
+  assert.strictEqual(api.normCat("cat 1"), "CAT1");
+  assert.strictEqual(api.normCat("  Ambulance "), "Ambulance");
+  assert.strictEqual(api.catLabel("CAT13"), "Bulk Water");
+  assert.strictEqual(api.catLabel("CAT12"), "CAT 12 Pers. Carrier");
+  assert.strictEqual(api.discFor("CAT7").t, "L");
+  assert.strictEqual(api.discFor("CAT1").w, "H");
+  assert.strictEqual(api.discFor("CAT11").t, "11");
+  assert.strictEqual(api.discFor("OTHER", "M").t, "M");
+  assert.strictEqual(api.discFor("HELI").t, "HELI");
+  assert.ok(api.discHtml({ cat: "BULK", crew: [] }).includes("BW"));
+  el("t_cat").value = "CAT9";
+  api.updateWeightDisc();
+  assert.strictEqual(el("t_weight_badge").textContent, "MU");
+  el("t_cat").value = "cat 11"; el("t_status").value = "AVL";
+  api.syncTruckFromForm();
+  assert.strictEqual(S().truck.cat, "CAT11");
+  S().ops.divisions = [{ name: "North Division", comms: "", sectors: [{ name: "Gold", status: "", comms: "", units: [
+    { callsign: "GLANCE 1A", agency: "RFS", cat: "CAT1", status: "ALC", crew: [{ role: "OIC", person: { id: "1", name: "A" } }, { role: "CREW", person: { id: "2", name: "B" } }] },
+    { callsign: "GLANCE 2A", agency: "NSW Police", cat: "BULK", status: "AVL", crew: [{ role: "OIC", person: { id: "3", name: "C" } }] }
+  ], containers: [] }] }];
+  S().ops.directSectors = [];
+  api.renderOpsDashboard();
+  assert.ok(el("aiims_tree").innerHTML.includes("2 Unit(s) • 3 Pax"), "sector Pax total missing");
+  assert.ok(el("aiims_tree").innerHTML.includes("Types: Bulk Water ×1 · CAT 1 ×1"), "sector type counts missing");
+  assert.ok(el("aiims_tree").innerHTML.includes("GLANCE 1A") && el("aiims_tree").innerHTML.includes("(CAT 1)"), "unit friendly type missing");
+  console.log("agency/cat/disc/dashboard glance OK");
+
+  // Menu tab toggles: off by default, persist, disabling the active tab bounces to My Card
+  S().ui = { showCommand: false, showOps: false };
+  api.applyTabVisibility();
+  assert.strictEqual(el("navCommand").style.display, "none");
+  assert.strictEqual(el("navOps").style.display, "none");
+  api.toggleMenuTab("showCommand", true);
+  assert.strictEqual(S().ui.showCommand, true);
+  assert.notStrictEqual(el("navCommand").style.display, "none");
+  api.toggleMenuTab("showOps", true);
+  assert.notStrictEqual(el("navOps").style.display, "none");
+  api.openMenuModal();
+  assert.strictEqual(el("setShowCommand").checked, true);
+  assert.strictEqual(el("setShowOps").checked, true);
+  api.closeMenuModal();
+  el("view-ops").classList.add("active");
+  api.toggleMenuTab("showOps", false);
+  assert.strictEqual(el("navOps").style.display, "none");
+  assert.ok(el("view-person").classList.contains("active"), "disabling active Ops tab should bounce to My Card");
+  api.toggleMenuTab("showCommand", false);
+
+  // Undo delete: sector then division restore with contents intact
+  S().ops.divisions = [{ name: "DelDiv", comms: "", sectors: [{ name: "DelSec", comms: "", units: [{ callsign: "UNDO 1A", crew: [{ role: "CREW", person: { id: "1", name: "U" } }] }], containers: [] }] }];
+  S().ops.directSectors = [{ name: "KeepSec", comms: "", units: [], containers: [] }];
+  api.removeOpsSector(-1, 0);
+  assert.strictEqual(S().ops.directSectors.length, 0);
+  assert.notStrictEqual(el("undoDeleteBtn").style.display, "none", "undo button should show");
+  api.undoRemoveOpsSection();
+  assert.strictEqual(S().ops.directSectors[0].name, "KeepSec");
+  assert.strictEqual(el("undoDeleteBtn").style.display, "none");
+  api.removeOpsDivision(0);
+  assert.strictEqual(S().ops.divisions.length, 0);
+  api.undoRemoveOpsSection();
+  assert.strictEqual(S().ops.divisions[0].name, "DelDiv");
+  assert.strictEqual(S().ops.divisions[0].sectors[0].units[0].callsign, "UNDO 1A");
+  console.log("menu toggles + undo delete OK");
+
+  // Multi-frame QR: sector-sized packet slices, feeds out of order + duplicate, reassembles exactly
+  const bigPacket = "FC1:" + "AbC+/=xYz09".repeat(1900) + ":SIG4";
+  const frames = api.splitPacketFrames(bigPacket);
+  assert.strictEqual(frames.length, Math.ceil(bigPacket.length / 800));
+  assert.ok(frames.every(f => f.startsWith("FC1M|") && f.length < 900), "frame shape/size wrong");
+  let mfResult = null;
+  [...frames].reverse().forEach(f => { mfResult = api.addPacketFrame(f); });
+  api.addPacketFrame(frames[0]); // duplicate after complete starts fresh state, harmless
+  assert.ok(mfResult.done, "frames never completed");
+  assert.strictEqual(mfResult.payload, bigPacket);
+  assert.strictEqual(api.parsePacketFrame("FC1:abc:def"), null);
+  assert.strictEqual(api.parsePacketFrame("FC1M|only-one-field"), null);
+  const singleFrames = api.splitPacketFrames("FC1:abc:def");
+  const singleResult = api.addPacketFrame(singleFrames[0]);
+  assert.ok(singleResult.done && singleResult.payload === "FC1:abc:def");
+  const realTruck = api.encodePacket({ t: "T", callsign: "BIGQR 1A", crew: Array.from({ length: 6 }, (_, i) => ({ role: i ? "CREW" : "OIC", person: { id: "9000" + i, name: "Frame Person " + i, brigade: "Testvale", agency: "RFS", qual: 3, lic: [], ba: 0, saw: 0, spec: ["RAFT"], diet: 0, dietNote: "", mobile: "040000000" + i } })) });
+  let realResult = null;
+  api.splitPacketFrames(realTruck).forEach(f => { realResult = api.addPacketFrame(f); });
+  assert.ok(realResult.done);
+  assert.strictEqual(api.decodePacket(realResult.payload).callsign, "BIGQR 1A");
+  console.log("multi-frame QR OK (" + frames.length + " frames for " + bigPacket.length + " chars)");
+
+  // Paste path: a lone frame reports progress, completing frames import
+  el("pasteInput").value = frames[0];
+  alerts.length = 0;
+  api.processIncomingPayload(frames[0]);
+  assert.ok(alerts.some(a => a.includes("Multi-frame QR: received 1/")), "paste frame progress missing");
+  for (const f of frames.slice(1, -1)) api.processIncomingPayload(f);
+  alerts.length = 0;
+  api.processIncomingPayload(frames[frames.length - 1]);
+  assert.ok(alerts.some(a => a.includes("signature") || a.includes("Malformed") || a.includes("packet")), "completed frame packet should reach import path");
+
+  // Compression: people stay FC1 (old-install compat), large trucks go FC2 and shrink under one QR
+  const personPkt = api.encodePacket({ t: "P", id: "31337", name: "Small Person" });
+  assert.ok(personPkt.startsWith("FC1:"), "person packet should stay FC1: " + personPkt.slice(0, 20));
+  const bigTruckPkt = api.encodePacket({ t: "T", callsign: "COMP 1A", crew: Array.from({ length: 6 }, (_, i) => ({ role: i ? "CREW" : "OIC", person: { id: "8000" + i, name: "Compression Person " + i, brigade: "Testvale", agency: "RFS", qual: 3, lic: [], ba: 0, saw: 0, spec: ["RAFT"], diet: 0, dietNote: "", mobile: "040000001" + i } })) });
+  assert.ok(bigTruckPkt.startsWith("FC2:"), "large truck packet should be FC2: " + bigTruckPkt.slice(0, 20));
+  assert.ok(bigTruckPkt.length < 1800, "compressed truck should fit one QR, got " + bigTruckPkt.length);
+  assert.strictEqual(api.decodePacket(bigTruckPkt).callsign, "COMP 1A");
+  console.log("compression FC1/FC2 OK (truck packet " + bigTruckPkt.length + " chars)");
 
   // 1: boot hydrates My Card (and truck) from saved state, not page defaults
   S().person.id = "999001";

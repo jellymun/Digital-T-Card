@@ -2,11 +2,24 @@ TEST PACKETS FOR OM_TCard.html -- all names/units are fake test fixtures.
 
 Incident: TEST-INC-001   Key: test-key-884
 
+HOW TO USE (scan path -- easiest, no cut-and-paste):
+  Open ../test-data.html on a screen (also linked from the index.html
+  landing page), open the app scanner on the phone (Scan button on the
+  relevant tab), tap Show QR on ONE row -- only that packet's QR is
+  shown, in an app-style modal -- and scan it. Big packets cycle as
+  animated multi-frame QR in the modal -- keep the phone scanner on
+  screen until it reports completion.
+
+PEOPLE (people/*.txt -- 20 standalone My Card packets, members 900053+):
+  Scan a person QR at the Truck tab (Scan Crew QR) to add them to a
+  roster, or at an Operations IMT slot (Scan Person) to allocate them.
+  These people are not in any truck packet -- mix and match freely.
+
 HOW TO USE (paste path -- works on the same phone/browser):
   Open the scanner on the relevant tab (Scan button), paste the whole
-  contents of a .txt file into "Paste FC1:... packet", tap Import Packet.
+  contents of a .txt file into "Paste FC1:/FC2: packet", tap Import Packet.
   Paste a STARTER first so the phone adopts the test key and later packets
-  verify without the signature warning.
+  verify without the signature warning. (Or scan the starter QR first.)
 
 SCENARIO A -- downward flow (starter -> strike -> command):
   1. Command tab scanner (cmd): paste starters/starter-gold-sector.txt

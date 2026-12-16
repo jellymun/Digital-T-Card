@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<!-- GENERATED FILE: test-data.html is built by generate_test_data.py from this
+     template (packets embedded, QRCode lib copied from OM_TCard.html).
+     Edit the template, not the generated page. All packets are fake test data.
+     Interface mirrors OM_TCard.html (header, bottom tab nav, panels, QR modal)
+     so testers already know where things are. No QR is rendered until a row's
+     "Show QR" is tapped — exactly one code on screen at a time to scan. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#b91c1c" />
+<title>FireCard Test Data — QR Sheet</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>" />
+<style>
+  /* Copied in spirit from OM_TCard.html so the test sheet feels like the app:
+     same palette, header, bottom nav, panels, buttons and QR modal. */
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-alt: #334155;
+    --border: #475569;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --red: #dc2626;
+    --red-dark: #991b1b;
+    --amber: #d97706;
+    --green: #16a34a;
+    --blue: #2563eb;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 78px; }
+
+  /* Header (same as app) */
+  header {
+    background: linear-gradient(135deg, #991b1b, #dc2626);
+    padding: 12px 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 40; box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  }
+  header h1 { margin: 0; font-size: 16px; letter-spacing: 0.4px; }
+  .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; font-weight: 700; background: rgba(0,0,0,0.35); }
+  .badge.ok { background: #15803d; color: #fff; }
+  .badge.warn { background: #b45309; color: #fff; }
+
+  /* Bottom Nav (same as app) */
+  nav {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
+    background: #020617; border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 1fr); z-index: 50;
+  }
+  nav button {
+    background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    cursor: pointer;
+  }
+  nav button.active { color: #fff; background: #1e293b; border-top: 3px solid var(--red); }
+  nav button span.ico { font-size: 18px; }
+
+  /* Layout & Cards (same as app) */
+  main { max-width: 760px; margin: 0 auto; padding: 12px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .panel {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; margin-bottom: 12px;
+  }
+  .panel h2 { margin: 0 0 10px 0; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+  .panel h3 { margin: 12px 0 6px 0; font-size: 13px; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.5px; }
+  .panel p.note { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+
+  .unit-card {
+    background: #0f172a; border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px; margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .unit-card.selected { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
+  .unit-card .ttl { font-size: 14px; font-weight: 700; }
+  .unit-card .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .unit-card .meta { font-size: 11px; color: var(--muted); font-family: monospace; margin-top: 2px; word-break: break-all; }
+
+  /* Forms & Buttons (same as app) */
+  input, select, textarea {
+    width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border);
+    background: #0f172a; color: #fff; font-size: 14px;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .btn {
+    padding: 9px 12px; border-radius: 7px; border: none; font-weight: 700; font-size: 13px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; color: #fff; background: var(--surface-alt);
+    text-decoration: none;
+  }
+  .btn.primary { background: var(--blue); }
+  .btn.success { background: var(--green); }
+  .btn.danger { background: var(--red); }
+  .btn.amber { background: var(--amber); }
+  .btn.sm { padding: 7px 10px; font-size: 12px; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+    outline: 2px solid #38bdf8; outline-offset: 1px;
+  }
+
+  /* Modal (QR Display) — same as app */
+  .modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 100;
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal.open { display: flex; }
+  .modal-box {
+    background: #fff; color: #0f172a; border-radius: 12px; padding: 16px;
+    width: 100%; max-width: 440px; text-align: center;
+    max-height: calc(100vh - 28px); overflow-y: auto;
+  }
+  #qrTarget { display: flex; justify-content: center; padding: 14px; background: #fff; margin: 10px 0; }
+  #qrTarget canvas, #qrTarget img, #qrTarget table { width: 100% !important; height: auto !important; }
+  .wire-box {
+    width: 100%; font-family: monospace; font-size: 11px; background: #f1f5f9;
+    color: #0f172a; border: 1px solid #94a3b8; padding: 6px; border-radius: 6px; margin-top: 6px;
+  }
+  .filter-row { display: none; } /* filter lives in the always-visible panel; class kept for parity */
+  footer { text-align: center; color: var(--muted); font-size: 11px; padding: 0 14px 8px; }
+  @media (max-width: 420px) {
+    nav button { font-size: 10px; }
+    header h1 { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🔥 FIRECARD</h1>
+    <div style="font-size:11px; opacity:0.9;">Test QR Sheet · TEST-INC-001</div>
+  </div>
+  <div style="display:flex; gap:6px; align-items:center;">
+    <a class="badge" href="index.html" style="text-decoration:none; color:#fff;">⌂ Landing</a>
+    <a class="btn sm" href="OM_TCard.html" aria-label="Open the app">🚒 App</a>
+  </div>
+</header>
+
+<main>
+  <div class="panel">
+    <h2><span>How to scan</span><span class="badge warn">TEST DATA</span></h2>
+    <p class="note" style="margin-bottom:8px;">Only the selected packet's QR is ever shown — tap <strong>Show QR</strong> on one row, scan it with the app, close, repeat. No other codes on screen for the camera to grab by mistake.</p>
+    <p class="note" style="margin:0;">Order: scan a <strong>starter</strong> first (Command tab below) so the phone adopts the test key. Then people at Truck / IMT slots, trucks at Strike. Strike/sector/division packets are too large for one QR — their modal gives copy-paste text instead, like the app.</p>
+    <div style="margin-top:10px;">
+      <label style="display:block; font-size:11px; font-weight:700; margin-bottom:3px; opacity:0.85;">Filter packets</label>
+      <input id="filter" type="search" placeholder="e.g. NORTHVALE 3A, GOLD, a person's name…" autocomplete="off" />
+    </div>
+  </div>
+
+  <section id="view-person" class="view active"></section>
+  <section id="view-truck" class="view"></section>
+  <section id="view-strike" class="view"></section>
+  <section id="view-stl" class="view"></section>
+  <section id="view-ops" class="view"></section>
+</main>
+
+<footer>All names/units are fake test fixtures — not for operational use.<br/>Generated by <a href="test-data/generate_test_data.py" style="color:var(--muted);">test-data/generate_test_data.py</a> · Scenarios in <a href="test-data/START-HERE.txt" style="color:var(--muted);">START-HERE.txt</a></footer>
+
+<nav>
+  <button class="active" onclick="switchView('person', this)"><span class="ico">👤</span>My Card</button>
+  <button onclick="switchView('truck', this)"><span class="ico">🚒</span>Truck Card</button>
+  <button onclick="switchView('strike', this)"><span class="ico">📡</span>Strike</button>
+  <button onclick="switchView('stl', this)"><span class="ico">🎖️</span>Command</button>
+  <button onclick="switchView('ops', this)"><span class="ico">🧭</span>Operations</button>
+</nav>
+
+<!-- QR Display Modal (same as app) -->
+<div class="modal" id="qrModal">
+  <div class="modal-box">
+    <h3 id="modalTitle" style="margin:0; color:#0f172a;">QR Code</h3>
+    <p id="modalSub" style="font-size:12px; color:#475569; margin:4px 0;"></p>
+    <div id="qrDisplayArea">
+      <div id="qrTarget"></div>
+      <div id="qrFrameInfo" style="font-size:12px; color:#334155; margin:6px 0;"></div>
+      <div style="font-size:11px; color:#475569;">Copyable SMS / Paste String (HMAC Signed):</div>
+      <textarea id="wireText" class="wire-box" rows="3" readonly></textarea>
+      <div class="btn-row" style="justify-content:center;">
+        <button class="btn primary sm" id="copyBtn" type="button">⧉ Copy Text</button>
+        <a class="btn sm" id="txtLink" href="#">Open .txt</a>
+      </div>
+    </div>
+    <div class="btn-row" style="justify-content:center; margin-top:12px;">
+      <button class="btn danger" id="closeBtn" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+__QR_LIB__
+</script>
+<script>
+"use strict";
+const PACKETS = __PACKETS_JSON__;
+// Same tabs/view ids as OM_TCard.html. Groups map test packets onto the
+// tab where the app scans them in.
+const VIEWS = [
+  { id: "person", groups: ["people"], title: "Test People — My Card QRs", badge: "20 people",
+    note: "Scan at the Truck tab (📷 Scan Crew QR) to join a roster, or into an Operations IMT slot (Scan Person). Fake people — mix them into any truck crew." },
+  { id: "truck", groups: ["trucks"], title: "Truck T-Card QRs", badge: "13 trucks",
+    note: "Scan at the Strike tab scanner to build a strike team truck-by-truck, or at Operations to file them under Gold." },
+  { id: "strike", groups: ["strike"], title: "Strike Team Packets", badge: "animated QR",
+    note: "Too large for a single QR — Show QR cycles animated multi-frame QR (scan with the app scanner and hold still), exactly like a big export in the app. Or scan the trucks individually above." },
+  { id: "stl", groups: ["starters"], title: "Operations Starters", badge: "scan first",
+    note: "Scan one FIRST at the Command tab scanner (cmd) so the phone adopts the test key (test-key-884), then everything else verifies." },
+  { id: "ops", groups: ["sector", "division"], title: "Sector & Division Packets", badge: "animated QR",
+    note: "Too large for a single QR — Show QR cycles animated multi-frame QR at the Operations scanner; keep the camera on screen until it completes (sectors/divisions take a few loops)." },
+];
+const GROUP_TITLES = { sector: "Sector", division: "Division" };
+const MAX_QR_CHARS = 2953; // single-byte QR ceiling at L; past this the app shows text too
+
+function switchView(id, btn) {
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + id));
+  document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+}
+
+// Strongest error-correction level first (mirror app uses M, <1800 chars).
+// The bundled lib fails outright at some high type/level combos, so fall
+// back toward L on error instead of giving up on the packet.
+function levelsFor(len) {
+  const L = QRCode.CorrectLevel.L, M = QRCode.CorrectLevel.M, H = QRCode.CorrectLevel.H;
+  if (len <= 1273) return [H, M, L];
+  if (len <= 1800) return [M, L];
+  return [L];
+}
+function renderQR(el, packet) {
+  let lastErr = null;
+  for (const lvl of levelsFor(packet.length)) {
+    try {
+      new QRCode(el, { text: packet, width: 880, height: 880, correctLevel: lvl });
+      return;
+    } catch (e) { lastErr = e; el.innerHTML = ""; }
+  }
+  throw lastErr;
+}
+
+let currentPacket = "";
+let selectedRow = null;
+let qrAnimTimer = null;
+function stopQrAnimation() { if (qrAnimTimer) { clearInterval(qrAnimTimer); qrAnimTimer = null; } }
+// Mirror of the app's multi-frame slicing (FC1M|id|idx|total|chunk).
+function splitPacketFrames(payload, size = 800) {
+  let h = 5381;
+  for (let i = 0; i < payload.length; i++) h = ((h * 33) ^ payload.charCodeAt(i)) >>> 0;
+  const id = h.toString(16).padStart(8, "0") + payload.length.toString(36);
+  const total = Math.max(1, Math.ceil(payload.length / size));
+  const frames = [];
+  for (let i = 0; i < total; i++) frames.push(`FC1M|${id}|${i}|${total}|${payload.slice(i * size, (i + 1) * size)}`);
+  return frames;
+}
+function openQR(p, rowEl) {
+  stopQrAnimation();
+  if (selectedRow) selectedRow.classList.remove("selected");
+  selectedRow = rowEl || null;
+  if (selectedRow) selectedRow.classList.add("selected");
+  currentPacket = p.packet;
+  document.getElementById("modalTitle").textContent = p.title;
+  document.getElementById("modalSub").textContent = (p.sub ? p.sub + " · " : "") + p.target;
+  document.getElementById("wireText").value = p.packet;
+  document.getElementById("txtLink").href = p.file;
+  const target = document.getElementById("qrTarget");
+  target.innerHTML = "";
+  const frameInfo = document.getElementById("qrFrameInfo");
+  if (frameInfo) frameInfo.textContent = "";
+  let shown = false;
+  if (p.packet.length >= 1800) {
+    // Animated multi-frame QR, mirroring the app sender.
+    const frames = splitPacketFrames(p.packet);
+    let idx = 0;
+    const showFrame = () => {
+      target.innerHTML = "";
+      try { renderQR(target, frames[idx]); } catch (e) { target.innerHTML = `<div style="padding:20px; font-size:12px;">Frame failed to render — copy the packet text below and paste it into the app scanner.</div>`; stopQrAnimation(); return; }
+      if (frameInfo) frameInfo.textContent = `📡 Animated QR — frame ${idx + 1}/${frames.length}, looping (${p.packet.length.toLocaleString()} chars total). Keep the phone scanner on this screen until it completes.`;
+      idx = (idx + 1) % frames.length;
+    };
+    showFrame();
+    qrAnimTimer = setInterval(showFrame, 800);
+    shown = true;
+  } else if (p.packet.length <= MAX_QR_CHARS) {
+    try { renderQR(target, p.packet); shown = true; } catch (e) { /* fall through to text message */ }
+  }
+  if (!shown) {
+    target.innerHTML = `<div style="padding:20px; font-size:12px;">Payload too large for one QR (${p.packet.length.toLocaleString()} chars) — copy the packet text below and paste it into the app scanner.</div>`;
+  }
+  document.getElementById("qrModal").classList.add("open");
+}
+function closeQR() { stopQrAnimation(); document.getElementById("qrModal").classList.remove("open"); }
+document.getElementById("closeBtn").addEventListener("click", closeQR);
+document.getElementById("qrModal").addEventListener("click", e => { if (e.target.id === "qrModal") closeQR(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeQR(); });
+document.getElementById("copyBtn").addEventListener("click", function () {
+  const done = () => { const b = this; const old = b.textContent; b.textContent = "✓ Copied"; setTimeout(() => { b.textContent = old; }, 1800); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(currentPacket).then(done, () => fallbackCopy(done));
+  } else fallbackCopy(done);
+});
+function fallbackCopy(done) {
+  const ta = document.getElementById("wireText");
+  ta.focus(); ta.select();
+  try { document.execCommand("copy"); } catch (e) { /* manual copy from the textarea */ }
+  done();
+}
+
+// Build one panel per view, rows listed — no QR exists on the page until
+// a row's Show QR opens the modal above.
+for (const v of VIEWS) {
+  const host = document.getElementById("view-" + v.id);
+  const panel = document.createElement("div");
+  panel.className = "panel";
+  const h2 = document.createElement("h2");
+  const ttl = document.createElement("span"); ttl.textContent = v.title;
+  const bd = document.createElement("span"); bd.className = "badge ok"; bd.textContent = v.badge;
+  h2.append(ttl, bd);
+  const note = document.createElement("p"); note.className = "note"; note.textContent = v.note;
+  panel.append(h2, note);
+  host.append(panel);
+
+  for (const group of v.groups) {
+    const items = PACKETS.filter(p => p.group === group);
+    if (!items.length) continue;
+    if (v.groups.length > 1) {
+      const h3 = document.createElement("h3");
+      h3.textContent = GROUP_TITLES[group] || group;
+      panel.append(h3);
+    }
+    for (const p of items) {
+      const row = document.createElement("div");
+      row.className = "unit-card";
+      row.dataset.search = (p.title + " " + (p.sub || "") + " " + p.file).toLowerCase();
+      const info = document.createElement("div");
+      const t = document.createElement("div"); t.className = "ttl"; t.textContent = p.title;
+      const s = document.createElement("div"); s.className = "sub"; s.textContent = p.sub || "";
+      const m = document.createElement("div"); m.className = "meta";
+      m.textContent = p.target + " · " + p.packet.length.toLocaleString() + " chars · " + p.file;
+      info.append(t, s, m);
+      const actions = document.createElement("div");
+      actions.className = "btn-row"; actions.style.marginTop = "0";
+      const show = document.createElement("button");
+      show.type = "button"; show.className = "btn primary sm"; show.textContent = "▦ Show QR";
+      show.addEventListener("click", () => openQR(p, row));
+      const txt = document.createElement("a");
+      txt.className = "btn sm"; txt.href = p.file; txt.textContent = "Open .txt";
+      actions.append(show, txt);
+      row.append(info, actions);
+      panel.append(row);
+    }
+  }
+}
+
+document.getElementById("filter").addEventListener("input", e => {
+  const q = e.target.value.trim().toLowerCase();
+  document.querySelectorAll(".unit-card").forEach(c => {
+    c.style.display = (!q || c.dataset.search.includes(q)) ? "" : "none";
+  });
+});
+</script>
+</body>
+</html>

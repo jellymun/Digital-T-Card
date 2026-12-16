@@ -1,6 +1,7 @@
 # FireCard — TODO / Next Work
 
-Captured from raw context notes (2026-12-15). Nothing here is done yet.
+Captured from raw context notes (2026-12-15). Updated 2026-12-16: §§1–4
+shipped; only the deliberately deferred Sec.44/PII item remains open.
 All items are in the single app file `OM_TCard.html` unless noted.
 
 How to use: tick `- [x]` as each item ships, then move it to `CHANGELOG.md`
@@ -15,12 +16,12 @@ don't guess.
 ### Qualifications (highest qualification)
 New list, in order:
 
-- [ ] Firefighter (FF)
-- [ ] Village Firefighter (VF)
-- [ ] Advanced Firefighter (AF)
-- [ ] Crew Leader (CL)
-- [ ] Group Leader (GL)
-- [ ] Field Officer (FO)
+- [x] Firefighter (FF)
+- [x] Village Firefighter (VF)
+- [x] Advanced Firefighter (AF)
+- [x] Crew Leader (CL)
+- [x] Group Leader (GL)
+- [x] Field Officer (FO)
 
 Current state: `0 Trainee, 1 BF, 2 VF, 3 AF, 4 CL, 5 GL` in three selects
 (`#p_qual` My Card, `#m_qual` manual crew, `#b_qual` Build-a-Truck crew)
@@ -183,8 +184,10 @@ Current state (verified in code):
       will be lost (sector/division count, appliance count, crew count).
 - [x] **Decision:** allow after explicit count confirm (implemented in the audit fixes) — blocking deletion entirely was rejected as friction; the confirm names appliance/crew counts. Undo/soft-delete still open below.
 
-- [ ] Ideally: undo / soft-delete instead of instant splice. At minimum,
-      no silent data loss path may remain.
+- [x] Undo implemented: deleting a division/sector snapshots it and an
+      "↩ Undo delete" button appears in the Generated Sections header
+      (single-level, in-memory — lost on page reload; upgrade to a
+      persisted trash only if multi-delete recovery is ever needed).
 
 ### "📜 Allocation History (audit trail)" — manage the noise
 Current state: capped at the last 200 entries (`addAuditEntry`), but
@@ -199,14 +202,64 @@ IMT panel. On a big job that's a wall of text pushing everything down.
 
 ---
 
+## 4. Agency free text, truck types, dashboard glance (added 2026-12-16)
+
+- [x] Agency is pick-or-type (datalist) on My Card, manual crew, built
+      crew/truck and IMT manual form: NSW Police, NSW Ambulance, Media,
+      Essential Services added to the existing six; anything else can be
+      typed. Whitespace normalised on save; dedupe keys collapse spaces.
+- [x] Truck category expanded to the full T-Card set (CAT 1–19 incl.
+      Pumper 10/11, Personnel Carrier 12, Bulk Water 13, Command 16,
+      Comms 19, Dozer, Grader, Helicopter, Fixed Wing, Other) as
+      pick-or-type; existing codes (`BULK`, `CMD`, `DOZER`) kept.
+      No AWD/4x2 slash (decided: doesn't add value at this stage).
+- [x] Truck disc letter derives from type (H/M/L/MU/10/11/PC/BW/C/19/D/G/
+      HELI/FW); colour is decoration only, never the sole cue.
+      Manual H/M/L only survives as fallback for Other/custom types.
+- [x] AIIMS dashboard: sector + division headers show Pax totals and
+      unit-type counts; Ops sector rows show Pax; unit rows show mini
+      disc + friendly type label.
+- [x] Command/Operations tabs hidden by default for a firefighter,
+      enabled via persistent toggles in the ☰ menu (Functions). Defaults
+      adopted: off for everyone (existing Command/Ops users turn them on
+      once from the menu); disabling the active tab bounces to My Card;
+      hiding never deletes saved data. Prefs live in `state.ui`, reset by
+      Clear-all like everything else except My Card.
+
+## 5. Data bigger than one QR (added 2026-12-16)
+
+Measured against `test-data/`: people/starters fit one QR, but 8 of 11
+trucks are 2.0–2.4k chars, strike teams 5.3–9.4k, sector 21k, division
+22.9k — all paste-only under the old <1800-char single-QR limit.
+
+- [x] Animated multi-frame QR (the blueprint §6.2 plan): packets
+      ≥1800 chars are sliced into 800-char `FC1M|id|idx|total|chunk`
+      frames cycled at 800ms on the sender; the scanner accumulates
+      frames in any order (duplicates ignored), updates progress, and
+      reassembles — the existing HMAC verifies the joined packet.
+      Frames can also be pasted individually. Full-packet paste/SMS
+      remains as fallback. Test QR sheet (`test-data.html`, generated
+      from `test-data/test-data.template.html`) mirrors the sender.
+- [x] Compression (decided: pako bundled inline, synchronous — the
+      blueprint's original design): large non-person packets emit
+      `FC2:` deflated packets (truck ~860 chars = 1 QR, strike ~1,488 =
+      1 QR, sector ~2,392 = 3 frames, division ~2,520 = 4 frames).
+      People/starters/small packets stay `FC1:` for old-install compat;
+      `FC1:`/`RFS1:` decode forever. Python generator mirrors it
+      (zlib) and fixtures regenerated.
+- [ ] Field-check frame size/speed phone-to-phone (800 chars @ 260px,
+      800ms cycle): if scans miss frames in glare/distance, drop chunk
+      size to ~600 or slow the cycle. Logic is tested; optics aren't.
+      (Less critical post-compression: most transfers are now 1 QR.)
+
 ## Deferred (removed from UI for now — revisit later)
 
 - [ ] End-of-Shift Sec.44 Audit report + +24h PII Wipe buttons were removed
   from Operations ("can go for now, problem for another day", 2026-12-15).
   Dormant code retained (`generateReport('AUDIT')` branch and
   `runPrivacyPurge24h()`). Redesign the end-of-shift/purge UX properly,
-  then re-add buttons.
-- [ ] Undo/soft-delete for section deletion still open (see §3 delete guards).
+  then re-add buttons. (Kept deferred deliberately on 2026-12-16 review —
+  the dormant-code redesign is a separate job, not a quick button restore.)
 
 ## Suggested order
 
@@ -223,9 +276,12 @@ IMT panel. On a big job that's a wall of text pushing everything down.
 
 ## Release checklist (when items ship)
 
-- [ ] Bump `APP_VERSION` / `APP_WHATS_NEW` in `OM_TCard.html`.
-- [ ] Move shipped items into `CHANGELOG.md` [Unreleased]; bump `CACHE` in
-      `sw.js`; commit + tag.
-- [ ] Regenerate `test-data/` packets if person/truck/status fields changed
+- [x] Bump `APP_VERSION` / `APP_WHATS_NEW` in `OM_TCard.html` (per change,
+      per repo rule — currently `0.3.3-dev`).
+- [x] Move shipped items into `CHANGELOG.md` [Unreleased]. `CACHE` in
+      `sw.js` bumped only when `sw.js`/precached core list changes.
+- [ ] Commit + tag at release time.
+- [ ] Regenerate `test-data/` packets only if packet fields change
       (`python test-data/generate_test_data.py`) and smoke-test an old
-      packet import from the previous version.
+      packet import from the previous version. (Latest rounds changed no
+      packet fields — `packets.test.js` passes against existing fixtures.)

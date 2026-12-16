@@ -37,6 +37,11 @@ function el(id) {
 }
 globalThis.document = { getElementById: el, querySelectorAll: () => [], querySelector: () => null };
 
+const pakoCode = scripts.find(s => s.includes("pako 2.1.0"));
+assert.ok(pakoCode, "bundled pako block not found in OM_TCard.html");
+vm.runInThisContext(pakoCode);
+assert.strictEqual(typeof globalThis.pako?.deflate, "function", "pako did not load");
+
 vm.runInThisContext(code + `
 ;globalThis.__api = {
   processIncomingPayload, openScanner, getAllOpsUnits, stateReady, state: () => state
