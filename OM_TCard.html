@@ -165,6 +165,17 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     background: #fff; color: #0f172a; border-radius: 12px; padding: 16px;
     width: 100%; max-width: 420px; text-align: center;
   }
+  /* Popup menu: never taller than the screen, scrolls internally, compact stacked actions */
+  #menuModal .modal-box {
+    max-height: calc(100dvh - 28px); overflow-y: auto; overscroll-behavior: contain; text-align: left;
+  }
+  #menuModal .menu-actions { display: flex; flex-direction: column; gap: 8px; }
+  #menuModal .menu-actions .btn { width: 100%; justify-content: center; }
+  #menuModal .menu-section { border-top: 1px solid #e2e8f0; margin-top: 12px; padding-top: 10px; }
+  #menuModal h3 { margin: 0 0 6px; color: #0f172a; font-size: 13px; }
+  #menuModal .menu-toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; margin: 6px 0; font-size: 12px; color: #0f172a; }
+  #menuModal .menu-toggle input { width: auto; accent-color: #b91c1c; }
+  #menuModal a.menu-link { color: #1d4ed8; font-size: 12px; }
   #qrTarget { display: flex; justify-content: center; padding: 14px; background: #fff; margin: 10px 0; }
   #qrTarget img, #qrTarget canvas { border: 8px solid #fff; }
   video#camVideo { width: 100%; border-radius: 8px; background: #000; max-height: 260px; object-fit: cover; }
@@ -264,6 +275,16 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       <button class="btn sm" onclick="dismissCriticalBanner()">Dismiss</button>
     </div>
     <div id="emgAckLog" style="font-size:11px; margin-top:6px; color:#fecaca;"></div>
+  </div>
+
+  <!-- Update-available banner (shown by the boot/focus update check; never auto-reloads) -->
+  <div class="alert-banner" id="updateBanner" style="background:#14532d; border-color:#4ade80;">
+    <div style="font-weight:800; font-size:14px;">🔄 FireCard update available</div>
+    <div id="updateBannerText" style="font-size:12px; margin:4px 0;">A newer version has downloaded.</div>
+    <div class="btn-row">
+      <button class="btn success sm" onclick="forceRefreshApp()">🔄 Refresh now</button>
+      <button class="btn sm" onclick="dismissUpdateBanner()">Later</button>
+    </div>
   </div>
 
   <!-- =========================================================
@@ -846,29 +867,30 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 
 <!-- Popup menu (☰ in header) -->
 <div class="modal" id="menuModal">
-  <div class="modal-box" style="text-align:left;">
-    <h3 style="margin:0 0 8px; color:#0f172a;">Menu</h3>
-    <p style="font-size:12px; color:#475569;">Local data on this device only (My Card, Truck, Strike, Command, Operations).</p>
-    <div class="btn-row">
+  <div class="modal-box">
+    <h3 style="margin:0 0 8px; color:#0f172a; font-size:15px;">Menu</h3>
+    <p style="font-size:12px; color:#475569; margin:0 0 10px;">Local data on this device only (My Card, Truck, Strike, Command, Operations).</p>
+    <div class="menu-actions">
       <button class="btn primary" id="installAppBtn" style="display:none;" onclick="installApp()">📲 Install app</button>
+      <button class="btn" onclick="forceRefreshApp()">🔄 Refresh to latest version</button>
       <button class="btn success" onclick="downloadAppFile()">📥 Download app to phone (.html)</button>
       <button class="btn danger" onclick="clearAllData()">🧹 Clear all local data (keeps My Card)</button>
       <button class="btn danger" onclick="clearMyCard()">👤 Clear My Card only</button>
       <button class="btn" onclick="closeMenuModal()">Close</button>
     </div>
-    <div style="border-top:1px solid #cbd5e1; margin-top:10px; padding-top:10px;">
-      <h3 style="margin:0 0 4px; color:#0f172a; font-size:13px;">Functions</h3>
+    <div class="menu-section">
+      <h3>Functions</h3>
       <p style="font-size:11px; color:#475569; margin:0 0 6px;">My Card, Truck and Strike always show. Turn these on if you run a sector/division or Operations on this phone. Hiding a tab never deletes its saved data.</p>
-      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin:4px 0; font-size:12px; color:#0f172a;"><input id="setShowCommand" type="checkbox" style="width:auto;" onchange="toggleMenuTab('showCommand', this.checked)" /> 🎖️ Show Command tab</label>
-      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin:4px 0; font-size:12px; color:#0f172a;"><input id="setShowOps" type="checkbox" style="width:auto;" onchange="toggleMenuTab('showOps', this.checked)" /> 🧭 Show Operations tab</label>
+      <label class="menu-toggle"><input id="setShowCommand" type="checkbox" onchange="toggleMenuTab('showCommand', this.checked)" /> 🎖️ Show Command tab</label>
+      <label class="menu-toggle"><input id="setShowOps" type="checkbox" onchange="toggleMenuTab('showOps', this.checked)" /> 🧭 Show Operations tab</label>
     </div>
-    <div style="border-top:1px solid #cbd5e1; margin-top:10px; padding-top:10px;">
-      <h3 style="margin:0 0 4px; color:#0f172a; font-size:13px;">About FireCard</h3>
+    <div class="menu-section">
+      <h3>About FireCard</h3>
       <div id="about_version" style="font-size:12px; color:#0f172a; font-weight:700;"></div>
       <div style="font-size:11px; color:#475569;">© 2026 jellymun · PolyForm Noncommercial License — free for noncommercial use &amp; forks, no selling (see LICENSE)</div>
       <div style="font-size:11px; color:#475569;">Made with OpenCode/OpenChamber, with MCP servers and skills.</div>
-      <div id="about_whatsnew" style="font-size:12px; color:#475569; margin-top:4px; line-height:1.5;"></div>
-      <div style="font-size:11px; color:#475569; margin-top:4px;">Full history: CHANGELOG.md in the repo. Prototype — not an official emergency-services system.</div>
+      <div style="margin-top:6px;"><a class="menu-link" href="CHANGELOG.md" target="_blank" rel="noopener">📜 What's changed (CHANGELOG.md)</a></div>
+      <div style="font-size:11px; color:#475569; margin-top:4px;">Prototype — not an official emergency-services system.</div>
     </div>
   </div>
 </div>
@@ -912,7 +934,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 /* ==========================================================================
    1. STATE & INDEXEDDB / LOCALSTORAGE PERSISTENCE
    ========================================================================== */
-const APP_VERSION = "0.3.6-dev";
+const APP_VERSION = "0.3.8-dev";
 const APP_WHATS_NEW = [
   "Agency list: NSW RFS first, NSW FRNSW last — plus pick-or-type free text (Police, Ambulance, Media, Essential Services…)",
   "Truck type: full CAT 1–19 list plus pick-or-type free text; disc letter now follows the type",
@@ -922,6 +944,7 @@ const APP_WHATS_NEW = [
   "Large packets (trucks, strike teams, sectors) now transfer as animated multi-frame QR — no more 20,000-character paste jobs",
   "Packets are now compressed (pako, bundled): a full truck fits one QR again, a sector is ~3 frames",
   "Fixes: Agency/Type dropdowns work on phones (Other… free text), qualification defaults to FF, Chainsaw label, Command lists every truck in a strike team, lenient Ops imports with a Staging sector for unallocated units",
+  "☰ menu gains \"Refresh to latest version\" — force-checks for an update and busts stale caches (saved data kept; refuses while offline)",
   "IMT manual allocation form (full person entry, specialist skills)",
   "Per-division & per-sector comms plans, carried in starter QRs",
   "Audit trail on the dashboard + email-as-record; rebuilt logistics manifest"
@@ -3637,8 +3660,6 @@ function openMenuModal() {
   if (setOps) setOps.checked = !!state.ui?.showOps;
   const ver = document.getElementById("about_version");
   if (ver) ver.textContent = `Version ${APP_VERSION}`;
-  const whats = document.getElementById("about_whatsnew");
-  if (whats) whats.innerHTML = APP_WHATS_NEW.map(x => `• ${escHtml(x)}`).join("<br/>");
   document.getElementById("menuModal").classList.add("open");
 }
 
@@ -3653,6 +3674,87 @@ window.addEventListener("beforeinstallprompt", e => {
   const btn = document.getElementById("installAppBtn");
   if (btn) btn.style.display = "inline-flex";
 });
+
+/* Force-refresh: check for a new service worker, drop all CacheStorage, then
+   reload cache-busted. Saved data (localStorage/IndexedDB) is untouched.
+   Refuses while offline/unreachable so it can never strand the phone with
+   no cached copy to reopen. Downloaded standalone .html copies have no
+   service worker and cannot self-update — this just reloads them. */
+/* Quick update check: ask the SW to check for a new worker, then fetch this
+   page bypassing cache and compare APP_VERSION. Never reloads by itself —
+   it only shows the banner; the user taps Refresh (forceRefreshApp). */
+let updateDismissed = false, updateRefreshReloading = false, lastUpdateCheck = 0;
+
+function versionGt(a, b) {
+  const num = v => String(v || "").split(/[-+]/)[0].split(".").map(x => parseInt(x, 10) || 0);
+  const pa = num(a), pb = num(b);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0);
+  }
+  return false;
+}
+
+function showUpdateBanner(latest) {
+  if (updateDismissed || updateRefreshReloading) return;
+  const banner = document.getElementById("updateBanner");
+  if (!banner) return;
+  const txt = document.getElementById("updateBannerText");
+  if (txt) txt.textContent = latest ? `New FireCard version ${latest} is available (you have ${APP_VERSION}).` : "A new FireCard version has downloaded.";
+  banner.classList.add("show");
+}
+
+function dismissUpdateBanner() {
+  updateDismissed = true;
+  document.getElementById("updateBanner")?.classList.remove("show");
+}
+
+async function checkForUpdate(force = false) {
+  const now = Date.now();
+  if (!force && now - lastUpdateCheck < 60000) return false;
+  lastUpdateCheck = now;
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
+  if (!/^https?:$/.test(location.protocol || "")) return false;
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration().catch(() => null);
+    if (reg) await reg.update().catch(() => {});
+    const res = await fetch(new URL("OM_TCard.html", location.href), { cache: "no-store" });
+    if (!res?.ok) return false;
+    const text = await res.text();
+    const m = text.match(/APP_VERSION\s*=\s*"([^"]+)"/);
+    if (m && versionGt(m[1], APP_VERSION)) { showUpdateBanner(m[1]); return true; }
+  } catch (e) { /* offline / file:// / no SW — silent, banner simply never shows */ }
+  return false;
+}
+
+async function forceRefreshApp() {
+  if (!confirm("Refresh to the latest FireCard version? Your saved data on this device is kept. Needs internet — offline nothing changes.")) return;
+  if ("onLine" in navigator && !navigator.onLine) return alert("You're offline — the saved copy stays as-is. Reopen the app when you're back in coverage and it will update then.");
+  try {
+    await fetch(location.href, { cache: "no-store" });
+  } catch (e) {
+    return alert("Couldn't reach the server — nothing changed. Your saved copy is untouched.");
+  }
+  updateRefreshReloading = true;
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration().catch(() => null);
+    if (reg) {
+      await reg.update().catch(() => {});
+      await reg.unregister().catch(() => {});
+    }
+    if (typeof caches !== "undefined") {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+  } catch (e) { /* reload below still fetches fresh over the network */ }
+  let url = "";
+  try {
+    const u = new URL(location.href);
+    u.searchParams.set("_refresh", String(Date.now()));
+    url = u.toString();
+  } catch (e) { /* fall back to plain reload */ }
+  if (url && typeof location.replace === "function") location.replace(url);
+  else location.reload();
+}
 
 async function installApp() {
   if (!deferredInstallPrompt) {
@@ -3817,8 +3919,21 @@ window.addEventListener("DOMContentLoaded", async () => {
   // Register the real service worker (sw.js) for offline/installable PWA behaviour.
   // Needs an http(s) origin (hosted page or localhost) — file:// cannot register one.
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    navigator.serviceWorker.register("sw.js").then(reg => {
+      reg.update().catch(() => {});
+      reg.addEventListener("updatefound", () => {
+        const worker = reg.installing;
+        worker?.addEventListener("statechange", () => {
+          if (worker.state === "installed" && navigator.serviceWorker.controller) showUpdateBanner();
+        });
+      });
+    }).catch(() => {});
+    navigator.serviceWorker.addEventListener("controllerchange", () => showUpdateBanner());
   }
+  // Quick update checks: shortly after boot, then whenever the app returns to the foreground.
+  setTimeout(() => checkForUpdate(true), 1500);
+  document.addEventListener?.("visibilitychange", () => { if (document.visibilityState === "visible") checkForUpdate(); });
+  window.addEventListener("focus", () => checkForUpdate());
 });
 </script>
 </body>

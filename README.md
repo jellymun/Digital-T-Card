@@ -201,6 +201,16 @@ Hosted over HTTPS (or on `localhost`), FireCard is installable:
 - Opening the file directly (`file://…`) still works as a normal web
   page, but service workers — and therefore install/offline caching —
   only run on http(s) origins, never from `file://`.
+- **Updating:** page loads are network-first when online (fresh HTML,
+  then re-cached), so reopening the app normally picks up a new deploy.
+  The client also checks quickly on boot and whenever it returns to the
+  foreground (service-worker `update()` + a cache-bypassing
+  `APP_VERSION` fetch, throttled to once a minute) and shows a
+  dismissible "update available" banner — it never auto-reloads
+  mid-incident. ☰ → **🔄 Refresh to latest version** force-checks,
+  clears caches and reloads cache-busted; saved data is kept, and it
+  refuses while offline/unreachable. Downloaded standalone `.html`
+  copies cannot self-update — re-download them.
 
 ## License
 

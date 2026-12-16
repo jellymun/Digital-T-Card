@@ -24,6 +24,35 @@ All dates in this file use ISO format (`YYYY-MM-DD`).
    commit that changes `sw.js` or the precached core list.
 4. Commit and tag `vX.Y.Z`.
 
+## [Unreleased] — 0.3.8-dev
+
+### Changed
+
+- Popup (☰) menu redesigned compact: capped at viewport height with
+  internal scrolling (was overflowing small screens), full-width
+  stacked actions, grouped Functions/About sections. The inline
+  What's New list is replaced by a link to CHANGELOG.md.
+
+### Added
+
+- Proactive update checks: on boot (after SW registration + `update()`),
+  on window focus and on becoming visible (throttled 60s), the client
+  asks the service worker to check and fetches the page bypassing cache
+  to compare `APP_VERSION`. A newer version shows a dismissible banner
+  with a Refresh button — never an auto-reload mid-incident. The ☰
+  menu's manual force-refresh remains the hard reset.
+
+## [Unreleased] — 0.3.7-dev
+
+### Added
+
+- ☰ menu "Refresh to latest version" button: force-checks the service
+  worker, clears CacheStorage and reloads cache-busted (saved data in
+  localStorage/IndexedDB untouched). Refuses while offline or when the
+  server is unreachable so it can never strand a phone with no cached
+  copy. (Normal online reloads were already network-first; this covers
+  already-open installed apps and stale CDN/service-worker caches.)
+
 ## [Unreleased] — 0.3.6-dev
 
 ### Fixed

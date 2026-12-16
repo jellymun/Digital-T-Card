@@ -73,7 +73,8 @@ vm.runInThisContext(code + `
   normAgency, normCat, catLabel, discFor, discHtml, unitTypeCounts, updateWeightDisc, syncTruckFromForm,
   toggleMenuTab, applyTabVisibility, undoRemoveOpsSection, removeOpsDivision, removeOpsSector, switchView,
   splitPacketFrames, parsePacketFrame, addPacketFrame,
-  readPickValue, setPickValue, QUAL_OPTIONS, AGENCY_OPTIONS, CAT_OPTIONS, renderSTL, selectOpsTargetByIndex, savePerson,
+  readPickValue, setPickValue, QUAL_OPTIONS, AGENCY_OPTIONS, CAT_OPTIONS, renderSTL, selectOpsTargetByIndex, savePerson, forceRefreshApp,
+  checkForUpdate, versionGt, showUpdateBanner, dismissUpdateBanner,
   APP_VERSION, APP_WHATS_NEW, openMenuModal, closeMenuModal,
   addManualCrew, addBuiltCrew, removeBuiltCrew, buildTruckFromStrike, renderBuiltCrew, toggleSection,
   showLocationPopup, skipLocationPopup, useManualLocation, useMyLocationFromPopup, storedCoords,
@@ -398,7 +399,9 @@ const S = () => api.state();
   api.openMenuModal();
   assert.ok(el("menuModal").classList.contains("open"));
   assert.ok(el("about_version").textContent.includes(api.APP_VERSION));
-  assert.ok(el("about_whatsnew").innerHTML.includes("NSW RFS"));
+  assert.ok(html.includes('href="CHANGELOG.md"'), "menu should link to CHANGELOG.md instead of inline whats-new");
+  assert.ok(!html.includes('id="about_whatsnew"'), "inline whats-new block should be gone");
+  assert.ok(html.includes("max-height: calc(100dvh"), "menu box should be viewport-capped");
   api.closeMenuModal();
   assert.ok(!el("menuModal").classList.contains("open"));
   console.log("about/version OK");
@@ -647,6 +650,43 @@ const S = () => api.state();
   assert.strictEqual(el("ops_sec").value, "Gold");
   assert.ok(String(el("ops_sec").style.outline || "").includes("#38bdf8"), "select should highlight sector field");
   console.log("bugfix round OK");
+
+  // Quick update check: newer APP_VERSION shows banner, same version doesn't, throttle + dismiss work
+  // (Runs before force-refresh tests: a real force-refresh navigates away, resetting its guard flag.)
+  assert.strictEqual(api.versionGt("0.3.9-dev", "0.3.8-dev"), true);
+  assert.strictEqual(api.versionGt("0.3.8-dev", "0.3.8-dev"), false);
+  globalThis.location.protocol = "https:";
+  globalThis.location.href = "https://firecard.test/OM_TCard.html";
+  globalThis.navigator.onLine = true;
+  globalThis.fetch = async () => ({ ok: true, text: async () => `const APP_VERSION = "${api.APP_VERSION}";` });
+  assert.strictEqual(await api.checkForUpdate(true), false, "same version should not flag update");
+  globalThis.fetch = async () => ({ ok: true, text: async () => `const APP_VERSION = "9.9.9";` });
+  assert.strictEqual(await api.checkForUpdate(true), true);
+  assert.ok(el("updateBanner").classList.contains("show"), "update banner should show");
+  assert.ok(el("updateBannerText").textContent.includes("9.9.9"));
+  assert.strictEqual(await api.checkForUpdate(), false, "non-force check inside 60s should throttle");
+  api.dismissUpdateBanner();
+  assert.ok(!el("updateBanner").classList.contains("show"));
+  console.log("update check OK");
+
+  // Force refresh: refuses offline/unreachable (saved copy kept), reloads when reachable
+  let refreshed = false;
+  globalThis.location.reload = () => { refreshed = true; };
+  globalThis.navigator.onLine = false;
+  alerts.length = 0;
+  await api.forceRefreshApp();
+  assert.ok(alerts.some(a => a.includes("offline")), "offline force-refresh should refuse");
+  assert.ok(!refreshed);
+  globalThis.navigator.onLine = true;
+  globalThis.fetch = async () => { throw new Error("down"); };
+  alerts.length = 0;
+  await api.forceRefreshApp();
+  assert.ok(!refreshed && alerts.some(a => a.includes("Couldn't reach")), "unreachable force-refresh should abort");
+  globalThis.fetch = async () => ({ ok: true });
+  await api.forceRefreshApp();
+  assert.ok(refreshed, "online force-refresh should reload");
+  console.log("force refresh OK");
+
 
   console.log("ALL TESTS PASSED");
 })().catch(e => { console.error("FAIL:", e); process.exit(1); });
