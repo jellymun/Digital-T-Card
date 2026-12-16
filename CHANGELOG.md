@@ -26,6 +26,14 @@ All dates in this file use ISO format (`YYYY-MM-DD`).
    commit that changes `sw.js` or the precached core list.
 4. Commit and tag `vX.Y.Z`.
 
+## [Unreleased] — 0.3.10-dev
+
+### Removed
+
+- ☰ menu "Download app to phone (.html)" button (and its function) —
+  the Install app button / browser Add to Home Screen is the supported
+  path now.
+
 ## [Unreleased] — 0.3.9-dev
 
 ### Changed

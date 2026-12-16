@@ -127,8 +127,6 @@ honestly shows "unavailable". ↻ Refresh re-fetches.
   unrecoverable by design. (Non-secure contexts without WebCrypto fall
   back to a marked encoding so the app still runs.)
 - **☰ menu (top right):**
-  - **📥 Download app to phone (.html)** — saves a standalone copy of
-    the app file. Your saved data is not in the file.
   - **🧹 Clear all local data (keeps My Card)** — wipes Truck, Strike,
     Command, Operations and audit history; My Card survives.
   - **👤 Clear My Card only** — wipes only the personal card.

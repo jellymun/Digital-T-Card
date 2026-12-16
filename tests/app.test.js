@@ -620,6 +620,7 @@ const S = () => api.state();
   assert.strictEqual(api.QUAL_OPTIONS[0][1], "0 - Other");
   assert.strictEqual(String(el("m_qual").value), "1", "manual qual default should be FF");
   assert.ok(!html.includes(">Sawyers<"), "Sawyers label remains");
+  assert.ok(!html.includes("downloadAppFile"), "Download-app-to-phone should be removed");
   assert.ok(html.includes(">Chainsaw</div>"));
   el("p_id").value = "424242"; el("p_name").value = "Pick Tester";
   el("p_agency").value = "__other__"; el("p_agency_other").value = "  NSW   Police ";

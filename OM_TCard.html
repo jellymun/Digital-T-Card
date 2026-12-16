@@ -873,7 +873,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     <div class="menu-actions">
       <button class="btn primary" id="installAppBtn" style="display:none;" onclick="installApp()">📲 Install app</button>
       <button class="btn" onclick="forceRefreshApp()">🔄 Refresh to latest version</button>
-      <button class="btn success" onclick="downloadAppFile()">📥 Download app to phone (.html)</button>
       <button class="btn danger" onclick="clearAllData()">🧹 Clear all local data (keeps My Card)</button>
       <button class="btn danger" onclick="clearMyCard()">👤 Clear My Card only</button>
       <button class="btn" onclick="closeMenuModal()">Close</button>
@@ -934,7 +933,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 /* ==========================================================================
    1. STATE & INDEXEDDB / LOCALSTORAGE PERSISTENCE
    ========================================================================== */
-const APP_VERSION = "0.3.9-dev";
+const APP_VERSION = "0.3.10-dev";
 const APP_WHATS_NEW = [
   "Agency list: NSW RFS first, NSW FRNSW last — plus pick-or-type free text (Police, Ambulance, Media, Essential Services…)",
   "Truck type: full CAT 1–19 list plus pick-or-type free text; disc letter now follows the type",
@@ -3770,7 +3769,7 @@ async function forceRefreshApp() {
 
 async function installApp() {
   if (!deferredInstallPrompt) {
-    alert("Install prompt is not available in this browser right now. Use Download app (.html), or your browser menu's Install / Add to Home Screen option.");
+    alert("Install prompt is not available in this browser right now. Use your browser menu's Install / Add to Home Screen option instead.");
     return;
   }
   deferredInstallPrompt.prompt();
@@ -3778,33 +3777,6 @@ async function installApp() {
   deferredInstallPrompt = null;
   const btn = document.getElementById("installAppBtn");
   if (btn) btn.style.display = "none";
-  closeMenuModal();
-}
-
-async function downloadAppFile() {
-  let html = "";
-  try {
-    const res = await fetch(location.href);
-    if (res.ok) html = await res.text();
-  } catch (e) { /* fall through to DOM snapshot */ }
-  if (!html) {
-    const clone = document.documentElement.cloneNode(true);
-    ["t_roster_list", "st_unit_list", "k_unit_list", "built_crew_list", "aiims_tree",
-     "imt_cards", "audit_list", "report_output", "ops_sections_list"].forEach(id => {
-      const node = clone.querySelector("#" + id);
-      if (node) node.textContent = "";
-    });
-    clone.querySelectorAll("textarea").forEach(t => { t.textContent = ""; });
-    html = "<!DOCTYPE html>\n" + clone.outerHTML;
-  }
-  const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "FireCard.html";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
   closeMenuModal();
 }
 
