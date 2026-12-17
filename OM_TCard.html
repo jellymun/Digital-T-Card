@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <link rel="apple-touch-icon" href="icons/icon-180.png" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>" />
 <title>FireCard — Digital Fireground T-Card & AIIMS Accountability</title>
 
 <!-- QR generator/decoder inlined: truly offline from first open, no CDN dependency -->
@@ -873,6 +874,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     <div class="menu-actions">
       <button class="btn primary" id="installAppBtn" style="display:none;" onclick="installApp()">📲 Install app</button>
       <button class="btn" onclick="forceRefreshApp()">🔄 Refresh to latest version</button>
+      <button class="btn" onclick="shareHomepageQR()">📱 Share FireCard (QR code)</button>
       <button class="btn danger" onclick="clearAllData()">🧹 Clear all local data (keeps My Card)</button>
       <button class="btn danger" onclick="clearMyCard()">👤 Clear My Card only</button>
       <button class="btn" onclick="closeMenuModal()">Close</button>
@@ -904,7 +906,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     <div id="qrDisplayArea">
       <div id="qrTarget"></div>
       <div id="qrFrameInfo" style="font-size:12px; color:#334155; margin:6px 0;"></div>
-      <div style="font-size:11px; color:#475569;">Copyable SMS / Paste String (HMAC Signed):</div>
+      <div style="font-size:11px; color:#475569;">Copyable text (packet strings are HMAC-signed):</div>
       <textarea id="wireText" class="wire-box" rows="3" readonly></textarea>
       <div class="btn-row" style="justify-content:center;">
         <button class="btn primary sm" onclick="copyWireText()">📋 Copy Text</button>
@@ -933,7 +935,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 /* ==========================================================================
    1. STATE & INDEXEDDB / LOCALSTORAGE PERSISTENCE
    ========================================================================== */
-const APP_VERSION = "0.3.10-dev";
+const APP_VERSION = "0.3.11-dev";
 const APP_WHATS_NEW = [
   "Agency list: NSW RFS first, NSW FRNSW last — plus pick-or-type free text (Police, Ambulance, Media, Essential Services…)",
   "Truck type: full CAT 1–19 list plus pick-or-type free text; disc letter now follows the type",
@@ -3735,6 +3737,12 @@ async function checkForUpdate(force = false) {
     if (latest && versionGt(latest, APP_VERSION)) { showUpdateBanner(latest); return true; }
   } catch (e) { /* offline / file:// / no SW — silent, banner simply never shows */ }
   return false;
+}
+
+const HOMEPAGE_URL = "https://jellymun.github.io/Digital-T-Card";
+
+function shareHomepageQR() {
+  openQRModal("Open FireCard", "Scan with a phone camera to open the FireCard home page — install it from there (instructions at the top of that page).", HOMEPAGE_URL);
 }
 
 async function forceRefreshApp() {

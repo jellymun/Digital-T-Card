@@ -26,6 +26,17 @@ All dates in this file use ISO format (`YYYY-MM-DD`).
    commit that changes `sw.js` or the precached core list.
 4. Commit and tag `vX.Y.Z`.
 
+## [Unreleased] — 0.3.11-dev
+
+### Added
+
+- ☰ menu "📱 Share FireCard (QR code)" shows a scannable QR of the
+  home page (https://jellymun.github.io/Digital-T-Card) for passing
+  the app phone-to-phone.
+- Landing page (`index.html`) now leads with install instructions
+  (Android Chrome + iPhone Safari Add to Home Screen) in a panel at
+  the top of the page.
+
 ## [Unreleased] — 0.3.10-dev
 
 ### Removed

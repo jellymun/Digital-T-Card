@@ -74,7 +74,7 @@ vm.runInThisContext(code + `
   toggleMenuTab, applyTabVisibility, undoRemoveOpsSection, removeOpsDivision, removeOpsSector, switchView,
   splitPacketFrames, parsePacketFrame, addPacketFrame,
   readPickValue, setPickValue, QUAL_OPTIONS, AGENCY_OPTIONS, CAT_OPTIONS, renderSTL, selectOpsTargetByIndex, savePerson, forceRefreshApp,
-  checkForUpdate, versionGt, showUpdateBanner, dismissUpdateBanner,
+  checkForUpdate, versionGt, showUpdateBanner, dismissUpdateBanner, shareHomepageQR, HOMEPAGE_URL,
   APP_VERSION, APP_WHATS_NEW, openMenuModal, closeMenuModal,
   addManualCrew, addBuiltCrew, removeBuiltCrew, buildTruckFromStrike, renderBuiltCrew, toggleSection,
   showLocationPopup, skipLocationPopup, useManualLocation, useMyLocationFromPopup, storedCoords,
@@ -692,6 +692,16 @@ const S = () => api.state();
   assert.ok(refreshed, "online force-refresh should reload");
   console.log("force refresh OK");
 
+  // Share-homepage QR + landing-page install instructions
+  assert.strictEqual(api.HOMEPAGE_URL, "https://jellymun.github.io/Digital-T-Card");
+  api.shareHomepageQR();
+  assert.strictEqual(el("wireText").value, api.HOMEPAGE_URL);
+  assert.ok(el("qrModal").classList.contains("open"), "share QR modal should open");
+  const indexHtml = fs.readFileSync(require("path").join(__dirname, "..", "index.html"), "utf8");
+  const installAt = indexHtml.indexOf("Install FireCard on your phone");
+  assert.ok(installAt > -1 && installAt < indexHtml.indexOf("Build My Card"), "install instructions should sit at the top of index.html");
+  assert.ok(indexHtml.includes("Add to Home Screen"));
+  console.log("share QR + install instructions OK");
 
   console.log("ALL TESTS PASSED");
 })().catch(e => { console.error("FAIL:", e); process.exit(1); });
