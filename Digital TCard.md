@@ -136,7 +136,7 @@ Top-level container managed offline by the Operations Officer / Staging Officer.
 
 ## 3. Location Services & Coordinate Sharing
 * **No Heavy Offline Map Tiles (v1.0):** Relies on existing RFS mapping tools for basemaps, keeping the PWA lightweight and fast.
-* **Multi-Format Location Capture & Share:** Every Truck, Strike Team, and Sector card includes a **Location Bar** that resolves GPS coordinates offline (when GPS lock is available) or accepts manual entry, displaying and sharing:
+* **Multi-Format Location Capture & Share:** Every Truck, Strike Team, and Sector card includes a **Location Bar** that resolves device location (GNSS: GPS/Galileo/GLONASS/BeiDou, via the browser's geolocation API) or accepts manual entry, displaying and sharing:
   1. **Street / Road Location** (e.g., *Burrinyah Drive Staging Area*)[cite: 1]
   2. **6-Figure / 8-Figure Grid Reference** (MGA / GDA2020)
   3. **what3words (`///word.word.word`)**

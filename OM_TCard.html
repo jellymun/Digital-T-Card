@@ -538,7 +538,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
         <div style="margin-top:6px; font-size:0.6875rem; background:var(--deep); border:1px solid var(--border); color:var(--text); padding:6px; border-radius:6px; display:flex; justify-content:space-between; align-items:center;">
           <span id="t_loc_display">📍 No location captured yet</span>
-          <button class="btn sm primary" onclick="captureGPS()">📡 GPS / Share</button>
+          <button class="btn sm primary" onclick="captureGNSS()">📡 GNSS / Share</button>
         </div>
       </div>
 
@@ -938,7 +938,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 <div class="modal" id="locModal">
   <div class="modal-box" style="text-align:left;">
     <h3 style="margin:0 0 8px; color:#0f172a;">📍 Weather location</h3>
-    <p style="font-size:0.75rem; color:#475569;">Allow location so Fireground Weather can load current conditions and the 10:00 / 3:00 checkpoints for where you are. You can enter the app without it — weather stays unavailable until a location is set (Truck card GPS button or Refresh works too).</p>
+    <p style="font-size:0.75rem; color:#475569;">Allow location so Fireground Weather can load current conditions and the 10:00 / 3:00 checkpoints for where you are. You can enter the app without it — weather stays unavailable until a location is set (Truck card GNSS button or Refresh works too).</p>
     <div class="btn-row">
       <button class="btn primary" onclick="useMyLocationFromPopup()">📍 Use my location</button>
       <button class="btn" onclick="skipLocationPopup()">Skip for now</button>
@@ -1031,8 +1031,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* ==========================================================================
    1. STATE & INDEXEDDB / LOCALSTORAGE PERSISTENCE
    ========================================================================== */
-const APP_VERSION = "0.3.16-dev";
+const APP_VERSION = "0.3.17-dev";
 const APP_WHATS_NEW = [
+  "Location wording is now GNSS/GPS (device positioning) rather than the GPS brand: the Truck button is 📡 GNSS / Share and weather messages say device location — same browser positioning service as before, just correctly named",
   "Truck card's weather panel is now Situational Awareness with crew-leader safety notes (NSW RFS Safety Alert) — tap Crew Briefing once the crew has been briefed — it changes to Crew Briefed (shown upward as LACES ✅)",
   "Shift Start now defaults to the nearest hour — less scrolling in the time picker (half-hour starts still fine)",
   "Phone forms now use the full width: on small screens (or at larger text sizes) every field — member number, name, mobile, dropdowns — spans the whole row instead of two squeezed side-by-side, easier to type and read back",
@@ -1751,18 +1752,18 @@ function sendMoveSMS() {
   openQRModal("SMS Movement / Status Packet", "Send via SMS when mobile reception recovers", smsBody);
 }
 
-function captureGPS() {
-  if (!navigator.geolocation) return alert("GPS not supported in this browser.");
+function captureGNSS() {
+  if (!navigator.geolocation) return alert("GNSS not supported in this browser.");
   navigator.geolocation.getCurrentPosition(
     pos => {
       const lat = pos.coords.latitude;
       const lon = pos.coords.longitude;
-      state.truck.loc = { ...(state.truck.loc || {}), lat, lon, grid: `GPS ${lat.toFixed(5)}, ${lon.toFixed(5)}` };
+      state.truck.loc = { ...(state.truck.loc || {}), lat, lon, grid: `GNSS ${lat.toFixed(5)}, ${lon.toFixed(5)}` };
       document.getElementById("t_loc_display").textContent = `📍 ${state.truck.loc.grid} | ${state.truck.loc.w3w || ""}`;
       saveState();
       fetchCurrentWeather();
     },
-    () => alert("Offline GPS lock unavailable — using cached sector coordinates.")
+    () => alert("Device location unavailable — using cached sector coordinates.")
   );
 }
 
@@ -1795,7 +1796,7 @@ function setWxText(currentText, heatHtml, heatExtreme, chk1000Html, chk1500Html)
 
 function getDevicePosition() {
   return new Promise((resolve, reject) => {
-    if (!navigator.geolocation) return reject(new Error("no gps"));
+    if (!navigator.geolocation) return reject(new Error("no location support"));
     navigator.geolocation.getCurrentPosition(
       pos => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
       reject,
@@ -1842,7 +1843,7 @@ function skipLocationPopup() {
   state.weatherSkipped = true;
   saveState();
   closeLocationPopup();
-  setWxText("Weather unavailable — needs GPS location and internet (Open-Meteo).", "Unavailable offline", false, "Unavailable offline", "Unavailable offline");
+  setWxText("Weather unavailable — needs device location (GNSS/GPS) and internet (Open-Meteo).", "Unavailable offline", false, "Unavailable offline", "Unavailable offline");
 }
 
 async function useMyLocationFromPopup() {
@@ -1854,7 +1855,7 @@ async function useMyLocationFromPopup() {
     fetchCurrentWeather();
   } catch (err) {
     const msg = document.getElementById("loc_popup_msg");
-    if (msg) msg.textContent = "Location unavailable — check GPS/browser permission, or enter coordinates manually below.";
+    if (msg) msg.textContent = "Location unavailable — check location permission in your browser/phone settings, or enter coordinates manually below.";
   }
 }
 
@@ -1879,7 +1880,7 @@ async function fetchCurrentWeather() {
   if (!stored) {
     // Location is requested on first weather use (Truck Refresh), not at launch.
     showLocationPopup();
-    setWxText("Weather unavailable — needs GPS location and internet (Open-Meteo).", "Unavailable offline", false, "Unavailable offline", "Unavailable offline");
+    setWxText("Weather unavailable — needs device location (GNSS/GPS) and internet (Open-Meteo).", "Unavailable offline", false, "Unavailable offline", "Unavailable offline");
     return;
   }
   wxFetching = true;
@@ -1906,7 +1907,7 @@ async function fetchCurrentWeather() {
     };
     setWxText(currentText, heatHtml, heat.label === "EXTREME", fmtCheckpoint("10:00"), fmtCheckpoint("15:00"));
   } catch (err) {
-    setWxText("Weather unavailable — needs GPS location and internet (Open-Meteo).", "Unavailable offline", false, "Unavailable offline", "Unavailable offline");
+    setWxText("Weather unavailable — needs device location (GNSS/GPS) and internet (Open-Meteo).", "Unavailable offline", false, "Unavailable offline", "Unavailable offline");
   }
   wxFetching = false;
 }
@@ -4099,7 +4100,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("incSubtitle").textContent = [state.ops.incName || state.ops.incId, state.ops.level ? (state.ops.level === "L3" ? "AIIMS Level 3" : "AIIMS Level 2") : "Offline Ready"].filter(Boolean).join(" • ");
   if (stateLoadWarning) alert(stateLoadWarning);
   if (storedCoords()) fetchCurrentWeather();
-  else setWxText("Weather unavailable — needs GPS location and internet (Open-Meteo).", "Unavailable offline", false, "Unavailable offline", "Unavailable offline");
+  else setWxText("Weather unavailable — needs device location (GNSS/GPS) and internet (Open-Meteo).", "Unavailable offline", false, "Unavailable offline", "Unavailable offline");
 
   // A force-refresh reload arrives with ?_refresh=<ts> in the URL; drop it
   // now the fresh page has loaded so the address/install URL stays canonical

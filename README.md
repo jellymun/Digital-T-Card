@@ -114,9 +114,9 @@ Saved coordinates skip the popup and weather loads automatically.
 The Truck tab's weather panel shows **current conditions** (temperature,
 feels-like, humidity, condition, wind/gusts), a **heat-stress** rating
 with rehab advice, and the **10:00 AM** and **3:00 PM checkpoints** for
-today — from the free Open-Meteo API (no key). It needs GPS coordinates
-(Truck card `📶 GPS / Share` button saves them) and internet; offline it
-honestly shows "unavailable". ↻ Refresh re-fetches.
+today — from the free Open-Meteo API (no key). It needs device
+coordinates (Truck card `📡 GNSS / Share` button saves them) and
+internet; offline it honestly shows "unavailable". ↻ Refresh re-fetches.
 
 ## Data, privacy and clearing
 

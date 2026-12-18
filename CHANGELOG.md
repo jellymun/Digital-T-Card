@@ -26,6 +26,19 @@ All dates in this file use ISO format (`YYYY-MM-DD`).
    commit that changes `sw.js` or the precached core list.
 4. Commit and tag `vX.Y.Z`.
 
+## [Unreleased] — 0.3.17-dev
+
+### Changed
+
+- Terminology: location features say GNSS/GPS instead of the GPS brand.
+  Underneath is still the browser geolocation API (`getCurrentPosition`),
+  whose source is the OS positioning service — GNSS satellites where
+  available, otherwise Wi‑Fi/cell estimates. The Truck button is now
+  "📡 GNSS / Share" (`captureGPS()` → `captureGNSS()`), captured
+  coordinates are labelled "GNSS lat, lon", and the weather/location
+  messages refer to device location. README and the TCard blueprint
+  updated to match. No behaviour change.
+
 ## [Unreleased] — 0.3.16-dev
 
 ### Changed
