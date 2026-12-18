@@ -364,6 +364,11 @@ const S = () => api.state();
   api.skipLocationPopup();
   assert.strictEqual(S().weatherSkipped, true);
   assert.ok(!el("locModal").classList.contains("open"));
+  // Deferred location: first weather use with no coords re-opens the popup (no fetch)
+  await api.fetchCurrentWeather();
+  assert.ok(el("locModal").classList.contains("open"), "weather with no coords must defer to the location popup");
+  assert.ok(el("wx_current").textContent.includes("unavailable"));
+  api.skipLocationPopup();
   el("loc_lat").value = "-33.8600"; el("loc_lon").value = "151.2100";
   api.useManualLocation();
   assert.strictEqual(S().truck.loc.lat, -33.86);
@@ -636,6 +641,7 @@ const S = () => api.state();
   assert.ok(html.includes('id="p_spec_chips_summary"'), "summary element id must match syncChipSummary(containerId + '_summary')");
   assert.ok(html.includes('class="chip-group skill-group" id="p_spec_chips"'), "specialist chips should use the skill grid");
   assert.ok(html.includes('<button type="button" class="chip"'), "chips must render as real toggle buttons");
+  assert.ok(html.includes(".grid-2, .grid-3 { grid-template-columns: 1fr; }"), "phone breakpoint must stack grid-2 (full-width fields) as well as grid-3");
 
   // Bugfix round: pick-or-type dropdowns, qual default/label, Chainsaw label,
   // Command lists strike-team trucks, lenient Ops import + Staging, Select feedback

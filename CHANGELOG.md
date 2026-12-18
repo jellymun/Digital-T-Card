@@ -26,6 +26,23 @@ All dates in this file use ISO format (`YYYY-MM-DD`).
    commit that changes `sw.js` or the precached core list.
 4. Commit and tag `vX.Y.Z`.
 
+## [Unreleased] — 0.3.14-dev
+
+### Changed
+
+- Phone forms are now single-column: under the existing 35rem breakpoint
+  (which follows device font-size/zoom, since sizes are rem) `.grid-2`
+  stacks beside `.grid-3`, so every field — member number, name, mobile,
+  dropdowns — spans the full width instead of two squeezed per row.
+  Desktop/tablet two- and three-column layouts are unchanged.
+
+### Fixed
+
+- The weather-location popup no longer blocks first launch. It now
+  appears on first Fireground Weather use (Truck card Refresh) when no
+  location is saved; "Use my location" and manual coordinates work as
+  before, and saved locations still load weather at boot.
+
 ## [Unreleased] — 0.3.13-dev
 
 ### Changed

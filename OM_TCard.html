@@ -293,9 +293,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   html.theme-light .aiims-node.st-node { background: var(--deep); }
   html.theme-light #report_output { background: var(--deep) !important; color: var(--text) !important; }
 
-  /* Small phones: stack three-column rows so labels/values stay tap-readable */
+  /* Small phones (or larger system font/zoom): stack two- and three-column
+     rows so every field — typed or picked — spans the full width and stays
+     tap-readable instead of squeezing two fields per row */
   @media (max-width: 35rem) {
-    .grid-3 { grid-template-columns: 1fr; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
     .panel h2 { flex-wrap: wrap; }
   }
   @media (max-width: 26.25rem) {
@@ -994,8 +996,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* ==========================================================================
    1. STATE & INDEXEDDB / LOCALSTORAGE PERSISTENCE
    ========================================================================== */
-const APP_VERSION = "0.3.13-dev";
+const APP_VERSION = "0.3.14-dev";
 const APP_WHATS_NEW = [
+  "Phone forms now use the full width: on small screens (or at larger text sizes) every field — member number, name, mobile, dropdowns — spans the whole row instead of two squeezed side-by-side, easier to type and read back",
+  "The weather-location popup no longer appears when the app opens — it now asks the first time you use Fireground Weather on the Truck card",
   "Light mode now follows your phone's dark/light setting (dark by default) — or force Dark/Light in ☰ Menu → Theme",
   "Specialist qualifications are now big tap-on/off buttons (code + full name) with a plain-words summary of what's selected — easier to hit with gloves on and readable at larger text sizes",
   "Text now follows your device font-size / zoom setting (was fixed-size) — set a larger system font and FireCard follows",
@@ -1810,19 +1814,17 @@ function useManualLocation() {
 let wxFetching = false;
 async function fetchCurrentWeather() {
   if (wxFetching) return;
+  const stored = storedCoords();
+  if (!stored) {
+    // Location is requested on first weather use (Truck Refresh), not at launch.
+    showLocationPopup();
+    setWxText("Weather unavailable — needs GPS location and internet (Open-Meteo).", "Unavailable offline", false, "Unavailable offline", "Unavailable offline");
+    return;
+  }
   wxFetching = true;
   setWxText("Loading current weather…", "Loading…", false, "Loading…", "Loading…");
   try {
-    const stored = storedCoords();
-    let lat = stored?.lat;
-    let lon = stored?.lon;
-    if (lat === undefined || lon === undefined) {
-      const pos = await getDevicePosition();
-      lat = pos.lat;
-      lon = pos.lon;
-      state.truck.loc = { ...(state.truck.loc || {}), lat, lon };
-      saveState();
-    }
+    const { lat, lon } = stored;
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&timezone=auto`;
     const res = await fetch(url);
     if (!res.ok) throw new Error("weather http " + res.status);
@@ -4045,7 +4047,6 @@ window.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("incSubtitle").textContent = [state.ops.incName || state.ops.incId, state.ops.level ? (state.ops.level === "L3" ? "AIIMS Level 3" : "AIIMS Level 2") : "Offline Ready"].filter(Boolean).join(" • ");
   if (stateLoadWarning) alert(stateLoadWarning);
   if (storedCoords()) fetchCurrentWeather();
-  else if (!state.weatherSkipped) showLocationPopup();
   else setWxText("Weather unavailable — needs GPS location and internet (Open-Meteo).", "Unavailable offline", false, "Unavailable offline", "Unavailable offline");
 
   // A force-refresh reload arrives with ?_refresh=<ts> in the URL; drop it
