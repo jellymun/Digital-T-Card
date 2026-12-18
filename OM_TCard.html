@@ -935,8 +935,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 /* ==========================================================================
    1. STATE & INDEXEDDB / LOCALSTORAGE PERSISTENCE
    ========================================================================== */
-const APP_VERSION = "0.3.11-dev";
+const APP_VERSION = "0.3.12-dev";
 const APP_WHATS_NEW = [
+  "Fix: the update banner no longer loops after tapping Refresh — it now only appears when a newer version is really available (service-worker installs/claims alone no longer trigger it)",
+  "Service worker hardened (offline fallback serves the right page, failed downloads can't poison the cache, updates can't be served stale) — no behaviour change beyond reliability",
   "Agency list: NSW RFS first, NSW FRNSW last — plus pick-or-type free text (Police, Ambulance, Media, Essential Services…)",
   "Truck type: full CAT 1–19 list plus pick-or-type free text; disc letter now follows the type",
   "AIIMS dashboard: sector & division Pax totals and unit-type counts at a glance",
@@ -3684,7 +3686,7 @@ window.addEventListener("beforeinstallprompt", e => {
 /* Quick update check: ask the SW to check for a new worker, then fetch this
    page bypassing cache and compare APP_VERSION. Never reloads by itself —
    it only shows the banner; the user taps Refresh (forceRefreshApp). */
-let updateDismissed = false, updateRefreshReloading = false, lastUpdateCheck = 0;
+let updateDismissed = false, updateRefreshReloading = false, lastUpdateCheck = 0, updateCheckInFlight = null;
 
 function versionGt(a, b) {
   const num = v => String(v || "").split(/[-+]/)[0].split(".").map(x => parseInt(x, 10) || 0);
@@ -3709,34 +3711,57 @@ function dismissUpdateBanner() {
   document.getElementById("updateBanner")?.classList.remove("show");
 }
 
-async function checkForUpdate(force = false) {
-  const now = Date.now();
-  if (!force && now - lastUpdateCheck < 60000) return false;
-  lastUpdateCheck = now;
-  if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
-  if (!/^https?:$/.test(location.protocol || "")) return false;
-  try {
-    const reg = await navigator.serviceWorker?.getRegistration().catch(() => null);
-    if (reg) await reg.update().catch(() => {});
-    // Tiny tracking file first (hundreds of bytes); fall back to scraping
-    // APP_VERSION from the page for hosts that don't serve version.json.
-    let latest = null;
+function checkForUpdate(force = false) {
+  // One check at a time: SW events (updatefound/controllerchange) fire while
+  // a check's own reg.update() is running and must join it, not recurse.
+  if (updateCheckInFlight) return updateCheckInFlight;
+  const run = (async () => {
     try {
-      const vres = await fetch(new URL("version.json", location.href), { cache: "no-store" });
-      if (vres?.ok && typeof vres.json === "function") {
-        const vdata = await vres.json().catch(() => null);
-        latest = (vdata && (vdata.version || vdata.appVersion)) || null;
+      const now = Date.now();
+      if (!force && now - lastUpdateCheck < 60000) return false;
+      lastUpdateCheck = now;
+      if (updateRefreshReloading) return false;
+      if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
+      if (!/^https?:$/.test(location.protocol || "")) return false;
+      const reg = await navigator.serviceWorker?.getRegistration().catch(() => null);
+      if (reg) await reg.update().catch(() => {});
+      // Tiny tracking file first (hundreds of bytes); fall back to scraping
+      // APP_VERSION from the page for hosts that don't serve version.json.
+      let latest = null;
+      try {
+        const vres = await fetch(new URL("version.json", location.href), { cache: "no-store" });
+        if (vres?.ok && typeof vres.json === "function") {
+          const vdata = await vres.json().catch(() => null);
+          latest = (vdata && (vdata.version || vdata.appVersion)) || null;
+        }
+      } catch (e) { /* fall through to page scrape */ }
+      if (!latest) {
+        const res = await fetch(new URL("OM_TCard.html", location.href), { cache: "no-store" });
+        if (!res?.ok) return false;
+        const m = (await res.text()).match(/APP_VERSION\s*=\s*"([^"]+)"/);
+        latest = m ? m[1] : null;
       }
-    } catch (e) { /* fall through to page scrape */ }
-    if (!latest) {
-      const res = await fetch(new URL("OM_TCard.html", location.href), { cache: "no-store" });
-      if (!res?.ok) return false;
-      const m = (await res.text()).match(/APP_VERSION\s*=\s*"([^"]+)"/);
-      latest = m ? m[1] : null;
-    }
-    if (latest && versionGt(latest, APP_VERSION)) { showUpdateBanner(latest); return true; }
-  } catch (e) { /* offline / file:// / no SW — silent, banner simply never shows */ }
-  return false;
+      if (latest && versionGt(latest, APP_VERSION)) { showUpdateBanner(latest); return true; }
+    } catch (e) { /* offline / file:// / no SW — silent, banner simply never shows */ }
+    return false;
+  })();
+  updateCheckInFlight = run;
+  const clear = () => { if (updateCheckInFlight === run) updateCheckInFlight = null; };
+  run.then(clear, clear);
+  return run;
+}
+
+/* A service-worker install/controller change is only a hint that something
+   may have changed — it also fires on first install and right after a
+   force-refresh unregisters + re-registers the SW on an already-latest
+   page. Showing the banner directly from those events looped forever
+   (Refresh → re-register → claim → banner again) even when the version was
+   already correct. So SW events only trigger a real version check, and
+   only when this page was already controlled at boot (an update replaced
+   the old worker); the check itself decides via version.json. */
+function swMayHaveUpdate(hadController) {
+  if (!hadController || updateRefreshReloading) return Promise.resolve(false);
+  return checkForUpdate(true);
 }
 
 const HOMEPAGE_URL = "https://jellymun.github.io/Digital-T-Card";
@@ -3761,8 +3786,11 @@ async function forceRefreshApp() {
       await reg.unregister().catch(() => {});
     }
     if (typeof caches !== "undefined") {
+      // Own caches only: CacheStorage is per-origin and GitHub Pages project
+      // sites share an origin, so deleting every cache would wipe other
+      // apps' offline copies on jellymun.github.io.
       const keys = await caches.keys();
-      await Promise.all(keys.map(k => caches.delete(k)));
+      await Promise.all(keys.filter(k => k.startsWith("firecard-")).map(k => caches.delete(k)));
     }
   } catch (e) { /* reload below still fetches fresh over the network */ }
   let url = "";
@@ -3908,19 +3936,38 @@ window.addEventListener("DOMContentLoaded", async () => {
   else if (!state.weatherSkipped) showLocationPopup();
   else setWxText("Weather unavailable — needs GPS location and internet (Open-Meteo).", "Unavailable offline", false, "Unavailable offline", "Unavailable offline");
 
+  // A force-refresh reload arrives with ?_refresh=<ts> in the URL; drop it
+  // now the fresh page has loaded so the address/install URL stays canonical
+  // (and the SW navigate cache keys don't pile up one entry per refresh).
+  try {
+    const u = new URL(location.href);
+    if (u.searchParams.has("_refresh")) {
+      u.searchParams.delete("_refresh");
+      if (typeof history !== "undefined") history.replaceState(null, "", u.toString());
+    }
+  } catch (e) { /* file:// / odd stub URLs — leaving the param is harmless */ }
+
   // Register the real service worker (sw.js) for offline/installable PWA behaviour.
   // Needs an http(s) origin (hosted page or localhost) — file:// cannot register one.
   if ("serviceWorker" in navigator) {
+    // Was an older worker already controlling this page when it loaded? Only
+    // then can an install/claim be an *update*; a first install (or the
+    // re-register after force-refresh) claims clients too and must not be
+    // mistaken for one. SW events route through swMayHaveUpdate(), which
+    // verifies the version before any banner — never showUpdateBanner() raw.
+    const hadController = !!navigator.serviceWorker.controller;
+    const watchWorker = worker => {
+      if (!worker) return;
+      const onState = () => { if (worker.state === "installed") swMayHaveUpdate(hadController); };
+      worker.addEventListener?.("statechange", onState);
+      onState();
+    };
     navigator.serviceWorker.register("sw.js").then(reg => {
+      reg.addEventListener("updatefound", () => watchWorker(reg.installing));
+      watchWorker(reg.installing);
       reg.update().catch(() => {});
-      reg.addEventListener("updatefound", () => {
-        const worker = reg.installing;
-        worker?.addEventListener("statechange", () => {
-          if (worker.state === "installed" && navigator.serviceWorker.controller) showUpdateBanner();
-        });
-      });
     }).catch(() => {});
-    navigator.serviceWorker.addEventListener("controllerchange", () => showUpdateBanner());
+    navigator.serviceWorker.addEventListener("controllerchange", () => swMayHaveUpdate(hadController));
   }
   // Quick update checks: shortly after boot, then whenever the app returns to the foreground.
   setTimeout(() => checkForUpdate(true), 1500);

@@ -12,6 +12,7 @@ no framework overlay to check for.
 python -m http.server 8765 --bind 127.0.0.1   # repo root, background
 node tests/app.test.js                        # logic harness (DOM stubs)
 node tests/packets.test.js                    # signed fixture packets
+node tests/sw.test.js                         # service-worker simulation (fake caches/fetch)
 ```
 
 Browser pass: Playwright MCP (`browser_navigate`, `browser_resize`,

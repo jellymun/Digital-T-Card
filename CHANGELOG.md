@@ -26,6 +26,37 @@ All dates in this file use ISO format (`YYYY-MM-DD`).
    commit that changes `sw.js` or the precached core list.
 4. Commit and tag `vX.Y.Z`.
 
+## [Unreleased] — 0.3.12-dev
+
+### Fixed
+
+- Update banner loop: the service-worker `updatefound`/`controllerchange`
+  handlers showed the "update available" banner unconditionally. Those
+  events also fire on first install and right after "Refresh now"
+  unregisters + re-registers the service worker, so tapping Refresh
+  reloaded to the already-latest version and the banner came straight
+  back (only a pull-to-refresh broke the loop). SW events now only
+  trigger a real `version.json` check (and only when an older worker was
+  controlling the page at boot); the banner appears only when a newer
+  version is actually available. Concurrent checks are deduped so the
+  SW-triggered check can't recurse into its own `reg.update()`, and the
+  `?_refresh=` cache-bust param is stripped from the URL once the
+  refreshed page has loaded.
+- Service-worker hardening (`firecard-v5`): explicit `cache: "no-store"`
+  subresource fetches now bypass the SW cache (previously the cache-first
+  handler served stale copies, defeating the update scrape and the
+  force-refresh reachability probe); navigations only cache successful
+  responses (a cached 404 no longer poisons the offline fallback), cache
+  writes are awaited so they survive SW termination, and navigations are
+  stored under the canonical query-free URL; the offline fallback serves
+  the cached copy of the requested document instead of the app page for
+  every route; subresource matching and activation cleanup are scoped to
+  this app's own `firecard-*` caches (CacheStorage is per-origin and
+  GitHub Pages projects share one); install now fails without the app
+  shell precached instead of activating an empty shell; precache fetches
+  bypass the HTTP cache. "Refresh to latest version" likewise only
+  deletes `firecard-*` caches. New `tests/sw.test.js` simulation harness.
+
 ## [Unreleased] — 0.3.11-dev
 
 ### Added

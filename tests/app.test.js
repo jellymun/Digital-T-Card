@@ -74,7 +74,7 @@ vm.runInThisContext(code + `
   toggleMenuTab, applyTabVisibility, undoRemoveOpsSection, removeOpsDivision, removeOpsSector, switchView,
   splitPacketFrames, parsePacketFrame, addPacketFrame,
   readPickValue, setPickValue, QUAL_OPTIONS, AGENCY_OPTIONS, CAT_OPTIONS, renderSTL, selectOpsTargetByIndex, savePerson, forceRefreshApp,
-  checkForUpdate, versionGt, showUpdateBanner, dismissUpdateBanner, shareHomepageQR, HOMEPAGE_URL,
+  checkForUpdate, versionGt, showUpdateBanner, dismissUpdateBanner, swMayHaveUpdate, shareHomepageQR, HOMEPAGE_URL,
   APP_VERSION, APP_WHATS_NEW, openMenuModal, closeMenuModal,
   addManualCrew, addBuiltCrew, removeBuiltCrew, buildTruckFromStrike, renderBuiltCrew, toggleSection,
   showLocationPopup, skipLocationPopup, useManualLocation, useMyLocationFromPopup, storedCoords,
@@ -663,6 +663,29 @@ const S = () => api.state();
   globalThis.navigator.onLine = true;
   globalThis.fetch = async () => ({ ok: true, text: async () => `const APP_VERSION = "${api.APP_VERSION}";` });
   assert.strictEqual(await api.checkForUpdate(true), false, "same version should not flag update");
+  // Regression (banner loop): SW install/controllerchange events must not show
+  // the banner by themselves — on first install (no controller at boot) even
+  // when a newer version exists, and on update-to-same-version.
+  globalThis.fetch = async () => ({ ok: true, text: async () => `const APP_VERSION = "${api.APP_VERSION}";` });
+  assert.strictEqual(await api.swMayHaveUpdate(true), false, "controllerchange at same version should not flag update");
+  assert.ok(!el("updateBanner").classList.contains("show"), "same-version controllerchange showed the banner (loop bug)");
+  globalThis.fetch = async url => String(url).includes("version.json")
+    ? { ok: true, json: async () => ({ version: "9.9.9" }) }
+    : { ok: true, text: async () => `const APP_VERSION = "${api.APP_VERSION}";` };
+  assert.strictEqual(await api.swMayHaveUpdate(false), false, "first-install controllerchange should not flag update");
+  assert.ok(!el("updateBanner").classList.contains("show"), "first-install controllerchange showed the banner (loop bug)");
+  assert.strictEqual(await api.swMayHaveUpdate(true), true, "controllerchange with a newer version should flag update");
+  assert.ok(el("updateBanner").classList.contains("show"), "newer-version controllerchange should show banner");
+  assert.ok(el("updateBannerText").textContent.includes("9.9.9"));
+  // Concurrent checks (e.g. updatefound firing during reg.update()) dedupe to one run
+  let versionFetches = 0;
+  globalThis.fetch = async url => {
+    if (String(url).includes("version.json")) { versionFetches++; return { ok: true, json: async () => ({ version: api.APP_VERSION }) }; }
+    return { ok: true, text: async () => `const APP_VERSION = "${api.APP_VERSION}";` };
+  };
+  const [c1, c2] = await Promise.all([api.checkForUpdate(true), api.checkForUpdate(true)]);
+  assert.strictEqual(c1, false); assert.strictEqual(c2, false);
+  assert.strictEqual(versionFetches, 1, "concurrent update checks should dedupe to a single fetch");
   globalThis.fetch = async url => String(url).includes("version.json")
     ? { ok: true, json: async () => ({ version: "9.9.9" }) }
     : { ok: true, text: async () => `const APP_VERSION = "${api.APP_VERSION}";` };
