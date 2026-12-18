@@ -574,7 +574,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <div style="margin-top:10px; border-top:2px solid var(--border); padding-top:8px;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
       <strong style="font-size:0.8125rem;">Crew Leader Notes — before committing crews</strong>
-      <button id="lacesToggle" class="btn sm amber" onclick="toggleLACES()" aria-pressed="false">⏳ LACES: not yet</button>
+      <button id="lacesToggle" class="btn sm amber" onclick="toggleLACES()" aria-pressed="false">⏳ Crew Briefing</button>
       </div>
       <details style="margin-top:6px; font-size:0.75rem; line-height:1.45; color:var(--text);">
       <summary style="cursor:pointer; font-weight:700;">Safety alert notes &amp; LACES self-check — tap to expand</summary>
@@ -591,6 +591,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <li>Maintain communication with crew and supervisor — raise concerns early.</li>
       <li>Wear approved, correctly fitted PPC/PPE. PPE does not make an unsafe position safe.</li>
       </ul>
+      <strong>Before you commit your crew — IMSAFER self-check (Fundamental Protocol 2)</strong>
+      <ul style="margin:4px 0 8px; padding-left:18px;">
+      <li><strong>I</strong>llness or injury, <strong>M</strong>edication, <strong>S</strong>tress, <strong>A</strong>lcohol or drugs, <strong>F</strong>atigue, <strong>E</strong>xpertise (trained and competent for the role), <strong>R</strong>eview (recently checked your ongoing suitability?). Anyone not fit for the task is a hazard to the crew — say so early.</li>
+      <li>Priorities: firefighter safety above all, then people, property, the environment, then restoring normality. Think through consequences before acting, and follow procedures — the fireground is no place to go it alone.</li>
+      </ul>
       <strong>Reinforce LACES at all times</strong>
       <ul style="margin:4px 0 8px; padding-left:18px;">
       <li><strong>L — Lookouts:</strong> everyone looks out for everybody else; watch fire behaviour and changing hazards.</li>
@@ -599,8 +604,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <li><strong>E — Escape Routes:</strong> an identified, agreed way out that stays accessible — not compromised by fire, smoke or vehicles.</li>
       <li><strong>S — Safety Refuge:</strong> everyone knows where it is, how to use it, and supports moving away when required.</li>
       </ul>
-      <p style="margin:0;"><strong>When conditions deteriorate:</strong> stop work, tell your crew and supervisor, reassess and withdraw or reposition if safety cannot be maintained. If it does not look or feel right, speak up — do not assume someone else has identified the risk.</p>
-      <p style="margin:6px 0 0; color:var(--muted);">Condensed from NSW RFS Safety Alert: Situational awareness (18 Dec 2026). Tap the LACES button above once your crew has checked refuge, escape routes and comms — Strike/Command see it on your truck card.</p>
+      <p style="margin:0;"><strong>When conditions deteriorate:</strong> stop work, tell your crew and supervisor, reassess and withdraw or reposition if safety cannot be maintained. If it does not look or feel right, speak up — and listen if others raise concerns; escalate to your next in charge. Do not assume someone else has identified the risk.</p>
+      <p style="margin:6px 0 0; color:var(--muted);">Condensed from NSW RFS Safety Alert: Situational awareness (18 Dec 2026) and Fundamental Protocol 2 (self-check and safe-work principles). Tap Crew Briefing above once the crew has been briefed on refuge, escape routes and comms — it changes to Crew Briefed, and Strike/Command see it as LACES ✅ on your truck card.</p>
       </div>
       </details>
       </div>
@@ -1026,9 +1031,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* ==========================================================================
    1. STATE & INDEXEDDB / LOCALSTORAGE PERSISTENCE
    ========================================================================== */
-const APP_VERSION = "0.3.15-dev";
+const APP_VERSION = "0.3.16-dev";
 const APP_WHATS_NEW = [
-  "Truck card's weather panel is now Situational Awareness with crew-leader safety notes (NSW RFS Safety Alert) — tap the LACES button once your crew has checked refuge, escape routes and comms, and Strike/Command can see it",
+  "Truck card's weather panel is now Situational Awareness with crew-leader safety notes (NSW RFS Safety Alert) — tap Crew Briefing once the crew has been briefed — it changes to Crew Briefed (shown upward as LACES ✅)",
   "Shift Start now defaults to the nearest hour — less scrolling in the time picker (half-hour starts still fine)",
   "Phone forms now use the full width: on small screens (or at larger text sizes) every field — member number, name, mobile, dropdowns — spans the whole row instead of two squeezed side-by-side, easier to type and read back",
   "The weather-location popup no longer appears when the app opens — it now asks the first time you use Fireground Weather on the Truck card",
@@ -1609,7 +1614,7 @@ function renderLACESBtn() {
   const btn = document.getElementById("lacesToggle");
   if (!btn) return;
   const on = !!state.truck.checks?.LACES;
-  btn.textContent = on ? "✅ LACES checked" : "⏳ LACES: not yet";
+  btn.textContent = on ? "✅ Crew Briefed" : "⏳ Crew Briefing";
   btn.className = "btn sm " + (on ? "success" : "amber");
   btn.setAttribute?.("aria-pressed", String(on));
 }

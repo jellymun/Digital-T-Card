@@ -26,6 +26,22 @@ All dates in this file use ISO format (`YYYY-MM-DD`).
    commit that changes `sw.js` or the precached core list.
 4. Commit and tag `vX.Y.Z`.
 
+## [Unreleased] — 0.3.16-dev
+
+### Changed
+
+- Crew-leader LACES button relabelled to its two states: "⏳ Crew
+  Briefing" (not yet done) → "✅ Crew Briefed" (tapped). Strike/Command
+  unit cards still display the underlying `checks.LACES` flag as LACES.
+- Crew Leader Notes expanded from Fundamental Protocol 2: the IMSAFER
+  self-check (illness/injury, medication, stress, alcohol/drugs,
+  fatigue, expertise, review) as a crew-fitness check before committing
+  crews, the priorities of operations (firefighter safety → people →
+  property → environment → restore normality), and listening to /
+  escalating others' concerns. Biosecurity clean-down detail and
+  legislative references from FP2 were left out as out of scope for
+  truck-page notes.
+
 ## [Unreleased] — 0.3.15-dev
 
 ### Changed

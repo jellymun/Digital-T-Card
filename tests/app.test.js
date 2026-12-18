@@ -387,7 +387,8 @@ const S = () => api.state();
   S().truck.checks.LACES = false;
   api.toggleLACES();
   assert.strictEqual(S().truck.checks.LACES, true, "LACES toggle flips truck check");
-  assert.ok(el("lacesToggle").textContent.includes("checked"), "LACES button reflects checked state");
+  assert.ok(el("lacesToggle").textContent.includes("Briefed"), "LACES button reflects briefed state");
+  assert.ok(html.includes("IMSAFER self-check") && html.includes("Crew Briefing"), "FP2 IMSAFER notes + Crew Briefing label present");
   console.log("nearest-hour + LACES + PAR removal OK");
 
   // Roster XSS: hostile scanned name/spec render as escaped text, not markup
