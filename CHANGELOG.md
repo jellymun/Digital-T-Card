@@ -26,6 +26,31 @@ All dates in this file use ISO format (`YYYY-MM-DD`).
    commit that changes `sw.js` or the precached core list.
 4. Commit and tag `vX.Y.Z`.
 
+## [Unreleased] — 0.3.15-dev
+
+### Changed
+
+- Truck card weather panel renamed "Fireground Weather & Heat Stress" →
+  "Situational Awareness", with crew-leader notes condensed from the
+  NSW RFS Safety Alert: Situational awareness (18 Dec 2026) underneath:
+  before committing crews, during operations, LACES self-check, and
+  when conditions deteriorate. The panel's LACES button toggles the
+  existing `truck.checks.LACES` flag — already carried in the truck
+  packet and shown on Strike/Command unit cards, but previously settable
+  nowhere — so a crew leader can now mark LACES checked for upward
+  visibility.
+- Shift Start (DTG) defaults to the nearest hour instead of truncating
+  to the hour (14:48 → 15:00), for both the Truck card picker default
+  and built-truck packets. Saved starts are untouched; half-hour starts
+  remain settable.
+
+### Removed
+
+- PAR Roll Call / 1-Tap PAR Check buttons (critical-info banner, Strike
+  Team, Command) and `openParModal()`. It only ever showed a QR of a
+  crew-count summary — no roll-call interaction — so it read as doing
+  nothing.
+
 ## [Unreleased] — 0.3.14-dev
 
 ### Changed

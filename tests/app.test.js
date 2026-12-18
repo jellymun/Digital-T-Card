@@ -71,6 +71,7 @@ vm.runInThisContext(code + `
   hasSkill, allocateManualIMT, toggleAuditHistory, moveOpsUnit, setOpsUnitField, setOpsSectorStatus,
   setOpsDivisionComms, setOpsSectorComms, emailAuditTrail, generateReport,
   normAgency, normCat, catLabel, discFor, discHtml, unitTypeCounts, updateWeightDisc, syncTruckFromForm,
+  nearestHour, toggleLACES, renderLACESBtn,
   toggleMenuTab, applyTabVisibility, undoRemoveOpsSection, removeOpsDivision, removeOpsSector, switchView,
   setThemeMode, applyThemeMode, savedThemeMode,
   splitPacketFrames, parsePacketFrame, addPacketFrame,
@@ -375,6 +376,19 @@ const S = () => api.state();
   assert.strictEqual(S().truck.loc.lon, 151.21);
   assert.ok(!el("locModal").classList.contains("open"));
   console.log("weather OK");
+
+  // Nearest-hour DTG default, Situational Awareness panel, LACES toggle, PAR removed
+  assert.strictEqual(api.nearestHour(new Date(2026, 11, 18, 14, 48, 30)).getHours(), 15, "14:48 rounds up to 15:00");
+  assert.strictEqual(api.nearestHour(new Date(2026, 11, 18, 14, 48, 30)).getMinutes(), 0);
+  assert.strictEqual(api.nearestHour(new Date(2026, 11, 18, 14, 12)).getHours(), 14, "14:12 rounds down to 14:00");
+  assert.strictEqual(api.nearestHour(new Date(2026, 11, 18, 23, 48)).getDate(), 19, "23:48 rolls to next day 00:00");
+  assert.ok(html.includes("Situational Awareness") && !html.includes("Fireground Weather & Heat Stress"), "weather panel renamed to Situational Awareness");
+  assert.ok(!html.includes("PAR Roll Call") && !html.includes("openParModal"), "PAR roll call removed");
+  S().truck.checks.LACES = false;
+  api.toggleLACES();
+  assert.strictEqual(S().truck.checks.LACES, true, "LACES toggle flips truck check");
+  assert.ok(el("lacesToggle").textContent.includes("checked"), "LACES button reflects checked state");
+  console.log("nearest-hour + LACES + PAR removal OK");
 
   // Roster XSS: hostile scanned name/spec render as escaped text, not markup
   S().truck.crew = [{ role: "CREW", person: { id: "666", name: "<img src=x onerror=alert(1)>", qual: 1, ba: 0, saw: 0, spec: ["<svg onload=alert(2)>"] } }];

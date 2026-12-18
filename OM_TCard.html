@@ -325,7 +325,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     <div id="emgBannerText" style="font-size:0.75rem; margin:4px 0;"></div>
     <div class="btn-row">
       <button class="btn success sm" onclick="ackEmergency()">✅ Log Receipt & Readback</button>
-      <button class="btn primary sm" onclick="openParModal()">📋 Run 1-Tap PAR Check</button>
       <button class="btn sm" onclick="dismissCriticalBanner()">Dismiss</button>
     </div>
     <div id="emgAckLog" style="font-size:0.6875rem; margin-top:6px; color:#fecaca;"></div>
@@ -550,9 +549,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       </div>
     </div>
 
-    <!-- Fireground Weather & Safety Checklists -->
+    <!-- Situational Awareness: weather, heat stress & crew-leader safety notes -->
     <div class="panel">
-      <h2><span>🌤️ Fireground Weather & Heat Stress</span><button class="btn sm primary" onclick="fetchCurrentWeather()">↻ Refresh</button></h2>
+      <h2><span>🌤️ Situational Awareness</span><button class="btn sm primary" onclick="fetchCurrentWeather()">↻ Refresh</button></h2>
       <div class="wx-bar">
         <div class="wx-box">
           <strong>CURRENT CONDITIONS</strong><br/>
@@ -572,6 +571,39 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         </div>
       </div>
 
+      <div style="margin-top:10px; border-top:2px solid var(--border); padding-top:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+      <strong style="font-size:0.8125rem;">Crew Leader Notes — before committing crews</strong>
+      <button id="lacesToggle" class="btn sm amber" onclick="toggleLACES()" aria-pressed="false">⏳ LACES: not yet</button>
+      </div>
+      <details style="margin-top:6px; font-size:0.75rem; line-height:1.45; color:var(--text);">
+      <summary style="cursor:pointer; font-weight:700;">Safety alert notes &amp; LACES self-check — tap to expand</summary>
+      <div style="margin-top:6px;">
+      <strong>Before committing crews</strong>
+      <ul style="margin:4px 0 8px; padding-left:18px;">
+      <li>Check current and forecast weather, wind, terrain, fuels and likely fire behaviour.</li>
+      <li>Identify a safety refuge and a clear escape route (consider an alternative). Brief every crew member on the refuge, how to reach it and when to withdraw. Do not assume a vehicle or building is a safe refuge.</li>
+      <li>Position the appliance for easy access and crew protection without blocking escape routes.</li>
+      </ul>
+      <strong>During operations</strong>
+      <ul style="margin:4px 0 8px; padding-left:18px;">
+      <li>Watch for wind changes, increasing intensity, spot fires, smoke, reduced visibility and changing access. Reassess position, escape routes and refuge as conditions change.</li>
+      <li>Maintain communication with crew and supervisor — raise concerns early.</li>
+      <li>Wear approved, correctly fitted PPC/PPE. PPE does not make an unsafe position safe.</li>
+      </ul>
+      <strong>Reinforce LACES at all times</strong>
+      <ul style="margin:4px 0 8px; padding-left:18px;">
+      <li><strong>L — Lookouts:</strong> everyone looks out for everybody else; watch fire behaviour and changing hazards.</li>
+      <li><strong>A — Awareness:</strong> know what the fire and hazards are doing now and likely next, especially in unfamiliar or new areas.</li>
+      <li><strong>C — Communications:</strong> effective comms with crew and supervisor; raise concerns early and confirm instructions are understood.</li>
+      <li><strong>E — Escape Routes:</strong> an identified, agreed way out that stays accessible — not compromised by fire, smoke or vehicles.</li>
+      <li><strong>S — Safety Refuge:</strong> everyone knows where it is, how to use it, and supports moving away when required.</li>
+      </ul>
+      <p style="margin:0;"><strong>When conditions deteriorate:</strong> stop work, tell your crew and supervisor, reassess and withdraw or reposition if safety cannot be maintained. If it does not look or feel right, speak up — do not assume someone else has identified the risk.</p>
+      <p style="margin:6px 0 0; color:var(--muted);">Condensed from NSW RFS Safety Alert: Situational awareness (18 Dec 2026). Tap the LACES button above once your crew has checked refuge, escape routes and comms — Strike/Command see it on your truck card.</p>
+      </div>
+      </details>
+      </div>
     </div>
   </section>
 
@@ -620,7 +652,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <div class="btn-row">
         <button class="btn primary" onclick="openScanner('strike')">📷 Scan Truck QR</button>
         <button class="btn success" onclick="importCurrentTruckToStrike()">⬇️ Pull My Truck In</button>
-        <button class="btn amber" onclick="openParModal('strike')">📋 PAR Roll Call</button>
         <button class="btn" onclick="exportStrikeManifest()">📤 Export Upward (QR/SMS)</button>
         <button class="btn" onclick="toggleSection('buildTruckPanel')">➕ Add Truck Manually</button>
       </div>
@@ -743,7 +774,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         <button class="btn primary" onclick="openScanner('cmd')">📷 Scan Truck / Strike / Ops QR</button>
         <button class="btn success" onclick="importCurrentStrikeToCmd()">⬇️ Pull Strike Team In</button>
         <button class="btn amber" onclick="importCurrentTruckToSTL()">⬇️ Pull My Truck In</button>
-        <button class="btn" onclick="openParModal()">📋 PAR Roll Call</button>
         <button class="btn" onclick="exportSTLManifest()">📤 Export Upward (QR/SMS)</button>
       </div>
     </div>
@@ -996,8 +1026,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* ==========================================================================
    1. STATE & INDEXEDDB / LOCALSTORAGE PERSISTENCE
    ========================================================================== */
-const APP_VERSION = "0.3.14-dev";
+const APP_VERSION = "0.3.15-dev";
 const APP_WHATS_NEW = [
+  "Truck card's weather panel is now Situational Awareness with crew-leader safety notes (NSW RFS Safety Alert) — tap the LACES button once your crew has checked refuge, escape routes and comms, and Strike/Command can see it",
+  "Shift Start now defaults to the nearest hour — less scrolling in the time picker (half-hour starts still fine)",
   "Phone forms now use the full width: on small screens (or at larger text sizes) every field — member number, name, mobile, dropdowns — spans the whole row instead of two squeezed side-by-side, easier to type and read back",
   "The weather-location popup no longer appears when the app opens — it now asks the first time you use Fireground Weather on the Truck card",
   "Light mode now follows your phone's dark/light setting (dark by default) — or force Dark/Light in ☰ Menu → Theme",
@@ -1563,6 +1595,30 @@ function updateWeightDisc() {
   badge.style.color = d.fg;
   badge.style.fontSize = d.t.length <= 1 ? "18px" : d.t.length === 2 ? "13px" : "10px";
   badge.title = `Type: ${catLabel(cat)}`;
+}
+
+function nearestHour(d = new Date()) {
+  const x = new Date(d);
+  const roundUp = x.getMinutes() >= 30;
+  x.setMinutes(0, 0, 0);
+  if (roundUp) x.setHours(x.getHours() + 1);
+  return x;
+}
+
+function renderLACESBtn() {
+  const btn = document.getElementById("lacesToggle");
+  if (!btn) return;
+  const on = !!state.truck.checks?.LACES;
+  btn.textContent = on ? "✅ LACES checked" : "⏳ LACES: not yet";
+  btn.className = "btn sm " + (on ? "success" : "amber");
+  btn.setAttribute?.("aria-pressed", String(on));
+}
+
+function toggleLACES() {
+  state.truck.checks = state.truck.checks || {};
+  state.truck.checks.LACES = !state.truck.checks.LACES;
+  saveState();
+  renderLACESBtn();
 }
 
 function recalcShiftFinish() {
@@ -2408,8 +2464,7 @@ function buildTruckFromStrike() {
   syncStrikeFromForm();
   const callsign = document.getElementById("bt_callsign").value.trim();
   if (!callsign) return alert("Enter the truck callsign first.");
-  const start = new Date();
-  start.setMinutes(0, 0, 0);
+  const start = nearestHour();
   const hrs = parseFloat(document.getElementById("bt_hrs").value) || 12;
   const alloc = allocFromContainer(state.strike);
   const truck = {
@@ -3444,18 +3499,10 @@ function runPrivacyPurge24h() {
 }
 
 /* ==========================================================================
-   7. CRITICAL INFO READBACK, PAR CHECK & QR MODAL / SCANNER
+   7. CRITICAL INFO READBACK & QR MODAL / SCANNER
    ========================================================================== */
 function ackEmergency() {
   document.getElementById("emgAckLog").textContent = `✅ Readback & Receipt logged at ${new Date().toLocaleTimeString()}`;
-}
-function openParModal(which = "cmd") {
-  const target = which === "strike" ? state.strike : state.stl;
-  const active = collectActiveUnitsFromContainer(target);
-  const summary = active.length
-    ? active.map(u => `✅ ${u.callsign}: ${(u.crew || []).length} Crew Accounted`).join("\n")
-    : `✅ ${state.truck.callsign}: ${state.truck.crew.length} Crew Accounted`;
-  openQRModal("1-Tap PAR Roll Call", "All active units accounted for", summary);
 }
 
 let scanStream = null, scanTimer = null, scanContext = "truck";
@@ -4005,6 +4052,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     ? `📍 ${state.truck.loc.grid || ""}${state.truck.loc.grid && state.truck.loc.w3w ? " | " : ""}${state.truck.loc.w3w || ""}`
     : "📍 No location captured yet";
   initChips("t_comms_chips", state.truck.comms);
+  renderLACESBtn();
 
   // Hydrate Command Container & Ops inputs from state
   document.getElementById("c_level").value = state.stl.level || "SEC";
@@ -4031,8 +4079,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("ops_crit_text").value = state.ops.critInfo || "";
   document.getElementById("ops_crit_wrap").style.display = state.ops.includeCrit ? "block" : "none";
 
-  const now = new Date();
-  now.setMinutes(0, 0, 0);
+  const now = nearestHour();
   document.getElementById("t_start").value = (state.truck.dtgStart || now.toISOString()).slice(0, 16);
   document.getElementById("t_hrs").value = String(state.truck.shiftHrs || 12);
   recalcShiftFinish();
