@@ -26,6 +26,27 @@ All dates in this file use ISO format (`YYYY-MM-DD`).
    commit that changes `sw.js` or the precached core list.
 4. Commit and tag `vX.Y.Z`.
 
+## [Unreleased] — 0.3.13-dev
+
+### Changed
+
+- UI typography is now relative (`rem`) throughout the app and landing
+  page instead of fixed `px`: text and spacing scale with the device /
+  browser font-size setting (and zoom) instead of staying pinned.
+  Form fields are now at least 1rem (16px), which also stops iOS Safari
+  zooming the page when a field is focused; labels bumped 11px → 12px.
+- Specialist qualifications are now a grid of large toggle buttons
+  (min 44px tall) with the skill code prominent and the full name
+  secondary, a ✓ + `aria-pressed` selected state (no longer colour-only,
+  and keyboard/screen-reader operable instead of clickable `<div>`s),
+  plus a plain-words summary line on My Card ("2 selected: RFD, TFT").
+  Same component on the manual-crew, built-truck and manual-IMT forms.
+- Light mode: the app (and landing page) now follow the phone/browser
+  dark/light setting by default — dark stays the default when the phone
+  reports no preference — with an override in ☰ Menu → Theme
+  (Follow phone setting / Dark / Light) kept on the device. Previously
+  the UI was dark-only.
+
 ## [Unreleased] — 0.3.12-dev
 
 ### Fixed

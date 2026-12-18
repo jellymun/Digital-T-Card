@@ -34,9 +34,22 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 
 </script>
 
+<script>
+/* Theme before first paint: saved choice wins; otherwise follow the phone/browser
+   setting (dark when unset — the default palette). ☰ menu can override. */
+try {
+  var savedTheme = localStorage.getItem("firecard_theme");
+  if (savedTheme === "light" || (!savedTheme && matchMedia("(prefers-color-scheme: light)").matches)) {
+    document.documentElement.classList.add("theme-light");
+  }
+} catch (e) {}
+</script>
 <style>
   :root {
     --bg: #0f172a;
+  --deep: #0f172a;
+  --nav-bg: #020617;
+  color-scheme: dark;
     --surface: #1e293b;
     --surface-alt: #334155;
     --border: #475569;
@@ -48,168 +61,182 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     --green: #16a34a;
     --blue: #2563eb;
   }
-  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 78px; }
+  /* All sizes in this stylesheet are rem: they scale with the browser/device
+   font-size setting (and zoom) instead of staying fixed like px did. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+* { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 4.875rem; }
 
   /* Header */
   header {
     background: linear-gradient(135deg, #991b1b, #dc2626);
-    padding: 12px 14px;
+    padding: 0.75rem 0.875rem;
     display: flex; justify-content: space-between; align-items: center;
-    position: sticky; top: 0; z-index: 40; box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    position: sticky; top: 0; z-index: 40; box-shadow: 0 0.125rem 0.5rem rgba(0,0,0,0.4);
   }
-  header h1 { margin: 0; font-size: 16px; letter-spacing: 0.4px; }
-  .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; font-weight: 700; background: rgba(0,0,0,0.35); }
+  header h1 { margin: 0; font-size:1rem; letter-spacing: 0.025rem; }
+  .badge { font-size:0.6875rem; padding: 0.1875rem 0.5rem; border-radius: 62.4375rem; font-weight: 700; background: rgba(0,0,0,0.35); }
   .badge.ok { background: #15803d; color: #fff; }
   .badge.warn { background: #b45309; color: #fff; }
 
   /* Bottom Nav */
   nav {
-    position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
-    background: #020617; border-top: 1px solid var(--border);
+    position: fixed; bottom: 0; left: 0; right: 0; height: 4rem;
+    background: var(--nav-bg); border-top: 0.0625rem solid var(--border);
     display: grid; grid-template-columns: repeat(5, 1fr); z-index: 50;
   }
   nav button {
-    background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    background: none; border: none; color: var(--muted); font-size:0.6875rem; font-weight: 600;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1875rem;
     cursor: pointer;
   }
-  nav button.active { color: #fff; background: #1e293b; border-top: 3px solid var(--red); }
-  nav button span.ico { font-size: 18px; }
+  nav button.active { color: #fff; background: var(--surface); border-top: 0.1875rem solid var(--red); }
+  nav button span.ico { font-size:1.125rem; }
 
   /* Layout & Cards */
-  main { max-width: 760px; margin: 0 auto; padding: 12px; }
+  main { max-width: 47.5rem; margin: 0 auto; padding: 0.75rem; }
   .view { display: none; }
   .view.active { display: block; }
 
   .panel {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-    padding: 12px; margin-bottom: 12px;
+    background: var(--surface); border: 0.0625rem solid var(--border); border-radius: 0.625rem;
+    padding: 0.75rem; margin-bottom: 0.75rem;
   }
-  .panel h2 { margin: 0 0 10px 0; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
-  .panel h3 { margin: 10px 0 6px 0; font-size: 13px; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.5px; }
+  .panel h2 { margin: 0 0 0.625rem 0; font-size:0.9375rem; display: flex; justify-content: space-between; align-items: center; }
+  .panel h3 { margin: 0.625rem 0 0.375rem 0; font-size:0.8125rem; color: var(--text); text-transform: uppercase; letter-spacing: 0.03125rem; }
 
   /* Truck T-Card: same dark panel theme as the rest of the app, set apart by the red top edge and weight disc */
   .tcard-paper {
     background: var(--surface); color: var(--text);
-    border: 1px solid var(--border); border-top: 4px solid var(--red); border-radius: 10px; padding: 12px; margin-bottom: 12px;
+    border: 0.0625rem solid var(--border); border-top: 0.25rem solid var(--red); border-radius: 0.625rem; padding: 0.75rem; margin-bottom: 0.75rem;
   }
-  .tcard-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border); padding-bottom: 8px; margin-bottom: 8px; }
+  .tcard-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 0.125rem solid var(--border); padding-bottom: 0.5rem; margin-bottom: 0.5rem; }
   .weight-circle {
-    width: 34px; height: 34px; border-radius: 50%; background: #dc2626; color: #fff;
-    font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: 18px; border: 2px solid #0f172a;
+    width: 2.125rem; height: 2.125rem; border-radius: 50%; background: #dc2626; color: #fff;
+    font-weight: 900; display: flex; align-items: center; justify-content: center; font-size:1.125rem; border: 0.125rem solid #0f172a;
   }
 
   /* Forms */
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-  label { display: block; font-size: 11px; font-weight: 700; margin-bottom: 3px; opacity: 0.85; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; }
+  label { display: block; font-size:0.75rem; font-weight: 700; margin-bottom: 0.1875rem; opacity: 0.85; }
+  /* 1rem (16px at default root) minimum: stops iOS Safari zooming the page on field focus */
   input, select, textarea {
-    width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border);
-    background: #0f172a; color: #fff; font-size: 14px;
+    width: 100%; padding: 0.5rem; border-radius: 0.375rem; border: 0.0625rem solid var(--border);
+    background: var(--deep); color: var(--text); font-size:1rem;
   }
   /* Chips & Checkboxes */
-  .chip-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .chip-group { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.25rem; }
   .chip {
-    padding: 7px 10px; border-radius: 6px; font-size: 12px; font-weight: 700;
-    border: 1px solid var(--border); background: #0f172a; color: var(--muted); cursor: pointer; user-select: none;
+    min-height: 2.75rem; padding: 0.5rem 0.75rem; border-radius: 0.375rem; font-size:0.875rem; font-weight: 700;
+    border: 0.0625rem solid var(--border); background: var(--deep); color: var(--muted); cursor: pointer;
   }
   .chip.on { background: var(--blue); color: #fff; border-color: #60a5fa; }
+  /* Selected state is a checkmark + colour, never colour alone */
+  .chip.on .chip-code::before { content: "✓ "; }
+  .chip-code { font-weight: 900; letter-spacing: 0.02em; line-height: 1.2; }
+  .chip-name { display: block; font-size:0.75rem; font-weight: 600; opacity: 0.85; line-height: 1.25; margin-top: 0.125rem; }
+  /* Specialist skills: uniform grid of large toggle buttons (code prominent,
+     full name secondary) instead of long wrapping pills of mixed widths */
+  .skill-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .skill-group .chip { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; text-align: left; }
+  @media (min-width: 35rem) { .skill-group { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .chip-summary { font-size:0.8125rem; color: var(--muted); margin-top: 0.375rem; }
 
   /* Buttons */
-  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.625rem; }
   .btn {
-    padding: 9px 12px; border-radius: 7px; border: none; font-weight: 700; font-size: 13px;
-    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; color: #fff; background: var(--surface-alt);
+    padding: 0.5625rem 0.75rem; border-radius: 0.4375rem; border: none; font-weight: 700; font-size:0.8125rem;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 0.375rem; color: #fff; background: var(--surface-alt);
   }
   .btn.primary { background: var(--blue); }
   .btn.success { background: var(--green); }
   .btn.danger { background: var(--red); }
   .btn.amber { background: var(--amber); }
-  .btn.sm { padding: 7px 10px; font-size: 12px; }
+  .btn.sm { padding: 0.4375rem 0.625rem; font-size:0.75rem; }
   button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-    outline: 2px solid #38bdf8; outline-offset: 1px;
+    outline: 0.125rem solid #38bdf8; outline-offset: 0.0625rem;
   }
 
   /* Crew & Unit Rows */
   .roster-row {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 7px 8px; border-bottom: 1px solid #334155; font-size: 13px;
+    padding: 0.4375rem 0.5rem; border-bottom: 0.0625rem solid #334155; font-size:0.8125rem;
   }
   .unit-card {
-    background: #0f172a; border: 1px solid var(--border); border-radius: 8px;
-    padding: 10px; margin-bottom: 8px;
+    background: var(--deep); border: 0.0625rem solid var(--border); border-radius: 0.5rem;
+    padding: 0.625rem; margin-bottom: 0.5rem;
   }
   .unit-card.transferred { opacity: 0.48; border-style: dashed; }
-  .stat-boxes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
-  .stat-box { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; }
-  .stat-box .num { font-size: 18px; font-weight: 800; color: #38bdf8; }
-  .stat-box .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+  .stat-boxes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.375rem; margin-bottom: 0.625rem; }
+  .stat-box { background: var(--deep); border: 0.0625rem solid var(--border); border-radius: 0.5rem; padding: 0.5rem; text-align: center; }
+  .stat-box .num { font-size:1.125rem; font-weight: 800; color: #38bdf8; }
+  .stat-box .lbl { font-size:0.625rem; color: var(--muted); text-transform: uppercase; }
 
   /* Weather & Alerts */
-  .wx-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .wx-box { background: #0f172a; border-left: 4px solid var(--amber); padding: 8px; border-radius: 6px; font-size: 12px; }
+  .wx-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .wx-box { background: var(--deep); border-left: 0.25rem solid var(--amber); padding: 0.5rem; border-radius: 0.375rem; font-size:0.75rem; }
   .wx-box.extreme { border-left-color: var(--red); }
   .alert-banner {
-    background: #7f1d1d; border: 2px solid #f87171; padding: 10px; border-radius: 8px;
-    margin-bottom: 12px; display: none;
+    background: #7f1d1d; border: 0.125rem solid #f87171; padding: 0.625rem; border-radius: 0.5rem;
+    margin-bottom: 0.75rem; display: none;
   }
   .alert-banner.show { display: block; }
 
   /* Modal (QR Display & Scanner) */
   .modal {
     position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 100;
-    display: none; align-items: center; justify-content: center; padding: 14px;
+    display: none; align-items: center; justify-content: center; padding: 0.875rem;
   }
   .modal.open { display: flex; }
   .modal-box {
-    background: #fff; color: #0f172a; border-radius: 12px; padding: 16px;
-    width: 100%; max-width: 420px; text-align: center;
+    background: #fff; color: #0f172a; border-radius: 0.75rem; padding: 1rem;
+    width: 100%; max-width: 26.25rem; text-align: center;
   }
   /* Popup menu: never taller than the screen, scrolls internally, compact stacked actions */
   #menuModal .modal-box {
-    max-height: calc(100dvh - 28px); overflow-y: auto; overscroll-behavior: contain; text-align: left;
+    max-height: calc(100dvh - 1.75rem); overflow-y: auto; overscroll-behavior: contain; text-align: left;
   }
-  #menuModal .menu-actions { display: flex; flex-direction: column; gap: 8px; }
+  #menuModal .menu-actions { display: flex; flex-direction: column; gap: 0.5rem; }
   #menuModal .menu-actions .btn { width: 100%; justify-content: center; }
-  #menuModal .menu-section { border-top: 1px solid #e2e8f0; margin-top: 12px; padding-top: 10px; }
-  #menuModal h3 { margin: 0 0 6px; color: #0f172a; font-size: 13px; }
-  #menuModal .menu-toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; margin: 6px 0; font-size: 12px; color: #0f172a; }
+  #menuModal .menu-section { border-top: 0.0625rem solid #e2e8f0; margin-top: 0.75rem; padding-top: 0.625rem; }
+  #menuModal h3 { margin: 0 0 0.375rem; color: #0f172a; font-size:0.8125rem; }
+  #menuModal .menu-toggle { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; margin: 0.375rem 0; font-size:0.75rem; color: #0f172a; }
   #menuModal .menu-toggle input { width: auto; accent-color: #b91c1c; }
-  #menuModal a.menu-link { color: #1d4ed8; font-size: 12px; }
-  #qrTarget { display: flex; justify-content: center; padding: 14px; background: #fff; margin: 10px 0; }
-  #qrTarget img, #qrTarget canvas { border: 8px solid #fff; }
-  video#camVideo { width: 100%; border-radius: 8px; background: #000; max-height: 260px; object-fit: cover; }
+  #menuModal a.menu-link { color: #1d4ed8; font-size:0.75rem; }
+  #qrTarget { display: flex; justify-content: center; padding: 0.875rem; background: #fff; margin: 0.625rem 0; }
+  #qrTarget img, #qrTarget canvas { border: 0.5rem solid #fff; }
+  video#camVideo { width: 100%; border-radius: 0.5rem; background: #000; max-height: 16.25rem; object-fit: cover; }
   .wire-box {
-    width: 100%; font-family: monospace; font-size: 11px; background: #f1f5f9;
-    color: #0f172a; border: 1px solid #94a3b8; padding: 6px; border-radius: 6px; margin-top: 6px;
+    width: 100%; font-family: monospace; font-size:0.6875rem; background: #f1f5f9;
+    color: #0f172a; border: 0.0625rem solid #94a3b8; padding: 0.375rem; border-radius: 0.375rem; margin-top: 0.375rem;
   }
 
   /* Generated Division & Sector Sections (Operations Tab) */
   .div-section {
-    background: #0f172a; border: 1px solid var(--border); border-left: 4px solid #38bdf8;
-    border-radius: 8px; padding: 10px; margin-bottom: 10px;
+    background: var(--deep); border: 0.0625rem solid var(--border); border-left: 0.25rem solid #38bdf8;
+    border-radius: 0.5rem; padding: 0.625rem; margin-bottom: 0.625rem;
   }
   .div-section-hdr {
-    display: flex; justify-content: space-between; align-items: center; gap: 6px;
-    border-bottom: 1px solid #334155; padding-bottom: 6px; margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center; gap: 0.375rem;
+    border-bottom: 0.0625rem solid #334155; padding-bottom: 0.375rem; margin-bottom: 0.5rem;
   }
   .sec-row {
-    background: #1e293b; border: 1px solid #475569; border-left: 3px solid #f59e0b;
-    border-radius: 6px; padding: 7px 9px; margin-bottom: 6px;
-    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    background: var(--surface); border: 0.0625rem solid #475569; border-left: 0.1875rem solid #f59e0b;
+    border-radius: 0.375rem; padding: 0.4375rem 0.5625rem; margin-bottom: 0.375rem;
+    display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;
   }
 
   /* AIIMS Hierarchy Dashboard Tree */
-  .aiims-chart { display: flex; flex-direction: column; gap: 10px; }
+  .aiims-chart { display: flex; flex-direction: column; gap: 0.625rem; }
   .aiims-root {
-    background: linear-gradient(135deg, #1e293b, #0f172a);
-    border: 2px solid #dc2626; border-radius: 10px; padding: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    background: linear-gradient(135deg, var(--surface), var(--deep));
+    border: 0.125rem solid #dc2626; border-radius: 0.625rem; padding: 0.75rem;
+    box-shadow: 0 0.25rem 0.75rem rgba(0,0,0,0.35);
   }
   .aiims-level-tag {
-    display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 0.6px;
-    padding: 2px 7px; border-radius: 4px; text-transform: uppercase; margin-bottom: 4px;
+    display: inline-block; font-size:0.625rem; font-weight: 800; letter-spacing: 0.0375rem;
+    padding: 0.125rem 0.4375rem; border-radius: 0.25rem; text-transform: uppercase; margin-bottom: 0.25rem;
   }
   .tag-ops { background: #dc2626; color: #fff; }
   .tag-div { background: #0284c7; color: #fff; }
@@ -218,38 +245,62 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   .tag-unit { background: #16a34a; color: #fff; }
 
   .aiims-children {
-    margin-left: 14px; padding-left: 14px; border-left: 2px dashed #475569;
-    display: flex; flex-direction: column; gap: 8px; margin-top: 8px;
+    margin-left: 0.875rem; padding-left: 0.875rem; border-left: 0.125rem dashed #475569;
+    display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem;
   }
   .aiims-node {
-    position: relative; background: #0f172a; border: 1px solid #475569;
-    border-radius: 8px; padding: 9px 10px;
+    position: relative; background: var(--deep); border: 0.0625rem solid #475569;
+    border-radius: 0.5rem; padding: 0.5625rem 0.625rem;
   }
   .aiims-node::before {
-    content: ""; position: absolute; left: -16px; top: 18px; width: 14px; height: 2px; background: #475569;
+    content: ""; position: absolute; left: -1rem; top: 1.125rem; width: 0.875rem; height: 0.125rem; background: #475569;
   }
   .aiims-node.div-node { border-color: #0284c7; background: #0b162c; }
   .aiims-node.sec-node { border-color: #d97706; background: #17141f; }
   .aiims-node.st-node { border-color: #7c3aed; background: #151226; }
-  .aiims-node.unit-node { border-color: #334155; background: #1e293b; padding: 7px 9px; }
+  .aiims-node.unit-node { border-color: #334155; background: var(--surface); padding: 0.4375rem 0.5625rem; }
 
   .aiims-node-hdr {
-    display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+    display: flex; justify-content: space-between; align-items: center; gap: 0.375rem; flex-wrap: wrap;
   }
-  .aiims-meta { font-size: 11px; color: #94a3b8; margin-top: 3px; }
+  .aiims-meta { font-size:0.6875rem; color: var(--muted); margin-top: 0.1875rem; }
   .crit-box {
-    background: #7f1d1d; border: 1px solid #f87171; border-radius: 7px;
-    padding: 8px 10px; margin-top: 8px; font-size: 12px; color: #fee2e2;
+    background: #7f1d1d; border: 0.0625rem solid #f87171; border-radius: 0.4375rem;
+    padding: 0.5rem 0.625rem; margin-top: 0.5rem; font-size:0.75rem; color: #fee2e2;
   }
 
+  /* Light theme (opt-in via the head script / ☰ menu; dark above stays the
+     default). Accent colours (red/blue/amber/green) work on both palettes. */
+  html.theme-light {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-alt: #dbe4ef;
+    --border: #94a3b8;
+    --text: #0f172a;
+    --muted: #475569;
+    --deep: #e8eef5;
+    --nav-bg: #ffffff;
+    color-scheme: light;
+  }
+  html.theme-light header { color: #fff; }
+  html.theme-light nav button.active { color: var(--text); }
+  html.theme-light .btn { color: var(--text); }
+  html.theme-light .btn.primary, html.theme-light .btn.success,
+  html.theme-light .btn.danger, html.theme-light .btn.amber { color: #fff; }
+  html.theme-light .stat-box .num { color: #0284c7; }
+  html.theme-light .aiims-node.div-node,
+  html.theme-light .aiims-node.sec-node,
+  html.theme-light .aiims-node.st-node { background: var(--deep); }
+  html.theme-light #report_output { background: var(--deep) !important; color: var(--text) !important; }
+
   /* Small phones: stack three-column rows so labels/values stay tap-readable */
-  @media (max-width: 560px) {
+  @media (max-width: 35rem) {
     .grid-3 { grid-template-columns: 1fr; }
     .panel h2 { flex-wrap: wrap; }
   }
-  @media (max-width: 420px) {
-    nav button { font-size: 10px; }
-    header h1 { font-size: 15px; }
+  @media (max-width: 26.25rem) {
+    nav button { font-size:0.625rem; }
+    header h1 { font-size:0.9375rem; }
   }
 </style>
 </head>
@@ -258,7 +309,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <header>
   <div>
     <h1>🔥 FIRECARD</h1>
-    <div style="font-size:11px; opacity:0.9;" id="incSubtitle">Offline Ready</div>
+    <div style="font-size:0.6875rem; opacity:0.9;" id="incSubtitle">Offline Ready</div>
   </div>
   <div style="display:flex; gap:6px; align-items:center;">
     <button class="btn sm" onclick="openMenuModal()" aria-label="Menu">☰</button>
@@ -268,20 +319,20 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <main>
   <!-- Operations Critical Information Banner (shown only when Ops includes critical info) -->
   <div class="alert-banner" id="emgBanner">
-    <div style="font-weight:800; font-size:14px;">🚨 CRITICAL INFORMATION</div>
-    <div id="emgBannerText" style="font-size:12px; margin:4px 0;"></div>
+    <div style="font-weight:800; font-size:0.875rem;">🚨 CRITICAL INFORMATION</div>
+    <div id="emgBannerText" style="font-size:0.75rem; margin:4px 0;"></div>
     <div class="btn-row">
       <button class="btn success sm" onclick="ackEmergency()">✅ Log Receipt & Readback</button>
       <button class="btn primary sm" onclick="openParModal()">📋 Run 1-Tap PAR Check</button>
       <button class="btn sm" onclick="dismissCriticalBanner()">Dismiss</button>
     </div>
-    <div id="emgAckLog" style="font-size:11px; margin-top:6px; color:#fecaca;"></div>
+    <div id="emgAckLog" style="font-size:0.6875rem; margin-top:6px; color:#fecaca;"></div>
   </div>
 
   <!-- Update-available banner (shown by the boot/focus update check; never auto-reloads) -->
   <div class="alert-banner" id="updateBanner" style="background:#14532d; border-color:#4ade80;">
-    <div style="font-weight:800; font-size:14px;">🔄 FireCard update available</div>
-    <div id="updateBannerText" style="font-size:12px; margin:4px 0;">A newer version has downloaded.</div>
+    <div style="font-weight:800; font-size:0.875rem;">🔄 FireCard update available</div>
+    <div id="updateBannerText" style="font-size:0.75rem; margin:4px 0;">A newer version has downloaded.</div>
     <div class="btn-row">
       <button class="btn success sm" onclick="forceRefreshApp()">🔄 Refresh now</button>
       <button class="btn sm" onclick="dismissUpdateBanner()">Later</button>
@@ -329,7 +380,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       <div class="chip-group" id="p_lic_chips"></div>
 
       <label style="margin-top:8px;">Specialist Qualifications</label>
-      <div class="chip-group" id="p_spec_chips"></div>
+      <div class="chip-group skill-group" id="p_spec_chips"></div>
+<div class="chip-summary" id="p_spec_chips_summary" aria-live="polite"></div>
 
       <div class="grid-2" style="margin-top:8px;">
         <div>
@@ -365,12 +417,12 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     <div class="tcard-paper">
       <div class="tcard-top">
         <div>
-          <div style="font-size:10px; font-weight:800; color:#f87171;">FIRECARD • DIGITAL T-CARD</div>
-          <input id="t_callsign" placeholder="Appliance callsign" style="font-size:18px; font-weight:900; border:none; border-bottom:2px solid #f8fafc; padding:2px 0;" />
+          <div style="font-size:0.625rem; font-weight:800; color:#f87171;">FIRECARD • DIGITAL T-CARD</div>
+          <input id="t_callsign" placeholder="Appliance callsign" style="font-size:1.125rem; font-weight:900; border:none; border-bottom:2px solid var(--text); padding:2px 0;" />
         </div>
         <div class="weight-circle" id="t_weight_badge" title="Unit type">?</div>
       </div>
-      <div id="t_cmd_plan" style="font-size:11px; background:#0f172a; color:#e2e8f0; border:1px solid #38bdf8; padding:5px 8px; border-radius:6px; margin-bottom:8px; display:none;"></div>
+      <div id="t_cmd_plan" style="font-size:0.6875rem; background:var(--deep); color:var(--text); border:1px solid #38bdf8; padding:5px 8px; border-radius:6px; margin-bottom:8px; display:none;"></div>
 
       <div class="grid-3">
         <div>
@@ -398,7 +450,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
             <option value="5D">5 Day</option>
             <option value="SWG">Swing Shift</option>
           </select>
-          <div style="font-size:10px; color:var(--muted); margin-top:2px;">INST = single shift; multi-day = 2D/3D/5D; SWG = swing shift (set hours)</div>
+          <div style="font-size:0.625rem; color:var(--muted); margin-top:2px;">INST = single shift; multi-day = 2D/3D/5D; SWG = swing shift (set hours)</div>
         </div>
         <div>
           <label>Strike Team ID</label>
@@ -418,7 +470,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       <!-- Crew Roster -->
       <div style="margin-top:10px; border-top:2px solid var(--border); padding-top:6px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
-          <strong style="font-size:13px;">CREW ROSTER (<span id="t_crew_count">0</span>/6)</strong>
+          <strong style="font-size:0.8125rem;">CREW ROSTER (<span id="t_crew_count">0</span>/6)</strong>
           <div style="display:flex; gap:4px; flex-wrap:wrap;">
             <button class="btn success sm" onclick="pullMyCardToTruck()">⬇️ Pull My Card In</button>
             <button class="btn primary sm" onclick="openScanner('truck')">📷 Scan Crew QR</button>
@@ -445,7 +497,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
               <select id="m_diet"></select>
             </div>
             <div><label>Mobile (optional)</label><input id="m_mobile" type="tel" placeholder="If known" /></div>
-            <div style="grid-column:span 2;"><label>Specialist Skills</label><div class="chip-group" id="m_spec_chips"></div></div>
+            <div style="grid-column:span 2;"><label>Specialist Skills</label><div class="chip-group skill-group" id="m_spec_chips"></div></div>
           </div>
           <button class="btn success sm" style="margin-top:8px;" onclick="addManualCrew()">➕ Add to roster</button>
         </div>
@@ -483,7 +535,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           </div>
         </div>
 
-        <div style="margin-top:6px; font-size:11px; background:#0f172a; border:1px solid var(--border); color:var(--text); padding:6px; border-radius:6px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="margin-top:6px; font-size:0.6875rem; background:var(--deep); border:1px solid var(--border); color:var(--text); padding:6px; border-radius:6px; display:flex; justify-content:space-between; align-items:center;">
           <span id="t_loc_display">📍 No location captured yet</span>
           <button class="btn sm primary" onclick="captureGPS()">📡 GPS / Share</button>
         </div>
@@ -528,12 +580,12 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     <div class="panel">
       <h2>
         <span>🚒 Strike Team / Task Force</span>
-        <select id="k_level" style="width:auto; font-size:12px; padding:4px 8px;" onchange="renderStrike()">
+        <select id="k_level" style="width:auto; font-size:0.75rem; padding:4px 8px;" onchange="renderStrike()">
           <option value="ST" selected>Strike Team</option>
           <option value="TF">Task Force</option>
         </select>
       </h2>
-      <div style="font-size:11px; background:#0f172a; border:1px solid #334155; padding:7px 9px; border-radius:6px; margin-bottom:8px;">
+      <div style="font-size:0.6875rem; background:var(--deep); border:1px solid #334155; padding:7px 9px; border-radius:6px; margin-bottom:8px;">
         🔓 Open to anyone — no Ops starter needed. Division/sector below is your claimed parent; Command stamps the real plan over your trucks when you attach upward.
       </div>
       <div class="grid-2">
@@ -560,7 +612,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         <div class="stat-box"><div class="num" id="k_bao">0</div><div class="lbl">BAO / CABA</div></div>
         <div class="stat-box"><div class="num" id="k_saw">0</div><div class="lbl">Chainsaw</div></div>
       </div>
-      <div id="k_catering" style="font-size:12px; background:#0f172a; padding:7px; border-radius:6px; margin-bottom:8px;">
+      <div id="k_catering" style="font-size:0.75rem; background:var(--deep); padding:7px; border-radius:6px; margin-bottom:8px;">
         🍽️ Catering Roll-Up: None yet
       </div>
       <div class="btn-row">
@@ -573,7 +625,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     </div>
     <div class="panel" id="buildTruckPanel" style="display:none;">
       <h2>➕ Add Truck Manually</h2>
-      <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">For appliances/crews without phones: enter the truck and its crew, then add it — it joins this strike team here and also shows its FC1 text code to import on another phone.</p>
+      <p style="font-size:0.75rem; color:var(--muted); margin:0 0 10px;">For appliances/crews without phones: enter the truck and its crew, then add it — it joins this strike team here and also shows its FC1 text code to import on another phone.</p>
       <div class="grid-2">
         <div><label>Truck Callsign *</label><input id="bt_callsign" placeholder="Appliance callsign" /></div>
         <div><label>Category / Type</label>
@@ -623,11 +675,11 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           <select id="b_role"></select>
         </div>
         <div><label>Mobile (optional)</label><input id="b_mobile" type="tel" placeholder="If known" /></div>
-        <div style="grid-column:span 2;"><label>Specialist Skills</label><div class="chip-group" id="b_spec_chips"></div></div>
+        <div style="grid-column:span 2;"><label>Specialist Skills</label><div class="chip-group skill-group" id="b_spec_chips"></div></div>
         <div></div>
       </div>
       <button class="btn primary sm" style="margin-top:8px;" onclick="addBuiltCrew()">➕ Add crew member</button>
-      <div id="built_crew_list" style="margin-top:8px; font-size:12px; color:var(--muted);">No crew added yet.</div>
+      <div id="built_crew_list" style="margin-top:8px; font-size:0.75rem; color:var(--muted);">No crew added yet.</div>
 
       <div class="btn-row">
         <button class="btn success" onclick="buildTruckFromStrike()">🔧 Build &amp; Add Truck to Strike Team</button>
@@ -644,13 +696,13 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     <div class="panel">
       <h2>
         <span>🧭 Sector / Division Command</span>
-        <select id="c_level" style="width:auto; font-size:12px; padding:4px 8px;" onchange="onCommandLevelChange()">
+        <select id="c_level" style="width:auto; font-size:0.75rem; padding:4px 8px;" onchange="onCommandLevelChange()">
           <option value="SEC" selected disabled>Sector Leader (Needs Ops Starter)</option>
           <option value="DIV" disabled>Division Commander (Needs Ops Starter)</option>
         </select>
       </h2>
 
-      <div id="c_starter_status" style="font-size:11px; background:#0f172a; border:1px solid #334155; padding:7px 9px; border-radius:6px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+      <div id="c_starter_status" style="font-size:0.6875rem; background:var(--deep); border:1px solid #334155; padding:7px 9px; border-radius:6px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
         <span>🔒 Sector/Division require an Operations Starter Code (scan an Ops Allocation QR here)</span>
       </div>
 
@@ -681,7 +733,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         <div class="stat-box"><div class="num" id="st_saw">0</div><div class="lbl">Chainsaw</div></div>
       </div>
 
-      <div id="st_catering" style="font-size:12px; background:#0f172a; padding:7px; border-radius:6px; margin-bottom:8px;">
+      <div id="st_catering" style="font-size:0.75rem; background:var(--deep); padding:7px; border-radius:6px; margin-bottom:8px;">
         🍽️ Catering Roll-Up: None yet
       </div>
 
@@ -719,7 +771,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           <label>Incident Key (HMAC)</label>
           <input id="ops_key" type="text" placeholder="Incident key (set by Ops)" autocomplete="off" onchange="syncOpsMeta()" />
           <button class="btn amber sm" style="margin-top:4px;" onclick="generateIncidentKey()">🎲 Generate new key</button>
-          <div style="font-size:10px; color:var(--muted); margin-top:3px;">Same key on every phone on this incident. Field phones receive it in the starter QR — they never type it.</div>
+          <div style="font-size:0.625rem; color:var(--muted); margin-top:3px;">Same key on every phone on this incident. Field phones receive it in the starter QR — they never type it.</div>
         </div>
       </div>
 
@@ -749,8 +801,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         </div>
       </div>
 
-      <div style="margin-top:10px; background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:9px;">
-        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin:0; font-size:12px;">
+      <div style="margin-top:10px; background:var(--deep); border:1px solid var(--border); border-radius:8px; padding:9px;">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin:0; font-size:0.75rem;">
           <input id="ops_include_crit" type="checkbox" style="width:auto;" onchange="toggleOpsCriticalInfo()" />
           <span>🚨 Include Critical Information in Ops & Allocations</span>
         </label>
@@ -786,7 +838,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           <div><label>Agency</label><select id="imt_agency" onchange="pickOtherToggle(this)"></select><input id="imt_agency_other" class="pick-other" style="display:none; margin-top:4px;" placeholder="Type agency…" autocomplete="off" /></div>
           <div><label>Qualification</label><select id="imt_qual"></select></div>
           <div><label>Mobile (optional)</label><input id="imt_mobile" type="tel" placeholder="If known" /></div>
-          <div style="grid-column:span 2;"><label>Specialist Skills</label><div class="chip-group" id="imt_spec_chips"></div></div>
+          <div style="grid-column:span 2;"><label>Specialist Skills</label><div class="chip-group skill-group" id="imt_spec_chips"></div></div>
         </div>
         <button class="btn success sm" style="margin-top:8px;" onclick="allocateManualIMT()">➕ Allocate manually</button>
       </div>
@@ -807,7 +859,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         <button class="btn primary sm" onclick="generateReport('IAP')">📄 IAP Org & Comms (Redacted)</button>
         <button class="btn success sm" onclick="generateReport('LOGISTICS')">🍽️ Logistics Catering Sheet</button>
       </div>
-      <pre id="report_output" style="background:#020617; padding:10px; border-radius:8px; font-size:11px; overflow-x:auto; margin-top:8px; white-space:pre-wrap; display:none;"></pre>
+      <pre id="report_output" style="background:#020617; padding:10px; border-radius:8px; font-size:0.6875rem; overflow-x:auto; margin-top:8px; white-space:pre-wrap; display:none;"></pre>
     </div>
   </section>
 
@@ -849,13 +901,13 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <div class="modal" id="locModal">
   <div class="modal-box" style="text-align:left;">
     <h3 style="margin:0 0 8px; color:#0f172a;">📍 Weather location</h3>
-    <p style="font-size:12px; color:#475569;">Allow location so Fireground Weather can load current conditions and the 10:00 / 3:00 checkpoints for where you are. You can enter the app without it — weather stays unavailable until a location is set (Truck card GPS button or Refresh works too).</p>
+    <p style="font-size:0.75rem; color:#475569;">Allow location so Fireground Weather can load current conditions and the 10:00 / 3:00 checkpoints for where you are. You can enter the app without it — weather stays unavailable until a location is set (Truck card GPS button or Refresh works too).</p>
     <div class="btn-row">
       <button class="btn primary" onclick="useMyLocationFromPopup()">📍 Use my location</button>
       <button class="btn" onclick="skipLocationPopup()">Skip for now</button>
     </div>
-    <div id="loc_popup_msg" style="font-size:12px; color:#b91c1c; margin-top:6px;"></div>
-    <h3 style="margin:12px 0 6px; color:#0f172a; font-size:13px;">Or enter coordinates manually</h3>
+    <div id="loc_popup_msg" style="font-size:0.75rem; color:#b91c1c; margin-top:6px;"></div>
+    <h3 style="margin:12px 0 6px; color:#0f172a; font-size:0.8125rem;">Or enter coordinates manually</h3>
     <div class="grid-2">
       <div><label>Latitude</label><input id="loc_lat" type="number" step="any" placeholder="e.g. -33.8600" style="background:#fff; color:#0f172a;" /></div>
       <div><label>Longitude</label><input id="loc_lon" type="number" step="any" placeholder="e.g. 151.2100" style="background:#fff; color:#0f172a;" /></div>
@@ -869,8 +921,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <!-- Popup menu (☰ in header) -->
 <div class="modal" id="menuModal">
   <div class="modal-box">
-    <h3 style="margin:0 0 8px; color:#0f172a; font-size:15px;">Menu</h3>
-    <p style="font-size:12px; color:#475569; margin:0 0 10px;">Local data on this device only (My Card, Truck, Strike, Command, Operations).</p>
+    <h3 style="margin:0 0 8px; color:#0f172a; font-size:0.9375rem;">Menu</h3>
+    <p style="font-size:0.75rem; color:#475569; margin:0 0 10px;">Local data on this device only (My Card, Truck, Strike, Command, Operations).</p>
     <div class="menu-actions">
       <button class="btn primary" id="installAppBtn" style="display:none;" onclick="installApp()">📲 Install app</button>
       <button class="btn" onclick="forceRefreshApp()">🔄 Refresh to latest version</button>
@@ -881,17 +933,24 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     </div>
     <div class="menu-section">
       <h3>Functions</h3>
-      <p style="font-size:11px; color:#475569; margin:0 0 6px;">My Card, Truck and Strike always show. Turn these on if you run a sector/division or Operations on this phone. Hiding a tab never deletes its saved data.</p>
+      <p style="font-size:0.6875rem; color:#475569; margin:0 0 6px;">My Card, Truck and Strike always show. Turn these on if you run a sector/division or Operations on this phone. Hiding a tab never deletes its saved data.</p>
       <label class="menu-toggle"><input id="setShowCommand" type="checkbox" onchange="toggleMenuTab('showCommand', this.checked)" /> 🎖️ Show Command tab</label>
       <label class="menu-toggle"><input id="setShowOps" type="checkbox" onchange="toggleMenuTab('showOps', this.checked)" /> 🧭 Show Operations tab</label>
+<label class="menu-toggle" for="themeSelect">🌗 Theme</label>
+<select id="themeSelect" onchange="setThemeMode(this.value)" style="margin-bottom:2px;">
+<option value="auto">Follow phone setting</option>
+<option value="dark">Dark</option>
+<option value="light">Light</option>
+</select>
+<p style="font-size:0.6875rem; color:#475569; margin:0 0 6px;">Default follows your phone's dark/light setting (dark if unset). Your choice is kept on this device.</p>
     </div>
     <div class="menu-section">
       <h3>About FireCard</h3>
-      <div id="about_version" style="font-size:12px; color:#0f172a; font-weight:700;"></div>
-      <div style="font-size:11px; color:#475569;">© 2026 jellymun · PolyForm Noncommercial License — free for noncommercial use &amp; forks, no selling (see LICENSE)</div>
-      <div style="font-size:11px; color:#475569;">Made with OpenCode/OpenChamber, with MCP servers and skills.</div>
+      <div id="about_version" style="font-size:0.75rem; color:#0f172a; font-weight:700;"></div>
+      <div style="font-size:0.6875rem; color:#475569;">© 2026 jellymun · PolyForm Noncommercial License — free for noncommercial use &amp; forks, no selling (see LICENSE)</div>
+      <div style="font-size:0.6875rem; color:#475569;">Made with OpenCode/OpenChamber, with MCP servers and skills.</div>
       <div style="margin-top:6px;"><a class="menu-link" href="CHANGELOG.md" target="_blank" rel="noopener">📜 What's changed (CHANGELOG.md)</a></div>
-      <div style="font-size:11px; color:#475569; margin-top:4px;">Prototype — not an official emergency-services system.</div>
+      <div style="font-size:0.6875rem; color:#475569; margin-top:4px;">Prototype — not an official emergency-services system.</div>
     </div>
   </div>
 </div>
@@ -900,13 +959,13 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <div class="modal" id="qrModal">
   <div class="modal-box">
     <h3 id="modalTitle" style="margin:0; color:#0f172a;">QR Code</h3>
-    <p id="modalSub" style="font-size:12px; color:#475569; margin:4px 0;"></p>
+    <p id="modalSub" style="font-size:0.75rem; color:#475569; margin:4px 0;"></p>
 
     <!-- QR Output Area -->
     <div id="qrDisplayArea">
       <div id="qrTarget"></div>
-      <div id="qrFrameInfo" style="font-size:12px; color:#334155; margin:6px 0;"></div>
-      <div style="font-size:11px; color:#475569;">Copyable text (packet strings are HMAC-signed):</div>
+      <div id="qrFrameInfo" style="font-size:0.75rem; color:#334155; margin:6px 0;"></div>
+      <div style="font-size:0.6875rem; color:#475569;">Copyable text (packet strings are HMAC-signed):</div>
       <textarea id="wireText" class="wire-box" rows="3" readonly></textarea>
       <div class="btn-row" style="justify-content:center;">
         <button class="btn primary sm" onclick="copyWireText()">📋 Copy Text</button>
@@ -918,7 +977,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     <div id="qrScanArea" style="display:none;">
       <video id="camVideo" playsinline></video>
       <canvas id="camCanvas" style="display:none;"></canvas>
-      <div style="font-size:11px; color:#475569; margin-top:6px;">Or paste an incoming <code>FC1:/FC2:...</code> packet string (or one <code>FC1M|…</code> frame):</div>
+      <div style="font-size:0.6875rem; color:#475569; margin-top:6px;">Or paste an incoming <code>FC1:/FC2:...</code> packet string (or one <code>FC1M|…</code> frame):</div>
       <textarea id="pasteInput" class="wire-box" rows="3" placeholder="Paste FC1:/FC2: packet here"></textarea>
       <div class="btn-row" style="justify-content:center;">
         <button class="btn success" onclick="processIncomingPayload(document.getElementById('pasteInput').value)">✅ Import Packet</button>
@@ -935,8 +994,11 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 /* ==========================================================================
    1. STATE & INDEXEDDB / LOCALSTORAGE PERSISTENCE
    ========================================================================== */
-const APP_VERSION = "0.3.12-dev";
+const APP_VERSION = "0.3.13-dev";
 const APP_WHATS_NEW = [
+  "Light mode now follows your phone's dark/light setting (dark by default) — or force Dark/Light in ☰ Menu → Theme",
+  "Specialist qualifications are now big tap-on/off buttons (code + full name) with a plain-words summary of what's selected — easier to hit with gloves on and readable at larger text sizes",
+  "Text now follows your device font-size / zoom setting (was fixed-size) — set a larger system font and FireCard follows",
   "Fix: the update banner no longer loops after tapping Refresh — it now only appears when a newer version is really available (service-worker installs/claims alone no longer trigger it)",
   "Service worker hardened (offline fallback serves the right page, failed downloads can't poison the cache, updates can't be served stale) — no behaviour change beyond reliability",
   "Agency list: NSW RFS first, NSW FRNSW last — plus pick-or-type free text (Police, Ambulance, Media, Essential Services…)",
@@ -980,7 +1042,26 @@ function fillSelect(id, options, emptyLabel) {
 function fillChips(id, options) {
   const box = document.getElementById(id);
   if (!box) return;
-  box.innerHTML = options.map(([v, l]) => `<div class="chip" data-val="${escHtml(v)}">${escHtml(l)}</div>`).join("");
+  // Real toggle buttons (keyboard/screen-reader accessible, >=44px tall).
+  // Labels like "Trim and Cross-cut Felled Trees (TFT)" render code-prominent
+  // with the full name secondary; bare codes (LR/MR/…) render as-is.
+  box.innerHTML = options.map(([v, l]) => {
+    const m = String(l).match(/^(.*?)\s*\(([^)]+)\)$/);
+    const code = m ? m[2] : l;
+    const name = m && m[1] !== code ? m[1] : "";
+    return `<button type="button" class="chip" data-val="${escHtml(v)}" aria-pressed="false"><span class="chip-code">${escHtml(code)}</span>${name ? `<span class="chip-name">${escHtml(name)}</span>` : ""}</button>`;
+  }).join("");
+}
+
+/* Optional "<containerId>_summary" line (e.g. My Card specialist skills):
+   spells out the current selection in words so it never relies on colour. */
+function syncChipSummary(containerId) {
+  const summary = document.getElementById(containerId + "_summary");
+  if (!summary) return;
+  const selected = getChipValues(containerId);
+  summary.textContent = selected.length
+    ? `${selected.length} selected: ${selected.join(", ")}`
+    : "None selected — tap skills to add them.";
 }
 
 /* Pick-or-type fields: a real <select> (datalists are unreliable on mobile
@@ -1383,9 +1464,16 @@ function decodePacket(raw) {
    ========================================================================== */
 function initChips(containerId, activeArr) {
   document.querySelectorAll(`#${containerId} .chip`).forEach(ch => {
-    ch.classList.toggle("on", activeArr.includes(ch.dataset.val));
-    ch.onclick = () => ch.classList.toggle("on");
+    const on = activeArr.includes(ch.dataset.val);
+    ch.classList.toggle("on", on);
+    ch.setAttribute?.("aria-pressed", String(on));
+    ch.onclick = () => {
+      const nowOn = ch.classList.toggle("on");
+      ch.setAttribute?.("aria-pressed", String(nowOn));
+      syncChipSummary(containerId);
+    };
   });
+  syncChipSummary(containerId);
 }
 
 function getChipValues(containerId) {
@@ -1531,7 +1619,7 @@ function renderTruckRoster() {
   const list = document.getElementById("t_roster_list");
   document.getElementById("t_crew_count").textContent = state.truck.crew.length;
   if (!state.truck.crew.length) {
-    list.innerHTML = `<div style="font-size:12px; color:#94a3b8; padding:6px 0;">No crew scanned yet. Scan personal QR codes or pull your own card in.</div>`;
+    list.innerHTML = `<div style="font-size:0.75rem; color:var(--muted); padding:6px 0;">No crew scanned yet. Scan personal QR codes or pull your own card in.</div>`;
     return;
   }
   list.innerHTML = state.truck.crew.map((item, idx) => {
@@ -1540,12 +1628,12 @@ function renderTruckRoster() {
     return `
       <div class="roster-row">
         <div>
-          <select style="width:auto; padding:2px 4px; font-size:11px; margin-right:6px;" onchange="changeCrewRole(${idx}, this.value)">
+          <select style="width:auto; padding:2px 4px; font-size:0.6875rem; margin-right:6px;" onchange="changeCrewRole(${idx}, this.value)">
             <option value="OIC" ${item.role === "OIC" ? "selected" : ""}>OIC</option>
             <option value="DRV" ${item.role === "DRV" ? "selected" : ""}>DRV</option>
             <option value="CREW" ${item.role === "CREW" ? "selected" : ""}>CREW</option>
           </select>
-          <strong>${escHtml(p.name || "")}</strong> <span style="font-size:11px; color:#94a3b8;">(${escHtml(skills)})</span>
+          <strong>${escHtml(p.name || "")}</strong> <span style="font-size:0.6875rem; color:var(--muted);">(${escHtml(skills)})</span>
         </div>
         <button class="btn danger sm" onclick="removeCrew(${idx})">✕</button>
       </div>
@@ -2222,7 +2310,7 @@ function updateContainerStats(container, prefix) {
 
 function renderContainerUnits(container, which) {
   if (!container.units.length && !container.containers.length) {
-    return `<div style="font-size:12px; color:var(--muted);">No appliances or subordinate teams attached yet. Scan QR or pull a truck in.</div>`;
+    return `<div style="font-size:0.75rem; color:var(--muted);">No appliances or subordinate teams attached yet. Scan QR or pull a truck in.</div>`;
   }
 
   const unitHtml = container.units.map((u, idx) => {
@@ -2234,7 +2322,7 @@ function renderContainerUnits(container, which) {
           ${discHtml(u, 24)} <strong>${escHtml(u.callsign)} (${escHtml(catLabel(u.cat))})</strong>
           <span class="badge ${u.transferredOut ? "warn" : "ok"}">${u.transferredOut ? "XFR → " + escHtml(u.transferredTo) : escHtml(u.status)}</span>
         </div>
-        <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">
+        <div style="font-size:0.75rem; color:var(--text); margin-top:4px;">
           OIC: ${escHtml(oic)} • Crew: ${(u.crew || []).length} • LACES: ${u.checks?.LACES ? "✅" : "⏳"} • Shift Ends: <strong>${fin}</strong>
         </div>
         ${u.alloc && hasAllocValues(u.alloc) ? `<div class="aiims-meta">📡 ${escHtml([u.alloc.division, u.alloc.sector].filter(Boolean).join(" → "))}${u.alloc.comms ? ` • Comms: ${escHtml(u.alloc.comms)}` : ""}</div>` : ""}
@@ -2252,11 +2340,11 @@ function renderContainerUnits(container, which) {
           <strong>📡 [${escHtml(c.level)}] ${escHtml(c.callsign)}</strong>
           <span class="badge" style="background:#7c3aed; color:#fff;">${subUnits.length} Units • ${subCrew} Pax</span>
         </div>
-        <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">
+        <div style="font-size:0.75rem; color:var(--text); margin-top:4px;">
           ${c.division ? escHtml(c.division) + " → " : ""}${escHtml(c.sector || "Unassigned Sector")} • Comms: ${escHtml(c.comms)}
         </div>
         <div style="margin-top:6px;">
-          ${subUnits.length ? subUnits.map(u => `<div style="font-size:12px; color:#cbd5e1; padding:3px 0; border-top:1px solid #334155;">${discHtml(u, 20)} <strong>${escHtml(u.callsign)}</strong> (${escHtml(catLabel(u.cat))}) • OIC: ${escHtml((u.crew || []).find(x => x.role === "OIC")?.person?.name || "Unassigned")} • Crew: ${(u.crew || []).length} • Ends: ${escHtml(u.dtgFinish ? new Date(u.dtgFinish).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Not set")}</div>`).join("") : `<div style="font-size:12px; color:var(--muted);">No appliances in this team yet</div>`}
+          ${subUnits.length ? subUnits.map(u => `<div style="font-size:0.75rem; color:var(--text); padding:3px 0; border-top:1px solid #334155;">${discHtml(u, 20)} <strong>${escHtml(u.callsign)}</strong> (${escHtml(catLabel(u.cat))}) • OIC: ${escHtml((u.crew || []).find(x => x.role === "OIC")?.person?.name || "Unassigned")} • Crew: ${(u.crew || []).length} • Ends: ${escHtml(u.dtgFinish ? new Date(u.dtgFinish).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Not set")}</div>`).join("") : `<div style="font-size:0.75rem; color:var(--muted);">No appliances in this team yet</div>`}
         </div>
         <div class="btn-row">
           <button class="btn danger sm" onclick="removeSubContainerFromSTL(${idx},'${which}')">✕ Detach</button>
@@ -2293,7 +2381,7 @@ function renderBuiltCrew() {
   list.innerHTML = builtCrew.length
     ? builtCrew.map((c, idx) => `
       <div class="roster-row" style="border-bottom-color:#334155;">
-        <div><strong>${escHtml(c.person.name)}</strong> <span style="color:#94a3b8;">(${escHtml(c.role)} • ${escHtml(c.person.id)})</span></div>
+        <div><strong>${escHtml(c.person.name)}</strong> <span style="color:var(--muted);">(${escHtml(c.role)} • ${escHtml(c.person.id)})</span></div>
         <button class="btn danger sm" onclick="removeBuiltCrew(${idx})">✕</button>
       </div>`).join("")
     : "No crew added yet.";
@@ -2570,7 +2658,7 @@ function renderOpsSections() {
   if (undoBtn) undoBtn.style.display = lastDeletedOpsSection ? "" : "none";
   const container = document.getElementById("ops_sections_list");
   if (!state.ops.divisions.length && !state.ops.directSectors.length) {
-    container.innerHTML = `<div style="font-size:12px; color:var(--muted);">No Division or Sector sections generated yet. Enter a Division/Sector above and tap <strong>Create / Generate Section</strong>.</div>`;
+    container.innerHTML = `<div style="font-size:0.75rem; color:var(--muted);">No Division or Sector sections generated yet. Enter a Division/Sector above and tap <strong>Create / Generate Section</strong>.</div>`;
     return;
   }
 
@@ -2591,8 +2679,8 @@ function renderOpsSections() {
       <div class="div-section-hdr">
         <div>
           <strong>🔷 ${escHtml(d.name)}</strong>
-          <div style="font-size:11px; color:var(--muted);">${d.sectors.length} Sector(s) • Comms: ${escHtml(d.comms || state.ops.comms)}</div>
-          <div style="margin-top:3px;"><label style="display:inline;">Division comms </label><input value="${escHtml(d.comms || "")}" placeholder="Division comms plan" onchange="setOpsDivisionComms(${dIdx},this.value)" style="width:min(240px,100%); padding:3px 6px; font-size:11px;" /></div>
+          <div style="font-size:0.6875rem; color:var(--muted);">${d.sectors.length} Sector(s) • Comms: ${escHtml(d.comms || state.ops.comms)}</div>
+          <div style="margin-top:3px;"><label style="display:inline;">Division comms </label><input value="${escHtml(d.comms || "")}" placeholder="Division comms plan" onchange="setOpsDivisionComms(${dIdx},this.value)" style="width:min(240px,100%); padding:3px 6px; font-size:0.6875rem;" /></div>
         </div>
         <div style="display:flex; gap:4px; flex-wrap:wrap;">
           <button class="btn amber sm" onclick="generateOpsDivisionStarterQR(${dIdx})">📡 Div Starter QR</button>
@@ -2600,7 +2688,7 @@ function renderOpsSections() {
           <button class="btn danger sm" onclick="removeOpsDivision(${dIdx})">✕</button>
         </div>
       </div>
-      ${d.sectors.length ? d.sectors.map((s, sIdx) => renderOpsSectorRow(s, dIdx, sIdx, d.name)).join("") : `<div style="font-size:11px; color:var(--muted);">No sectors yet. Tap + Sector to add one.</div>`}
+      ${d.sectors.length ? d.sectors.map((s, sIdx) => renderOpsSectorRow(s, dIdx, sIdx, d.name)).join("") : `<div style="font-size:0.6875rem; color:var(--muted);">No sectors yet. Tap + Sector to add one.</div>`}
     </div>
   `).join("");
 
@@ -2634,9 +2722,9 @@ function renderOpsSectorRow(sec, dIdx, sIdx, divName) {
     <div class="sec-row">
       <div>
         <strong>🔸 ${escHtml(sectorLeaderTitle(sec.name))}</strong>
-        <div style="font-size:11px; color:var(--muted);">${stCount} Strike Team(s) • ${unitCount} Appliance(s) • ${paxCount} Pax</div>
-        <div style="margin-top:3px;"><label style="display:inline;">Comms </label><input value="${escHtml(sec.comms || "")}" placeholder="Sector comms plan" onchange="setOpsSectorComms(${dIdx},${sIdx},this.value)" style="width:min(240px,100%); padding:3px 6px; font-size:11px;" /></div>
-        <div style="margin-top:3px;"><label style="display:inline;">Status </label><select onchange="setOpsSectorStatus(${dIdx},${sIdx},this.value)" style="width:auto; padding:2px 4px; font-size:11px;"><option value="">…</option>${STATUS_OPTIONS.map(([v, l]) => `<option value="${escHtml(v)}" ${normalizedStatus(sec.status) === v ? "selected" : ""}>${escHtml(l)}</option>`).join("")}</select></div>
+        <div style="font-size:0.6875rem; color:var(--muted);">${stCount} Strike Team(s) • ${unitCount} Appliance(s) • ${paxCount} Pax</div>
+        <div style="margin-top:3px;"><label style="display:inline;">Comms </label><input value="${escHtml(sec.comms || "")}" placeholder="Sector comms plan" onchange="setOpsSectorComms(${dIdx},${sIdx},this.value)" style="width:min(240px,100%); padding:3px 6px; font-size:0.6875rem;" /></div>
+        <div style="margin-top:3px;"><label style="display:inline;">Status </label><select onchange="setOpsSectorStatus(${dIdx},${sIdx},this.value)" style="width:auto; padding:2px 4px; font-size:0.6875rem;"><option value="">…</option>${STATUS_OPTIONS.map(([v, l]) => `<option value="${escHtml(v)}" ${normalizedStatus(sec.status) === v ? "selected" : ""}>${escHtml(l)}</option>`).join("")}</select></div>
       </div>
       <div style="display:flex; gap:4px;">
         <button class="btn sm" onclick="selectOpsTargetByIndex(${dIdx}, ${sIdx})">Select</button>
@@ -2914,15 +3002,15 @@ function renderUnitTreeNode(u) {
       <div class="aiims-node-hdr">
         <div>
           <span class="aiims-level-tag tag-unit">Appliance</span>
-          ${discHtml(u)} <strong>${escHtml(u.callsign)}</strong> <span style="font-size:11px; color:var(--muted);">(${escHtml(catLabel(u.cat))})</span>
+          ${discHtml(u)} <strong>${escHtml(u.callsign)}</strong> <span style="font-size:0.6875rem; color:var(--muted);">(${escHtml(catLabel(u.cat))})</span>
         </div>
         <span class="badge ${normalizedStatus(u.status) === "AVL" ? "ok" : "warn"}">${escHtml(normalizedStatus(u.status))}</span>
       </div>
       <div class="aiims-meta">OIC: ${escHtml(oic)} • Crew: ${crewCount} Pax • Shift End: ${fin}</div>
       <div class="btn-row" style="margin-top:4px;">
-        <select ${ds} data-field="status" onchange="setOpsUnitField(this)" style="width:auto; padding:2px 4px; font-size:11px;" title="Resource status">${statusOpts}</select>
-        <select ${ds} data-field="req" onchange="setOpsUnitField(this)" style="width:auto; padding:2px 4px; font-size:11px;" title="Deploy marking (set in Operations)">${deployOpts}</select>
-        <select ${ds} onchange="moveOpsUnit(this)" style="width:auto; padding:2px 4px; font-size:11px;" title="Move this unit in Operations (field copies update on rescan)">${moveOpts}</select>
+        <select ${ds} data-field="status" onchange="setOpsUnitField(this)" style="width:auto; padding:2px 4px; font-size:0.6875rem;" title="Resource status">${statusOpts}</select>
+        <select ${ds} data-field="req" onchange="setOpsUnitField(this)" style="width:auto; padding:2px 4px; font-size:0.6875rem;" title="Deploy marking (set in Operations)">${deployOpts}</select>
+        <select ${ds} onchange="moveOpsUnit(this)" style="width:auto; padding:2px 4px; font-size:0.6875rem;" title="Move this unit in Operations (field copies update on rescan)">${moveOpts}</select>
       </div>
     </div>
   `;
@@ -2961,7 +3049,7 @@ function renderSectorTreeNode(sec) {
                 <span class="badge" style="background:#5b21b6;">${cUnits.length} Units • ${cCrew} Pax</span>
               </div>
               <div class="aiims-meta">Comms: ${escHtml(c.comms || "-")}</div>
-              <div style="margin-top:3px;"><select data-callsign="${escHtml(c.callsign || "")}" data-agency="" onchange="moveOpsUnit(this)" style="width:auto; padding:2px 4px; font-size:11px;" title="Move this team in Operations (field copies update on rescan)"><option value="-1">Move to…</option>${opsSectorDestinations.map((d, i) => `<option value="${i}">${escHtml(d.label)}</option>`).join("")}</select></div>
+              <div style="margin-top:3px;"><select data-callsign="${escHtml(c.callsign || "")}" data-agency="" onchange="moveOpsUnit(this)" style="width:auto; padding:2px 4px; font-size:0.6875rem;" title="Move this team in Operations (field copies update on rescan)"><option value="-1">Move to…</option>${opsSectorDestinations.map((d, i) => `<option value="${i}">${escHtml(d.label)}</option>`).join("")}</select></div>
               <div class="aiims-children">
                 ${cUnits.length ? cUnits.map(renderUnitTreeNode).join("") : `<div class="aiims-meta">No appliances attached</div>`}
               </div>
@@ -3059,7 +3147,7 @@ function allocateManualIMT() {
   else if (result) {
     alert(`✅ ${person.name} allocated to ${sec.name}${result === "replaced" ? " (replaced previous holder — see history)" : ""}.`);
     clearPersonForm("imt_", ["name", "id", "brigade", "mobile"]);
-    document.querySelectorAll("#imt_spec_chips .chip.on").forEach(c => c.classList.remove("on"));
+    document.querySelectorAll("#imt_spec_chips .chip.on").forEach(c => { c.classList.remove("on"); c.setAttribute?.("aria-pressed", "false"); });
   }
 }
 
@@ -3067,11 +3155,11 @@ function auditListHtml(limit) {
   const fmtPerson = p => p ? `${escHtml(p.name)} (${escHtml(p.id)})` : "—";
   const entries = limit ? state.ops.audit.slice(0, limit) : state.ops.audit;
   if (!entries.length) {
-    return `<div style="font-size:12px; color:var(--muted);">No allocation changes recorded yet. Allocate or replace someone in Operations and it will be logged here with the time.</div>`;
+    return `<div style="font-size:0.75rem; color:var(--muted);">No allocation changes recorded yet. Allocate or replace someone in Operations and it will be logged here with the time.</div>`;
   }
   return entries.map(e => `
       <div class="roster-row" style="border-bottom-color:#334155;">
-        <div style="font-size:12px;">
+        <div style="font-size:0.75rem;">
           <strong>${escHtml(e.section)}</strong> — ${escHtml(e.action)}<br>
           <span style="color:var(--muted);">${fmtPerson(e.fromPerson)} → ${fmtPerson(e.toPerson)} • ${escHtml(new Date(e.at).toLocaleString())}${e.byId ? ` • by ${escHtml(e.byId)}` : ""}</span>
         </div>
@@ -3105,7 +3193,7 @@ function renderIMT() {
     return `
       <div class="unit-card" style="margin:0;">
         <strong>${sec.icon} ${escHtml(sec.name)}</strong>
-        <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">
+        <div style="font-size:0.75rem; color:var(--text); margin-top:4px;">
           ${slot?.person ? `👤 <strong>${escHtml(slot.person.name)}</strong>${slot.person.mobile ? ` • ${escHtml(slot.person.mobile)}` : ""}` : `<span style="color:var(--muted);">Not allocated</span>`}
           ${when ? `<div class="aiims-meta">Allocated: ${escHtml(when)}</div>` : ""}
         </div>
@@ -3120,7 +3208,7 @@ function renderIMT() {
   const fmtPerson = p => p ? `${escHtml(p.name)} (${escHtml(p.id)})` : "—";
   const auditEntries = auditShowAll ? state.ops.audit : state.ops.audit.slice(0, 20);
   auditBox.innerHTML = auditListHtml(auditShowAll ? undefined : 20)
-    + (!auditShowAll && state.ops.audit.length > 20 ? `<div style="font-size:12px; color:var(--muted); padding:6px 0;">…and ${state.ops.audit.length - 20} older entries not shown.</div>` : "");
+    + (!auditShowAll && state.ops.audit.length > 20 ? `<div style="font-size:0.75rem; color:var(--muted); padding:6px 0;">…and ${state.ops.audit.length - 20} older entries not shown.</div>` : "");
   const toggleBtn = document.getElementById("auditToggleBtn");
   if (toggleBtn) {
     toggleBtn.style.display = state.ops.audit.length > 20 ? "inline-flex" : "none";
@@ -3212,7 +3300,7 @@ function renderOpsDashboard() {
       <div class="aiims-node-hdr">
         <div>
           <span class="aiims-level-tag tag-ops">Incident Control</span>
-          <div style="font-size:15px; font-weight:800;">🧭 ${escHtml(state.ops.incName || state.ops.incId)}</div>
+          <div style="font-size:0.9375rem; font-weight:800;">🧭 ${escHtml(state.ops.incName || state.ops.incId)}</div>
         </div>
         <span class="badge ${topSpanCount <= 7 ? "ok" : "warn"}">Span: ${topSpanCount}/7</span>
       </div>
@@ -3444,7 +3532,7 @@ function openQRModal(title, sub, payload) {
   } else if (typeof QRCode !== "undefined" && payload.length < 1800) {
     new QRCode(target, { text: payload, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
   } else {
-    target.innerHTML = `<div style="padding:20px; font-size:12px;">Payload ready for SMS / Copy-Paste below (${payload.length} chars)</div>`;
+    target.innerHTML = `<div style="padding:20px; font-size:0.75rem;">Payload ready for SMS / Copy-Paste below (${payload.length} chars)</div>`;
   }
   document.getElementById("qrModal").classList.add("open");
 }
@@ -3656,12 +3744,36 @@ function toggleMenuTab(key, val) {
   applyTabVisibility();
 }
 
+/* Theme: "auto" (default) follows the phone/browser light-dark setting,
+   dark unless the phone asks for light; explicit dark/light is kept in
+   localStorage and read by the pre-paint head script. */
+function savedThemeMode() {
+  try { return localStorage.getItem("firecard_theme") || "auto"; } catch (e) { return "auto"; }
+}
+function applyThemeMode(mode) {
+  const light = mode === "light"
+    || (mode !== "dark" && !!(window.matchMedia?.("(prefers-color-scheme: light)")?.matches));
+  document.documentElement?.classList.toggle("theme-light", light);
+}
+function setThemeMode(mode) {
+  try {
+    if (mode === "auto") localStorage.removeItem("firecard_theme");
+    else localStorage.setItem("firecard_theme", mode);
+  } catch (e) { /* private mode — theme applies for this session only */ }
+  applyThemeMode(mode);
+}
+window.matchMedia?.("(prefers-color-scheme: light)")?.addEventListener?.("change", () => {
+  if (savedThemeMode() === "auto") applyThemeMode("auto");
+});
+
 function openMenuModal() {
   const setCmd = document.getElementById("setShowCommand");
   if (setCmd) setCmd.checked = !!state.ui?.showCommand;
   const setOps = document.getElementById("setShowOps");
   if (setOps) setOps.checked = !!state.ui?.showOps;
-  const ver = document.getElementById("about_version");
+  const themeSel = document.getElementById("themeSelect");
+if (themeSel) themeSel.value = savedThemeMode();
+const ver = document.getElementById("about_version");
   if (ver) ver.textContent = `Version ${APP_VERSION}`;
   document.getElementById("menuModal").classList.add("open");
 }

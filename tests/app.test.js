@@ -72,6 +72,7 @@ vm.runInThisContext(code + `
   setOpsDivisionComms, setOpsSectorComms, emailAuditTrail, generateReport,
   normAgency, normCat, catLabel, discFor, discHtml, unitTypeCounts, updateWeightDisc, syncTruckFromForm,
   toggleMenuTab, applyTabVisibility, undoRemoveOpsSection, removeOpsDivision, removeOpsSector, switchView,
+  setThemeMode, applyThemeMode, savedThemeMode,
   splitPacketFrames, parsePacketFrame, addPacketFrame,
   readPickValue, setPickValue, QUAL_OPTIONS, AGENCY_OPTIONS, CAT_OPTIONS, renderSTL, selectOpsTargetByIndex, savePerson, forceRefreshApp,
   checkForUpdate, versionGt, showUpdateBanner, dismissUpdateBanner, swMayHaveUpdate, shareHomepageQR, HOMEPAGE_URL,
@@ -546,6 +547,22 @@ const S = () => api.state();
   api.toggleMenuTab("showOps", false);
   assert.strictEqual(el("navOps").style.display, "none");
   assert.ok(el("view-person").classList.contains("active"), "disabling active Ops tab should bounce to My Card");
+
+  // Theme: explicit light/dark persists + toggles class; auto (default) follows
+  // the phone setting, staying dark when no light preference is reported.
+  const themeClasses = new Set();
+  globalThis.document.documentElement = { classList: { toggle: (c, v) => { v ? themeClasses.add(c) : themeClasses.delete(c); } } };
+  api.setThemeMode("light");
+  assert.strictEqual(localStorage.getItem("firecard_theme"), "light");
+  assert.ok(themeClasses.has("theme-light"), "light mode should add theme-light");
+  assert.strictEqual(api.savedThemeMode(), "light");
+  api.setThemeMode("dark");
+  assert.ok(!themeClasses.has("theme-light"), "dark mode should remove theme-light");
+  api.setThemeMode("auto");
+  assert.strictEqual(localStorage.getItem("firecard_theme"), null);
+  assert.ok(!themeClasses.has("theme-light"), "auto without a light preference should stay dark (default)");
+  assert.ok(html.includes('id="themeSelect"') && html.includes("prefers-color-scheme: light"), "theme UI / system detection missing");
+  console.log("theme mode OK");
   api.toggleMenuTab("showCommand", false);
 
   // Undo delete: sector then division restore with contents intact
@@ -614,6 +631,11 @@ const S = () => api.state();
   assert.strictEqual(el("p_name").value, "Hydrate Tester");
   assert.strictEqual(el("t_callsign").value, "HYDRATE 1");
   console.log("1 hydration OK");
+  // Specialist summary line is wired to the chips container (id must match syncChipSummary lookup)
+  assert.strictEqual(el("p_spec_chips_summary").textContent, "None selected — tap skills to add them.");
+  assert.ok(html.includes('id="p_spec_chips_summary"'), "summary element id must match syncChipSummary(containerId + '_summary')");
+  assert.ok(html.includes('class="chip-group skill-group" id="p_spec_chips"'), "specialist chips should use the skill grid");
+  assert.ok(html.includes('<button type="button" class="chip"'), "chips must render as real toggle buttons");
 
   // Bugfix round: pick-or-type dropdowns, qual default/label, Chainsaw label,
   // Command lists strike-team trucks, lenient Ops import + Staging, Select feedback
